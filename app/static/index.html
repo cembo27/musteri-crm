@@ -1,13 +1,22 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Müşteri CRM — PostgreSQL Müşteri Yönetim Paneli</title>
   <meta
     name="description"
-    content="Ubuntu ve PostgreSQL üzerinde çalışan, telefon, tablet ve bilgisayardan erişilebilen modern müşteri yönetim sistemi."
+    content="Ubuntu ve PostgreSQL üzerinde çalışan, Açık/Koyu temalı ve Kanban destekli modern müşteri yönetim sistemi."
   />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('crm_theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -24,6 +33,13 @@
 <body>
   <!-- Giriş Ekranı -->
   <section id="auth-screen" class="auth-screen">
+    <div class="auth-theme-corner">
+      <button id="auth-theme-toggle-btn" type="button" class="btn btn-secondary btn-sm" aria-label="Temayı değiştir">
+        <span class="theme-icon-slot"></span>
+        <span class="theme-label-slot">Koyu Tema</span>
+      </button>
+    </div>
+
     <div class="auth-card">
       <div class="auth-brand">
         <div class="brand-mark" aria-hidden="true">MC</div>
@@ -81,11 +97,11 @@
           <div class="brand-mark" aria-hidden="true">MC</div>
           <div>
             <div class="brand-title">Müşteri CRM</div>
-            <div class="brand-sub">PostgreSQL</div>
+            <div class="brand-sub">PostgreSQL 16</div>
           </div>
         </div>
         <button id="close-sidebar-btn" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Menüyü kapat">
-          ✕
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
@@ -93,31 +109,52 @@
         <div class="nav-section-label">Görünümler</div>
         <div class="nav-list" id="main-nav">
           <button class="nav-item active" data-view="all" id="nav-all">
-            <span class="nav-item-left"><span class="nav-item-label">Tüm Müşteriler</span></span>
+            <span class="nav-item-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span class="nav-item-label">Tüm Müşteriler</span>
+            </span>
             <span class="nav-count" id="count-all">0</span>
           </button>
           <button class="nav-item" data-view="active" id="nav-active">
-            <span class="nav-item-left"><span class="nav-item-label">Aktif Müşteriler</span></span>
+            <span class="nav-item-left">
+              <span class="status-dot" style="background: var(--status-active-dot);"></span>
+              <span class="nav-item-label">Aktif Müşteriler</span>
+            </span>
             <span class="nav-count" id="count-active">0</span>
           </button>
           <button class="nav-item" data-view="vip" id="nav-vip">
-            <span class="nav-item-left"><span class="nav-item-label">VIP Müşteriler</span></span>
+            <span class="nav-item-left">
+              <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+              <span class="nav-item-label">VIP Müşteriler</span>
+            </span>
             <span class="nav-count" id="count-vip">0</span>
           </button>
           <button class="nav-item" data-view="lead" id="nav-lead">
-            <span class="nav-item-left"><span class="nav-item-label">Potansiyel (Lead)</span></span>
+            <span class="nav-item-left">
+              <span class="status-dot" style="background: var(--status-lead-dot);"></span>
+              <span class="nav-item-label">Potansiyel (Lead)</span>
+            </span>
             <span class="nav-count" id="count-lead">0</span>
           </button>
           <button class="nav-item" data-view="inactive" id="nav-inactive">
-            <span class="nav-item-left"><span class="nav-item-label">Pasif</span></span>
+            <span class="nav-item-left">
+              <span class="status-dot" style="background: var(--status-inactive-dot);"></span>
+              <span class="nav-item-label">Pasif</span>
+            </span>
             <span class="nav-count" id="count-inactive">0</span>
           </button>
           <button class="nav-item" data-view="reminders" id="nav-reminders">
-            <span class="nav-item-left"><span class="nav-item-label">Hatırlatmalar</span></span>
+            <span class="nav-item-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span class="nav-item-label">Hatırlatmalar</span>
+            </span>
             <span class="nav-count" id="count-reminders">0</span>
           </button>
           <button class="nav-item" data-view="archived" id="nav-archived">
-            <span class="nav-item-left"><span class="nav-item-label">Arşiv (Silinenler)</span></span>
+            <span class="nav-item-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+              <span class="nav-item-label">Arşiv (Silinenler)</span>
+            </span>
             <span class="nav-count" id="count-archived">0</span>
           </button>
         </div>
@@ -140,8 +177,14 @@
           </div>
         </div>
         <div class="sidebar-footer-actions">
-          <button id="open-settings-btn" class="btn btn-secondary btn-sm">Ayarlar</button>
-          <button id="logout-btn" class="btn btn-ghost btn-sm">Çıkış</button>
+          <button id="open-settings-btn" class="btn btn-secondary btn-sm">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Ayarlar
+          </button>
+          <button id="logout-btn" class="btn btn-ghost btn-sm">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            Çıkış
+          </button>
         </div>
       </div>
     </aside>
@@ -151,7 +194,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <button id="open-sidebar-btn" class="btn btn-secondary btn-icon mobile-menu-btn" aria-label="Menüyü aç">
-            ☰
+            <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
           </button>
           <div>
             <h1 id="page-title" class="page-title">Tüm Müşteriler</h1>
@@ -160,25 +203,67 @@
         </div>
 
         <div class="topbar-actions">
-          <input type="file" id="csv-import-input" accept=".csv,text/csv" class="hidden" />
-          <button id="csv-import-btn" class="btn btn-secondary hide-sm" title="CSV dosyasından toplu müşteri aktar">
-            CSV İçe Aktar
+          <button id="theme-toggle-btn" type="button" class="btn btn-secondary btn-sm" title="Açık / Koyu tema değiştir" aria-label="Temayı değiştir">
+            <span class="theme-icon-slot"></span>
+            <span class="theme-label-slot hide-sm">Koyu</span>
           </button>
-          <button id="csv-export-btn" class="btn btn-secondary hide-sm" title="Görünen listeyi Excel uyumlu CSV indir">
+
+          <input type="file" id="csv-import-input" accept=".csv,text/csv" class="hidden" />
+          <button id="csv-import-btn" class="btn btn-secondary btn-sm hide-sm" title="CSV dosyasından toplu müşteri aktar">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            İçe Aktar
+          </button>
+          <button id="csv-export-btn" class="btn btn-secondary btn-sm hide-sm" title="Görünen listeyi Excel uyumlu CSV indir">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             CSV İndir
           </button>
-          <button id="new-customer-btn" class="btn btn-primary">
-            + Yeni Müşteri
+          <button id="new-customer-btn" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+            Yeni Müşteri
           </button>
         </div>
       </header>
 
       <div class="workspace-body">
+        <!-- Hızlı Özet Şeridi -->
+        <section id="summary-strip" class="summary-strip" aria-label="Hızlı özet">
+          <button type="button" class="summary-tile" data-summary-view="all" id="summary-all">
+            <div>
+              <div class="summary-label">Toplam Müşteri</div>
+              <div class="summary-value" id="stat-total">0</div>
+            </div>
+            <span class="status-dot" style="background: var(--accent);"></span>
+          </button>
+          <button type="button" class="summary-tile" data-summary-view="active" id="summary-active">
+            <div>
+              <div class="summary-label">Aktif</div>
+              <div class="summary-value" id="stat-active">0</div>
+            </div>
+            <span class="status-dot" style="background: var(--status-active-dot);"></span>
+          </button>
+          <button type="button" class="summary-tile" data-summary-view="vip" id="summary-vip">
+            <div>
+              <div class="summary-label">VIP</div>
+              <div class="summary-value" id="stat-vip">0</div>
+            </div>
+            <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+          </button>
+          <button type="button" class="summary-tile" data-summary-view="reminders" id="summary-reminders">
+            <div>
+              <div class="summary-label">Hatırlatma</div>
+              <div class="summary-value" id="stat-reminders">0</div>
+            </div>
+            <span class="status-dot" style="background: var(--status-lead-dot);"></span>
+          </button>
+        </section>
+
         <!-- Arama ve Filtre Çubuğu -->
         <section id="customers-toolbar" class="toolbar" aria-label="Arama ve filtreleme">
           <div class="toolbar-filters">
             <div class="search-wrap">
-              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="search-icon" aria-hidden="true">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </span>
               <input
                 id="search-input"
                 type="search"
@@ -186,6 +271,7 @@
                 placeholder="İsim, şirket, telefon, e-posta veya özel alan ara..."
                 aria-label="Müşteri ara"
               />
+              <span class="search-kbd" aria-hidden="true">/</span>
             </div>
 
             <select id="city-filter" class="select filter-select" aria-label="Şehir filtresi">
@@ -202,8 +288,18 @@
           </div>
 
           <div class="view-toggle" role="group" aria-label="Görünüm tipi">
-            <button id="view-table-btn" type="button" class="active">Tablo</button>
-            <button id="view-cards-btn" type="button">Kartlar</button>
+            <button id="view-table-btn" type="button" class="active" title="Tablo görünümü">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+              <span>Tablo</span>
+            </button>
+            <button id="view-cards-btn" type="button" title="Kart görünümü">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <span>Kartlar</span>
+            </button>
+            <button id="view-kanban-btn" type="button" title="Kanban panosu (Sürükle-Bırak)">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="5" height="16" x="3" y="4" rx="1"/><rect width="5" height="10" x="10" y="4" rx="1"/><rect width="5" height="13" x="17" y="4" rx="1"/></svg>
+              <span>Kanban</span>
+            </button>
           </div>
         </section>
 
@@ -237,7 +333,9 @@
         </div>
         <div style="display: flex; gap: 6px; align-items: center;">
           <button id="drawer-edit-btn" class="btn btn-secondary btn-sm">Düzenle</button>
-          <button id="drawer-close-btn" class="btn btn-ghost btn-icon" aria-label="Detayı kapat">✕</button>
+          <button id="drawer-close-btn" class="btn btn-ghost btn-icon" aria-label="Detayı kapat">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </div>
 
@@ -250,7 +348,9 @@
     <div class="modal-box">
       <div class="modal-header">
         <h2 id="customer-modal-title" class="modal-title">Yeni Müşteri</h2>
-        <button id="close-customer-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">✕</button>
+        <button id="close-customer-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <form id="customer-form">
         <div class="modal-body">
@@ -326,12 +426,14 @@
     <div class="modal-box" style="max-width: 420px;">
       <div class="modal-header">
         <h2 id="tag-modal-title" class="modal-title">Etiket Yönetimi</h2>
-        <button id="close-tag-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">✕</button>
+        <button id="close-tag-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <form id="tag-form" style="display: flex; gap: 8px; margin-bottom: 16px;">
           <input id="tag-name-input" type="text" class="input" placeholder="Yeni etiket adı (ör. Kurumsal)" required />
-          <input id="tag-color-input" type="color" value="#0f766e" style="width: 46px; height: 38px; padding: 2px; border: 1px solid var(--border-hairline); border-radius: 6px;" title="Etiket rengi" />
+          <input id="tag-color-input" type="color" value="#0f766e" style="width: 46px; height: 38px; padding: 2px; border: 1px solid var(--border-hairline); border-radius: 6px; background: var(--bg-elevated);" title="Etiket rengi" />
           <button type="submit" id="create-tag-submit-btn" class="btn btn-primary">Ekle</button>
         </form>
         <div id="tag-manage-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
@@ -344,7 +446,9 @@
     <div class="modal-box" style="max-width: 580px;">
       <div class="modal-header">
         <h2 id="settings-modal-title" class="modal-title">Hesap ve Sistem Ayarları</h2>
-        <button id="close-settings-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">✕</button>
+        <button id="close-settings-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <div class="modal-body" style="display: flex; flex-direction: column; gap: 22px;">
         <div>

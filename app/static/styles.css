@@ -1,55 +1,130 @@
 /* ==========================================================================
-   Müşteri CRM — Tasarım Sistemi ve Responsive Stiller (Vanilla CSS)
+   Müşteri CRM — Modern Açık & Koyu Tema Tasarım Sistemi + Kanban (Vanilla CSS)
    ========================================================================== */
 
-:root {
-  /* Renk Paleti (Sıcak Nötr + Derin Çam Yeşili) */
-  --bg-canvas: hsl(36, 22%, 97%);
-  --bg-surface: hsl(0, 0%, 100%);
-  --bg-subtle: hsl(36, 18%, 94%);
-  --bg-hover: hsl(36, 20%, 95.5%);
+:root,
+[data-theme="light"] {
+  color-scheme: light;
 
-  --text-primary: hsl(220, 26%, 14%);
-  --text-secondary: hsl(216, 14%, 44%);
-  --text-muted: hsl(216, 11%, 58%);
+  /* Açık Tema — Sıcak Taş Nötr + Derin Çam Yeşili */
+  --bg-canvas: hsl(36, 24%, 96.5%);
+  --bg-surface: hsl(0, 0%, 100%);
+  --bg-elevated: hsl(0, 0%, 100%);
+  --bg-subtle: hsl(36, 18%, 93.5%);
+  --bg-hover: hsl(36, 20%, 95%);
+  --bg-kanban-col: hsl(36, 18%, 94%);
+
+  --text-primary: hsl(220, 28%, 13%);
+  --text-secondary: hsl(216, 14%, 43%);
+  --text-muted: hsl(216, 11%, 56%);
 
   --border-hairline: hsl(32, 14%, 88%);
-  --border-strong: hsl(32, 12%, 79%);
+  --border-strong: hsl(32, 12%, 78%);
 
-  --accent: hsl(168, 66%, 29%);
-  --accent-hover: hsl(168, 70%, 23%);
-  --accent-soft: hsl(168, 42%, 93%);
-  --accent-text: hsl(168, 72%, 22%);
+  --accent: hsl(168, 66%, 28%);
+  --accent-hover: hsl(168, 70%, 22%);
+  --accent-soft: hsl(168, 45%, 93%);
+  --accent-text: hsl(168, 72%, 21%);
+  --accent-ring: hsla(168, 66%, 28%, 0.16);
 
-  --danger: hsl(4, 72%, 50%);
-  --danger-hover: hsl(4, 74%, 42%);
+  --danger: hsl(4, 72%, 49%);
+  --danger-hover: hsl(4, 74%, 41%);
   --danger-soft: hsl(4, 80%, 95%);
+  --danger-border: hsla(4, 70%, 50%, 0.28);
 
+  --status-active-dot: hsl(154, 65%, 36%);
   --status-active-bg: hsl(152, 52%, 92%);
-  --status-active-text: hsl(154, 65%, 24%);
-  --status-lead-bg: hsl(210, 68%, 93%);
-  --status-lead-text: hsl(212, 68%, 32%);
-  --status-vip-bg: hsl(38, 86%, 91%);
-  --status-vip-text: hsl(32, 82%, 28%);
-  --status-inactive-bg: hsl(30, 12%, 91%);
-  --status-inactive-text: hsl(216, 12%, 42%);
+  --status-active-text: hsl(154, 68%, 23%);
 
-  /* Tipografi */
+  --status-lead-dot: hsl(210, 74%, 46%);
+  --status-lead-bg: hsl(210, 72%, 93%);
+  --status-lead-text: hsl(212, 70%, 31%);
+
+  --status-vip-dot: hsl(35, 86%, 45%);
+  --status-vip-bg: hsl(38, 86%, 91%);
+  --status-vip-text: hsl(32, 82%, 27%);
+
+  --status-inactive-dot: hsl(216, 12%, 52%);
+  --status-inactive-bg: hsl(30, 12%, 91%);
+  --status-inactive-text: hsl(216, 12%, 40%);
+
+  --backdrop: rgba(15, 22, 34, 0.38);
+
+  --shadow-xs: 0 1px 2px rgba(15, 22, 34, 0.04);
+  --shadow-sm: 0 2px 8px rgba(15, 22, 34, 0.06), 0 1px 2px rgba(15, 22, 34, 0.03);
+  --shadow-md: 0 14px 36px rgba(15, 22, 34, 0.11), 0 2px 6px rgba(15, 22, 34, 0.05);
+  --shadow-drawer: -14px 0 40px rgba(15, 22, 34, 0.14);
+
+  --auth-glow-1: hsla(168, 46%, 84%, 0.5);
+  --auth-glow-2: hsla(38, 56%, 86%, 0.45);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Koyu Tema — Zengin Karbon/Obsidyen + Zümrüt Vurgu (Mor yok) */
+  --bg-canvas: hsl(220, 18%, 8.5%);
+  --bg-surface: hsl(220, 16%, 12%);
+  --bg-elevated: hsl(220, 15%, 15%);
+  --bg-subtle: hsl(220, 14%, 17%);
+  --bg-hover: hsl(220, 14%, 15.5%);
+  --bg-kanban-col: hsl(220, 17%, 10.5%);
+
+  --text-primary: hsl(210, 20%, 94%);
+  --text-secondary: hsl(215, 13%, 68%);
+  --text-muted: hsl(215, 11%, 52%);
+
+  --border-hairline: hsl(220, 13%, 20%);
+  --border-strong: hsl(220, 12%, 28%);
+
+  --accent: hsl(166, 60%, 40%);
+  --accent-hover: hsl(166, 62%, 46%);
+  --accent-soft: hsla(166, 60%, 40%, 0.16);
+  --accent-text: hsl(166, 66%, 64%);
+  --accent-ring: hsla(166, 60%, 44%, 0.25);
+
+  --danger: hsl(4, 76%, 60%);
+  --danger-hover: hsl(4, 76%, 52%);
+  --danger-soft: hsla(4, 72%, 55%, 0.15);
+  --danger-border: hsla(4, 72%, 58%, 0.35);
+
+  --status-active-dot: hsl(154, 62%, 50%);
+  --status-active-bg: hsla(154, 62%, 46%, 0.16);
+  --status-active-text: hsl(154, 68%, 68%);
+
+  --status-lead-dot: hsl(208, 82%, 60%);
+  --status-lead-bg: hsla(208, 80%, 56%, 0.16);
+  --status-lead-text: hsl(208, 86%, 74%);
+
+  --status-vip-dot: hsl(38, 88%, 56%);
+  --status-vip-bg: hsla(38, 86%, 52%, 0.16);
+  --status-vip-text: hsl(40, 92%, 70%);
+
+  --status-inactive-dot: hsl(215, 12%, 56%);
+  --status-inactive-bg: hsla(215, 14%, 52%, 0.16);
+  --status-inactive-text: hsl(215, 14%, 72%);
+
+  --backdrop: rgba(4, 7, 12, 0.62);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.48), 0 4px 10px rgba(0, 0, 0, 0.3);
+  --shadow-drawer: -18px 0 48px rgba(0, 0, 0, 0.52);
+
+  --auth-glow-1: hsla(166, 56%, 26%, 0.22);
+  --auth-glow-2: hsla(36, 52%, 26%, 0.16);
+}
+
+:root {
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Ölçüler & Gölgeler */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
   --radius-pill: 999px;
 
-  --shadow-xs: 0 1px 2px rgba(18, 25, 38, 0.04);
-  --shadow-sm: 0 2px 8px rgba(18, 25, 38, 0.06), 0 1px 2px rgba(18, 25, 38, 0.04);
-  --shadow-md: 0 12px 32px rgba(18, 25, 38, 0.1), 0 2px 6px rgba(18, 25, 38, 0.05);
-  --shadow-drawer: -12px 0 36px rgba(18, 25, 38, 0.12);
-
-  --sidebar-width: 252px;
+  --sidebar-width: 258px;
   --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -71,6 +146,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition: background-color var(--transition-base), color var(--transition-base);
 }
 
 button,
@@ -87,7 +163,7 @@ button {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
@@ -103,7 +179,22 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* Odaklanma halkası (Erişilebilirlik) */
+.icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.icon-sm {
+  width: 14px;
+  height: 14px;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -118,15 +209,22 @@ a:hover {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  position: relative;
   background:
-    radial-gradient(circle at 18% 20%, hsla(168, 45%, 88%, 0.45), transparent 44%),
-    radial-gradient(circle at 82% 82%, hsla(38, 55%, 89%, 0.42), transparent 42%),
+    radial-gradient(circle at 18% 18%, var(--auth-glow-1), transparent 44%),
+    radial-gradient(circle at 82% 84%, var(--auth-glow-2), transparent 42%),
     var(--bg-canvas);
+}
+
+.auth-theme-corner {
+  position: fixed;
+  top: 18px;
+  right: 18px;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 410px;
+  max-width: 420px;
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
@@ -142,9 +240,9 @@ a:hover {
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--accent);
   color: #fff;
   display: inline-flex;
@@ -155,14 +253,16 @@ a:hover {
   font-size: 15px;
   letter-spacing: -0.02em;
   flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
 }
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
+  line-height: 1.2;
 }
 
 .brand-sub {
@@ -187,7 +287,7 @@ a:hover {
 .auth-error {
   background: var(--danger-soft);
   color: var(--danger);
-  border: 1px solid hsla(4, 70%, 55%, 0.25);
+  border: 1px solid var(--danger-border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 13px;
@@ -214,12 +314,17 @@ a:hover {
 .select,
 .textarea {
   width: 100%;
-  background: var(--bg-surface);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   padding: 9px 12px;
   color: var(--text-primary);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-muted);
 }
 
 .input:hover,
@@ -233,7 +338,7 @@ a:hover {
 .textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px hsla(168, 66%, 29%, 0.14);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .textarea {
@@ -259,11 +364,21 @@ a:hover {
   font-size: 13.5px;
   line-height: 1.25;
   white-space: nowrap;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform 100ms ease;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform 100ms ease,
+    box-shadow var(--transition-fast);
 }
 
 .btn:active {
   transform: translateY(0.5px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -272,18 +387,18 @@ a:hover {
   box-shadow: var(--shadow-xs);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 
 .btn-secondary {
-  background: var(--bg-surface);
+  background: var(--bg-elevated);
   border-color: var(--border-hairline);
   color: var(--text-primary);
   box-shadow: var(--shadow-xs);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background: var(--bg-hover);
   border-color: var(--border-strong);
 }
@@ -293,27 +408,19 @@ a:hover {
   color: var(--text-secondary);
 }
 
-.btn-ghost:hover {
+.btn-ghost:hover:not(:disabled) {
   background: var(--bg-subtle);
   color: var(--text-primary);
-}
-
-.btn-danger {
-  background: var(--danger);
-  color: #fff;
-}
-
-.btn-danger:hover {
-  background: var(--danger-hover);
 }
 
 .btn-danger-soft {
   background: var(--danger-soft);
   color: var(--danger);
+  border-color: transparent;
 }
 
-.btn-danger-soft:hover {
-  background: hsl(4, 78%, 90%);
+.btn-danger-soft:hover:not(:disabled) {
+  border-color: var(--danger-border);
 }
 
 .btn-sm {
@@ -322,7 +429,7 @@ a:hover {
 }
 
 .btn-icon {
-  padding: 7px;
+  padding: 0;
   width: 34px;
   height: 34px;
 }
@@ -333,7 +440,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   Ana Uygulama İskeleti (Sidebar + Çalışma Alanı)
+   Ana Uygulama İskeleti
    ========================================================================== */
 .app-shell {
   display: flex;
@@ -344,7 +451,8 @@ a:hover {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(18, 25, 38, 0.35);
+  background: var(--backdrop);
+  backdrop-filter: blur(2px);
   z-index: 40;
 }
 
@@ -355,21 +463,22 @@ a:hover {
   border-right: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
-  padding: 18px 14px;
+  padding: 16px 12px;
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
   z-index: 45;
+  transition: background-color var(--transition-base), border-color var(--transition-base);
 }
 
 .sidebar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 6px 16px;
+  padding: 2px 6px 14px;
   border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .nav-section-label {
@@ -432,7 +541,7 @@ a:hover {
 }
 
 .nav-count {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-muted);
   background: var(--bg-subtle);
@@ -442,20 +551,21 @@ a:hover {
 }
 
 .nav-item.active .nav-count {
-  background: rgba(15, 118, 110, 0.14);
+  background: var(--accent-ring);
   color: var(--accent-text);
 }
 
-.tag-dot {
-  width: 9px;
-  height: 9px;
+.tag-dot,
+.status-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .sidebar-footer {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
@@ -482,7 +592,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
@@ -514,7 +624,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   Ana İçerik Bölgesi
+   Üst Çubuk & Çalışma Alanı
    ========================================================================== */
 .main-content {
   flex: 1;
@@ -526,14 +636,15 @@ a:hover {
 .topbar {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-hairline);
-  padding: 14px 28px;
+  padding: 13px 26px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   position: sticky;
   top: 0;
   z-index: 20;
+  transition: background-color var(--transition-base), border-color var(--transition-base);
 }
 
 .topbar-left {
@@ -549,17 +660,17 @@ a:hover {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.025em;
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .page-subtitle {
   font-size: 12.5px;
   color: var(--text-secondary);
-  margin: 1px 0 0;
+  margin: 2px 0 0;
 }
 
 .topbar-actions {
@@ -570,13 +681,61 @@ a:hover {
 }
 
 .workspace-body {
-  padding: 20px 28px 36px;
-  max-width: 1440px;
+  padding: 20px 26px 36px;
+  max-width: 1520px;
   width: 100%;
   margin: 0 auto;
 }
 
-/* Minimalist Filtre / Özet Şeridi */
+/* Kompakt İşlevsel Özet Şeridi */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.summary-tile {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.summary-tile:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.summary-tile.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.summary-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.summary-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Araç Çubuğu */
 .toolbar {
   display: flex;
   align-items: center;
@@ -599,7 +758,7 @@ a:hover {
   position: relative;
   flex: 1;
   min-width: 220px;
-  max-width: 420px;
+  max-width: 440px;
 }
 
 .search-icon {
@@ -609,10 +768,28 @@ a:hover {
   transform: translateY(-50%);
   color: var(--text-muted);
   pointer-events: none;
+  display: inline-flex;
 }
 
 .search-input {
-  padding-left: 34px;
+  padding-left: 35px;
+  padding-right: 36px;
+}
+
+.search-kbd {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 1.6;
+  pointer-events: none;
 }
 
 .filter-select {
@@ -625,20 +802,26 @@ a:hover {
   background: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
-  padding: 2px;
+  padding: 3px;
+  gap: 2px;
 }
 
 .view-toggle button {
   border: none;
   background: transparent;
   padding: 5px 10px;
-  border-radius: 4px;
+  border-radius: 5px;
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.view-toggle button:hover {
+  color: var(--text-primary);
 }
 
 .view-toggle button.active {
@@ -648,7 +831,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   Müşteri Tablosu (Masaüstü)
+   Müşteri Tablosu
    ========================================================================== */
 .surface-panel {
   background: var(--bg-surface);
@@ -705,40 +888,46 @@ a:hover {
   color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .cell-sub {
   font-size: 12.5px;
   color: var(--text-secondary);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .avatar-sm {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  color: var(--text-primary);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   font-weight: 700;
   font-size: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid transparent;
 }
 
 /* Durum ve Etiket Rozetleri */
 .status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .status-active {
@@ -781,11 +970,11 @@ a:hover {
 }
 
 /* ==========================================================================
-   Müşteri Kart Izgarası (Mobil & Kart Görünümü)
+   Kart Izgarası
    ========================================================================== */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
   gap: 14px;
 }
 
@@ -835,7 +1024,97 @@ a:hover {
 }
 
 /* ==========================================================================
-   Hatırlatmalar Görünümü
+   Kanban Panosu (Sürükle-Bırak)
+   ========================================================================== */
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(215px, 1fr));
+  gap: 12px;
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.kanban-column {
+  background: var(--bg-kanban-col);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.kanban-column.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.kanban-col-header {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.kanban-col-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.kanban-col-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.kanban-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 12px 13px;
+  box-shadow: var(--shadow-xs);
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.kanban-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.kanban-card:active {
+  cursor: grabbing;
+}
+
+.kanban-card.dragging {
+  opacity: 0.45;
+  transform: scale(0.98);
+}
+
+.kanban-empty {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Hatırlatmalar, Boş Durum, Sayfalama
    ========================================================================== */
 .reminder-list {
   display: flex;
@@ -856,13 +1135,10 @@ a:hover {
 }
 
 .reminder-item.overdue {
-  border-color: hsla(4, 70%, 55%, 0.45);
-  background: hsl(4, 80%, 99%);
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
 }
 
-/* ==========================================================================
-   Boş Durum ve Sayfalama
-   ========================================================================== */
 .empty-state {
   text-align: center;
   padding: 56px 24px;
@@ -903,7 +1179,8 @@ a:hover {
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(18, 25, 38, 0.34);
+  background: var(--backdrop);
+  backdrop-filter: blur(2px);
   z-index: 60;
   display: flex;
   justify-content: flex-end;
@@ -912,9 +1189,10 @@ a:hover {
 
 .drawer-panel {
   width: 100%;
-  max-width: 540px;
+  max-width: 550px;
   height: 100%;
   background: var(--bg-surface);
+  border-left: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-drawer);
   display: flex;
   flex-direction: column;
@@ -940,10 +1218,10 @@ a:hover {
 }
 
 .drawer-section-title {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.055em;
   color: var(--text-muted);
   margin: 0 0 10px;
 }
@@ -952,6 +1230,7 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  align-items: center;
 }
 
 .info-grid {
@@ -1000,14 +1279,14 @@ a:hover {
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   padding: 12px 14px;
-  background: var(--bg-surface);
+  background: var(--bg-elevated);
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .note-card.done {
-  opacity: 0.62;
+  opacity: 0.58;
 }
 
 .note-meta {
@@ -1031,7 +1310,8 @@ a:hover {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(18, 25, 38, 0.42);
+  background: var(--backdrop);
+  backdrop-filter: blur(2px);
   z-index: 70;
   display: flex;
   align-items: center;
@@ -1045,6 +1325,7 @@ a:hover {
   max-width: 600px;
   max-height: 90vh;
   background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   display: flex;
@@ -1082,7 +1363,6 @@ a:hover {
   background: var(--bg-canvas);
 }
 
-/* Dinamik Özel Alan Satırları */
 .custom-field-row {
   display: grid;
   grid-template-columns: 1fr 1.2fr auto;
@@ -1104,7 +1384,7 @@ a:hover {
   padding: 5px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  background: var(--bg-elevated);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -1132,8 +1412,9 @@ a:hover {
 }
 
 .toast {
-  background: var(--text-primary);
+  background: hsl(220, 22%, 16%);
   color: #fff;
+  border: 1px solid hsla(0, 0%, 100%, 0.1);
   padding: 11px 16px;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
@@ -1146,7 +1427,6 @@ a:hover {
   background: var(--danger);
 }
 
-/* Animasyonlar */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -1163,8 +1443,14 @@ a:hover {
 }
 
 /* ==========================================================================
-   Responsive Kurallar (Tablet ve Mobil)
+   Responsive Kurallar
    ========================================================================== */
+@media (max-width: 1120px) {
+  .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 960px) {
   .sidebar {
     position: fixed;
@@ -1197,13 +1483,22 @@ a:hover {
 }
 
 @media (max-width: 640px) {
+  .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .summary-tile {
+    padding: 11px 12px;
+  }
+
+  .summary-value {
+    font-size: 19px;
+  }
+
   .form-grid-2,
   .info-grid {
     grid-template-columns: 1fr;
-  }
-
-  .custom-field-row {
-    grid-template-columns: 1fr 1fr auto;
   }
 
   .topbar-actions .hide-sm {

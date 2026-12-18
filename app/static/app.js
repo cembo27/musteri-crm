@@ -1,16 +1,23 @@
 /* ==========================================================================
-   Müşteri CRM — İstemci Uygulaması (Vanilla JavaScript)
+   Müşteri CRM — İstemci Uygulaması (Açık/Koyu Tema + Sürükle-Bırak Kanban)
    ========================================================================== */
 
 (() => {
   'use strict';
 
   const STATUS_LABELS = {
-    active: 'Aktif',
     lead: 'Potansiyel',
+    active: 'Aktif',
     vip: 'VIP',
     inactive: 'Pasif',
   };
+
+  const KANBAN_COLUMNS = [
+    { key: 'lead', title: 'Potansiyel (Lead)', dot: 'var(--status-lead-dot)' },
+    { key: 'active', title: 'Aktif Müşteri', dot: 'var(--status-active-dot)' },
+    { key: 'vip', title: 'VIP', dot: 'var(--status-vip-dot)' },
+    { key: 'inactive', title: 'Pasif', dot: 'var(--status-inactive-dot)' },
+  ];
 
   const NOTE_TYPE_LABELS = {
     note: 'Not',
@@ -30,14 +37,23 @@
     archived: 'Arşiv (Silinen Müşteriler)',
   };
 
+  const SUN_SVG =
+    '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const MOON_SVG =
+    '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+  const AVATAR_HUES = [168, 204, 34, 152, 192, 18, 218];
+
   const state = {
     user: null,
-    view: 'all', // all | active | vip | lead | inactive | reminders | archived
+    theme: document.documentElement.getAttribute('data-theme') || 'light',
+    view: 'all',
     selectedTagId: null,
     q: '',
     city: '',
     sort: 'updated_desc',
-    displayMode: window.innerWidth < 768 ? 'cards' : 'table',
+    displayMode:
+      localStorage.getItem('crm_display_mode') || (window.innerWidth < 768 ? 'cards' : 'table'),
     limit: 30,
     offset: 0,
     total: 0,
@@ -46,9 +62,9 @@
     stats: null,
     activeCustomer: null,
     selectedFormTagIds: new Set(),
+    dragCustomerId: null,
   };
 
-  // DOM yardımcıları
   const $ = (id) => document.getElementById(id);
 
   function escapeHtml(str) {
@@ -64,6 +80,19 @@
     const parts = String(name || '?').trim().split(/\s+/);
     if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     return parts[0].slice(0, 2).toUpperCase();
+  }
+
+  function avatarStyle(name) {
+    let hash = 0;
+    const str = String(name || '');
+    for (let i = 0; i < str.length; i += 1) {
+      hash = (hash * 31 + str.charCodeAt(i)) | 0;
+    }
+    const hue = AVATAR_HUES[Math.abs(hash) % AVATAR_HUES.length];
+    if (state.theme === 'dark') {
+      return `background: hsla(${hue}, 55%, 45%, 0.18); color: hsl(${hue}, 70%, 72%); border-color: hsla(${hue}, 55%, 52%, 0.25);`;
+    }
+    return `background: hsl(${hue}, 48%, 93%); color: hsl(${hue}, 64%, 26%); border-color: hsl(${hue}, 38%, 85%);`;
   }
 
   function formatDate(iso) {
@@ -104,11 +133,41 @@
     el.className = `toast${isError ? ' error' : ''}`;
     el.textContent = message;
     container.appendChild(el);
-    setTimeout(() => {
-      el.remove();
-    }, 3400);
+    setTimeout(() => el.remove(), 3400);
   }
 
+  // =========================================================================
+  // Tema Yönetimi (Açık / Koyu)
+  // =========================================================================
+  function applyTheme(theme) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    try {
+      localStorage.setItem('crm_theme', state.theme);
+    } catch {}
+    syncThemeButtons();
+    if (state.user && state.view !== 'reminders') {
+      renderCustomers();
+    }
+  }
+
+  function syncThemeButtons() {
+    const isDark = state.theme === 'dark';
+    document.querySelectorAll('.theme-icon-slot').forEach((el) => {
+      el.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+    });
+    document.querySelectorAll('.theme-label-slot').forEach((el) => {
+      el.textContent = isDark ? 'Açık Tema' : 'Koyu Tema';
+    });
+  }
+
+  function toggleTheme() {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  }
+
+  // =========================================================================
+  // API İstemcisi
+  // =========================================================================
   async function api(url, options = {}) {
     const opts = {
       credentials: 'same-origin',
@@ -159,6 +218,7 @@
   }
 
   async function bootstrap() {
+    syncThemeButtons();
     try {
       const user = await api('/api/auth/me');
       showAppShell(user);
@@ -191,6 +251,13 @@
     $('count-archived').textContent = c.archived_count;
     $('count-reminders').textContent = stats.upcoming_reminders.length;
 
+    $('stat-total').textContent = c.total;
+    $('stat-active').textContent = c.active_count;
+    $('stat-vip').textContent = c.vip_count;
+    $('stat-reminders').textContent = stats.upcoming_reminders.length;
+
+    syncSummaryActiveState();
+
     const citySelect = $('city-filter');
     const prevCity = state.city;
     citySelect.innerHTML = '<option value="">Tüm Şehirler</option>';
@@ -214,16 +281,17 @@
     if (state.city) params.set('city', state.city);
     if (state.selectedTagId) params.set('tag_id', String(state.selectedTagId));
 
+    const isKanban = state.displayMode === 'kanban' && state.view !== 'archived';
     if (state.view === 'archived') {
       params.set('archived', 'true');
-    } else if (['active', 'vip', 'lead', 'inactive'].includes(state.view)) {
+    } else if (!isKanban && ['active', 'vip', 'lead', 'inactive'].includes(state.view)) {
       params.set('status', state.view);
     }
 
     if (includePaging) {
       params.set('sort', state.sort);
-      params.set('limit', String(state.limit));
-      params.set('offset', String(state.offset));
+      params.set('limit', String(isKanban ? 200 : state.limit));
+      params.set('offset', String(isKanban ? 0 : state.offset));
     }
     return params;
   }
@@ -240,10 +308,37 @@
   }
 
   // =========================================================================
-  // Arayüz Çizimi
+  // Navigasyon ve Görünüm Yönetimi
   // =========================================================================
+  function navigateToView(viewName) {
+    state.view = viewName;
+    state.selectedTagId = null;
+    state.offset = 0;
+
+    // Arşivde Kanban yerine Tablo/Kart göster
+    if (viewName === 'archived' && state.displayMode === 'kanban') {
+      state.displayMode = 'table';
+      updateDisplayToggleUI();
+    }
+
+    syncNavActiveState();
+    syncSummaryActiveState();
+    closeMobileSidebar();
+
+    if (state.view === 'reminders') {
+      switchMainSection('reminders');
+      loadStats().then(renderReminders);
+    } else {
+      switchMainSection('customers');
+      loadCustomers();
+    }
+  }
+
   function updatePageHeader() {
     let title = VIEW_TITLES[state.view] || 'Müşteriler';
+    if (state.displayMode === 'kanban' && state.view !== 'archived' && state.view !== 'reminders') {
+      title = 'Kanban Müşteri Panosu';
+    }
     if (state.selectedTagId) {
       const tag = state.tags.find((t) => t.id === state.selectedTagId);
       if (tag) title = `Etiket: ${tag.name}`;
@@ -261,7 +356,8 @@
   function renderSidebarTags() {
     const wrap = $('sidebar-tags');
     if (!state.tags.length) {
-      wrap.innerHTML = '<div style="padding: 6px 10px; font-size: 12.5px; color: var(--text-muted);">Henüz etiket yok</div>';
+      wrap.innerHTML =
+        '<div style="padding: 6px 10px; font-size: 12.5px; color: var(--text-muted);">Henüz etiket yok</div>';
       return;
     }
 
@@ -286,6 +382,7 @@
         state.view = 'all';
         state.offset = 0;
         syncNavActiveState();
+        syncSummaryActiveState();
         switchMainSection('customers');
         loadCustomers();
         closeMobileSidebar();
@@ -301,6 +398,13 @@
     renderSidebarTags();
   }
 
+  function syncSummaryActiveState() {
+    document.querySelectorAll('#summary-strip .summary-tile').forEach((tile) => {
+      const active = !state.selectedTagId && tile.dataset.summaryView === state.view;
+      tile.classList.toggle('active', active);
+    });
+  }
+
   function switchMainSection(section) {
     const isReminders = section === 'reminders';
     $('customers-toolbar').classList.toggle('hidden', isReminders);
@@ -311,6 +415,7 @@
   function updateDisplayToggleUI() {
     $('view-table-btn').classList.toggle('active', state.displayMode === 'table');
     $('view-cards-btn').classList.toggle('active', state.displayMode === 'cards');
+    $('view-kanban-btn').classList.toggle('active', state.displayMode === 'kanban');
   }
 
   function renderStatusBadge(status) {
@@ -328,8 +433,16 @@
       .join('')}</div>`;
   }
 
+  // =========================================================================
+  // Müşteri Listesi / Kartlar / Kanban Çizimi
+  // =========================================================================
   function renderCustomers() {
     const container = $('customers-container');
+
+    if (state.displayMode === 'kanban' && state.view !== 'archived') {
+      renderKanbanBoard(container);
+      return;
+    }
 
     if (!state.customers.length) {
       const isArchiveEmpty = state.view === 'archived' && !state.q && !state.city && !state.selectedTagId;
@@ -369,7 +482,7 @@
               <article class="customer-card" data-customer-id="${c.id}">
                 <div class="card-head">
                   <div style="display:flex; gap:10px; align-items:center; min-width:0;">
-                    <span class="avatar-sm">${escapeHtml(initials(c.full_name))}</span>
+                    <span class="avatar-sm" style="${avatarStyle(c.full_name)}">${escapeHtml(initials(c.full_name))}</span>
                     <div style="min-width:0;">
                       <div class="cell-primary" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(c.full_name)}</div>
                       <div class="cell-sub">${escapeHtml(c.company || 'Bireysel')}</div>
@@ -379,9 +492,9 @@
                 </div>
 
                 <div class="card-contact">
-                  ${c.phone ? `<div class="tabular">Tel: ${escapeHtml(c.phone)}</div>` : ''}
-                  ${c.email ? `<div>E-posta: ${escapeHtml(c.email)}</div>` : ''}
-                  ${c.city ? `<div>Şehir: ${escapeHtml(c.city)}</div>` : ''}
+                  ${c.phone ? `<div class="tabular">${escapeHtml(c.phone)}</div>` : ''}
+                  ${c.email ? `<div>${escapeHtml(c.email)}</div>` : ''}
+                  ${c.city ? `<div>${escapeHtml(c.city)}</div>` : ''}
                 </div>
 
                 ${renderTagChips(c.tags)}
@@ -418,7 +531,7 @@
                     <tr data-customer-id="${c.id}">
                       <td>
                         <div class="cell-primary">
-                          <span class="avatar-sm">${escapeHtml(initials(c.full_name))}</span>
+                          <span class="avatar-sm" style="${avatarStyle(c.full_name)}">${escapeHtml(initials(c.full_name))}</span>
                           <div>
                             <div>${escapeHtml(c.full_name)}</div>
                             <div class="cell-sub">${escapeHtml(c.company || 'Bireysel')}</div>
@@ -452,9 +565,142 @@
     });
   }
 
+  function renderKanbanBoard(container) {
+    const grouped = { lead: [], active: [], vip: [], inactive: [] };
+    state.customers.forEach((c) => {
+      if (grouped[c.status]) grouped[c.status].push(c);
+    });
+
+    container.innerHTML = `
+      <div id="kanban-board" class="kanban-board">
+        ${KANBAN_COLUMNS.map((col) => {
+          const items = grouped[col.key] || [];
+          return `
+            <div class="kanban-column" data-kanban-status="${col.key}" id="kanban-col-${col.key}">
+              <div class="kanban-col-header">
+                <div class="kanban-col-title">
+                  <span class="status-dot" style="background: ${col.dot};"></span>
+                  <span>${col.title}</span>
+                  <span class="nav-count">${items.length}</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-icon"
+                  style="width:28px; height:28px;"
+                  data-kanban-add="${col.key}"
+                  title="${col.title} olarak yeni müşteri ekle"
+                  aria-label="${col.title} ekle"
+                >
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                </button>
+              </div>
+              <div class="kanban-col-body">
+                ${
+                  items.length
+                    ? items
+                        .map(
+                          (c) => `
+                        <article class="kanban-card" draggable="true" data-customer-id="${c.id}" data-current-status="${c.status}">
+                          <div style="display:flex; gap:9px; align-items:center; min-width:0;">
+                            <span class="avatar-sm" style="width:28px; height:28px; font-size:11px; ${avatarStyle(c.full_name)}">${escapeHtml(initials(c.full_name))}</span>
+                            <div style="min-width:0;">
+                              <div style="font-weight:600; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(c.full_name)}</div>
+                              <div class="cell-sub" style="font-size:12px;">${escapeHtml(c.company || 'Bireysel')}</div>
+                            </div>
+                          </div>
+                          ${
+                            c.phone || c.city
+                              ? `<div style="font-size:12px; color:var(--text-secondary); display:flex; justify-content:space-between; gap:8px;">
+                                   <span class="tabular">${escapeHtml(c.phone || '')}</span>
+                                   <span>${escapeHtml(c.city || '')}</span>
+                                 </div>`
+                              : ''
+                          }
+                          ${renderTagChips(c.tags)}
+                          <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); padding-top:4px; border-top:1px solid var(--border-hairline);">
+                            <span class="tabular">${c.notes_count || 0} not${c.pending_reminders ? ` • ${c.pending_reminders} hat.` : ''}</span>
+                            <span class="tabular">${formatDate(c.updated_at)}</span>
+                          </div>
+                        </article>
+                      `
+                        )
+                        .join('')
+                    : '<div class="kanban-empty">Buraya müşteri sürükleyin</div>'
+                }
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    // Hızlı "+" butonları
+    container.querySelectorAll('[data-kanban-add]').forEach((btn) => {
+      btn.addEventListener('click', () => openCustomerModal(null, btn.dataset.kanbanAdd));
+    });
+
+    // Kart tıklama ve sürükleme olayları
+    container.querySelectorAll('.kanban-card').forEach((card) => {
+      card.addEventListener('click', () => openCustomerDrawer(Number(card.dataset.customerId)));
+
+      card.addEventListener('dragstart', (e) => {
+        state.dragCustomerId = Number(card.dataset.customerId);
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(state.dragCustomerId));
+      });
+
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        state.dragCustomerId = null;
+        container.querySelectorAll('.kanban-column.drag-over').forEach((c) => c.classList.remove('drag-over'));
+      });
+    });
+
+    // Sütun bırakma alanları
+    container.querySelectorAll('.kanban-column').forEach((col) => {
+      col.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        col.classList.add('drag-over');
+      });
+
+      col.addEventListener('dragleave', (e) => {
+        if (!col.contains(e.relatedTarget)) {
+          col.classList.remove('drag-over');
+        }
+      });
+
+      col.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        col.classList.remove('drag-over');
+        const targetStatus = col.dataset.kanbanStatus;
+        const cid = state.dragCustomerId || Number(e.dataTransfer.getData('text/plain'));
+        if (!cid || !targetStatus) return;
+
+        const cust = state.customers.find((x) => x.id === cid);
+        if (!cust || cust.status === targetStatus) return;
+
+        const oldStatus = cust.status;
+        cust.status = targetStatus;
+        renderKanbanBoard(container);
+
+        try {
+          await api(`/api/customers/${cid}`, { method: 'PUT', body: { status: targetStatus } });
+          toast(`${cust.full_name} → ${STATUS_LABELS[targetStatus]} olarak taşındı.`);
+          await loadStats();
+        } catch (err) {
+          cust.status = oldStatus;
+          renderKanbanBoard(container);
+          toast(err.message, true);
+        }
+      });
+    });
+  }
+
   function renderPagination() {
     const bar = $('pagination-bar');
-    if (state.total <= state.limit) {
+    if (state.displayMode === 'kanban' || state.total <= state.limit) {
       bar.classList.add('hidden');
       return;
     }
@@ -552,10 +798,18 @@
 
     const body = $('drawer-body');
     body.innerHTML = `
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          ${renderStatusBadge(c.status)}
-          ${c.deleted_at ? '<span class="status-badge status-inactive">Arşivde</span>' : ''}
+          ${
+            c.deleted_at
+              ? '<span class="status-badge status-inactive">Arşivde</span>'
+              : `<select id="drawer-status-select" class="select" style="width:auto; padding:5px 10px; font-size:12.5px; font-weight:600;" aria-label="Müşteri durumu">
+                   <option value="lead" ${c.status === 'lead' ? 'selected' : ''}>Potansiyel (Lead)</option>
+                   <option value="active" ${c.status === 'active' ? 'selected' : ''}>Aktif</option>
+                   <option value="vip" ${c.status === 'vip' ? 'selected' : ''}>VIP</option>
+                   <option value="inactive" ${c.status === 'inactive' ? 'selected' : ''}>Pasif</option>
+                 </select>`
+          }
         </div>
         ${renderTagChips(c.tags)}
       </div>
@@ -563,7 +817,7 @@
       <div class="quick-actions-row">
         ${c.phone ? `<a class="btn btn-secondary btn-sm" href="tel:${escapeHtml(c.phone)}">Ara</a>` : ''}
         ${waNumber ? `<a class="btn btn-secondary btn-sm" href="https://wa.me/${escapeHtml(waNumber)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-        ${c.email ? `<a class="btn btn-secondary btn-sm" href="mailto:${escapeHtml(c.email)}">E-posta Gönder</a>` : ''}
+        ${c.email ? `<a class="btn btn-secondary btn-sm" href="mailto:${escapeHtml(c.email)}">E-posta</a>` : ''}
         ${
           c.deleted_at
             ? `<button id="drawer-restore-btn" class="btn btn-primary btn-sm">Arşivden Geri Yükle</button>
@@ -685,7 +939,26 @@
       </div>
     `;
 
-    // Çekmece içi aksiyonlar
+    // Hızlı durum değiştirme
+    const statusSel = $('drawer-status-select');
+    if (statusSel) {
+      statusSel.addEventListener('change', async (e) => {
+        const nextStatus = e.target.value;
+        try {
+          const updated = await api(`/api/customers/${c.id}`, {
+            method: 'PUT',
+            body: { status: nextStatus },
+          });
+          state.activeCustomer = updated;
+          toast(`Durum "${STATUS_LABELS[nextStatus]}" olarak güncellendi.`);
+          await refreshAll();
+        } catch (err) {
+          toast(err.message, true);
+          e.target.value = c.status;
+        }
+      });
+    }
+
     const archiveBtn = $('drawer-archive-btn');
     if (archiveBtn) {
       archiveBtn.addEventListener('click', async () => {
@@ -799,7 +1072,7 @@
   // =========================================================================
   // Müşteri Ekle / Düzenle Modalı
   // =========================================================================
-  function openCustomerModal(customer = null) {
+  function openCustomerModal(customer = null, defaultStatus = null) {
     $('customer-modal-title').textContent = customer ? 'Müşteriyi Düzenle' : 'Yeni Müşteri';
     $('cf-id').value = customer ? customer.id : '';
     $('cf-full-name').value = customer ? customer.full_name : '';
@@ -807,7 +1080,7 @@
     $('cf-phone').value = customer ? customer.phone : '';
     $('cf-email').value = customer ? customer.email : '';
     $('cf-city').value = customer ? customer.city : '';
-    $('cf-status').value = customer ? customer.status : 'active';
+    $('cf-status').value = customer ? customer.status : defaultStatus || 'active';
     $('cf-address').value = customer ? customer.address : '';
 
     state.selectedFormTagIds = new Set((customer?.tags || []).map((t) => t.id));
@@ -829,7 +1102,8 @@
   function renderFormTagSelector() {
     const wrap = $('cf-tags-selector');
     if (!state.tags.length) {
-      wrap.innerHTML = '<span style="font-size:12.5px; color:var(--text-muted);">Önce sol menüden etiket oluşturabilirsiniz.</span>';
+      wrap.innerHTML =
+        '<span style="font-size:12.5px; color:var(--text-muted);">Önce sol menüden etiket oluşturabilirsiniz.</span>';
       return;
     }
 
@@ -861,7 +1135,9 @@
     row.innerHTML = `
       <input type="text" class="input cf-key" placeholder="Alan adı (ör. Vergi No)" value="${escapeHtml(key)}" />
       <input type="text" class="input cf-val" placeholder="Değer" value="${escapeHtml(value)}" />
-      <button type="button" class="btn btn-ghost btn-icon" title="Alanı kaldır" aria-label="Alanı kaldır">✕</button>
+      <button type="button" class="btn btn-ghost btn-icon" title="Alanı kaldır" aria-label="Alanı kaldır">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     `;
     row.querySelector('button').addEventListener('click', () => row.remove());
     $('custom-fields-list').appendChild(row);
@@ -993,6 +1269,9 @@
   // =========================================================================
   // Olay Dinleyicileri
   // =========================================================================
+  $('theme-toggle-btn').addEventListener('click', toggleTheme);
+  $('auth-theme-toggle-btn').addEventListener('click', toggleTheme);
+
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = $('login-error');
@@ -1029,27 +1308,14 @@
     }
   });
 
-  // Sol menü görünümleri
   document.querySelectorAll('#main-nav .nav-item').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      state.view = btn.dataset.view;
-      state.selectedTagId = null;
-      state.offset = 0;
-      syncNavActiveState();
-      closeMobileSidebar();
-
-      if (state.view === 'reminders') {
-        switchMainSection('reminders');
-        await loadStats();
-        renderReminders();
-      } else {
-        switchMainSection('customers');
-        await loadCustomers();
-      }
-    });
+    btn.addEventListener('click', () => navigateToView(btn.dataset.view));
   });
 
-  // Mobil menü
+  document.querySelectorAll('#summary-strip .summary-tile').forEach((tile) => {
+    tile.addEventListener('click', () => navigateToView(tile.dataset.summaryView));
+  });
+
   $('open-sidebar-btn').addEventListener('click', () => {
     $('sidebar').classList.add('open');
     $('sidebar-backdrop').classList.add('open');
@@ -1057,13 +1323,12 @@
   $('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
   $('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
 
-  // Arama, şehir, sıralama
   let searchTimer = null;
   $('search-input').addEventListener('input', (e) => {
     state.q = e.target.value;
     state.offset = 0;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => loadCustomers(), 240);
+    searchTimer = setTimeout(() => loadCustomers(), 220);
   });
 
   $('city-filter').addEventListener('change', (e) => {
@@ -1078,19 +1343,24 @@
     loadCustomers();
   });
 
-  $('view-table-btn').addEventListener('click', () => {
-    state.displayMode = 'table';
+  function setDisplayMode(mode) {
+    state.displayMode = mode;
+    try {
+      localStorage.setItem('crm_display_mode', mode);
+    } catch {}
+    if (mode === 'kanban' && state.view === 'archived') {
+      state.view = 'all';
+      syncNavActiveState();
+      syncSummaryActiveState();
+    }
     updateDisplayToggleUI();
-    renderCustomers();
-  });
+    loadCustomers();
+  }
 
-  $('view-cards-btn').addEventListener('click', () => {
-    state.displayMode = 'cards';
-    updateDisplayToggleUI();
-    renderCustomers();
-  });
+  $('view-table-btn').addEventListener('click', () => setDisplayMode('table'));
+  $('view-cards-btn').addEventListener('click', () => setDisplayMode('cards'));
+  $('view-kanban-btn').addEventListener('click', () => setDisplayMode('kanban'));
 
-  // Sayfalama
   $('prev-page-btn').addEventListener('click', () => {
     state.offset = Math.max(0, state.offset - state.limit);
     loadCustomers();
@@ -1102,7 +1372,6 @@
     }
   });
 
-  // Müşteri modalı
   $('new-customer-btn').addEventListener('click', () => openCustomerModal());
   $('drawer-edit-btn').addEventListener('click', () => {
     if (state.activeCustomer) openCustomerModal(state.activeCustomer);
@@ -1155,13 +1424,11 @@
     }
   });
 
-  // Çekmece kapatma
   $('drawer-close-btn').addEventListener('click', closeDrawer);
   $('customer-drawer').addEventListener('click', (e) => {
     if (e.target === $('customer-drawer')) closeDrawer();
   });
 
-  // Etiket modalı
   $('open-tag-modal-btn').addEventListener('click', openTagModal);
   $('close-tag-modal-btn').addEventListener('click', () => $('tag-modal').classList.add('hidden'));
   $('tag-form').addEventListener('submit', async (e) => {
@@ -1180,7 +1447,6 @@
     }
   });
 
-  // Ayarlar modalı
   $('open-settings-btn').addEventListener('click', openSettingsModal);
   $('close-settings-modal-btn').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
 
@@ -1224,7 +1490,6 @@
     }
   });
 
-  // CSV İçe / Dışa Aktarma
   $('csv-export-btn').addEventListener('click', () => {
     const params = buildCustomerQueryParams(false);
     window.location.href = `/api/customers/export/csv?${params.toString()}`;
@@ -1247,9 +1512,21 @@
     }
   });
 
-  // ESC tuşu ile açık pencereleri kapatma
+  // Klavye kısayolları: / veya Ctrl/Cmd+K arama, ESC kapatma
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAllOverlays();
+    if (e.key === 'Escape') {
+      closeAllOverlays();
+      return;
+    }
+    if (!state.user) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+
+    if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      if (state.view === 'reminders') navigateToView('all');
+      $('search-input').focus();
+    }
   });
 
   bootstrap();
