@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: musteri_crm_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-musteri_crm}
+      POSTGRES_USER: ${POSTGRES_USER:-crm_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guclu_veritabani_sifresi_degistirin}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports:
+      # Sadece yerel Ubuntu makinesinden psql erişimi için localhost'a bağlıdır (dış ağa kapalı)
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crm_user} -d ${POSTGRES_DB:-musteri_crm}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: musteri_crm_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-crm_user}:${POSTGRES_PASSWORD:-guclu_veritabani_sifresi_degistirin}@db:5432/${POSTGRES_DB:-musteri_crm}
+      SECRET_KEY: ${SECRET_KEY:-degistirilmesi_gereken_uzun_rastgele_gizli_anahtar_en_az_32_karakter}
+      TOKEN_EXPIRE_HOURS: ${TOKEN_EXPIRE_HOURS:-72}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ADMIN_NAME: ${ADMIN_NAME:-Yönetici}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ornek.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Degistirin123!}
+    ports:
+      - "0.0.0.0:${APP_PORT:-8000}:8000"
+
+  # Alan adı + otomatik Let's Encrypt HTTPS ile web'de yayınlamak için:
+  #   docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    container_name: musteri_crm_caddy
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pg_data:
+  caddy_data:
+  caddy_config:

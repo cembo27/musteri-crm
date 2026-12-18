@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Müşteri CRM — PostgreSQL Müşteri Yönetim Paneli</title>
+  <meta
+    name="description"
+    content="Ubuntu ve PostgreSQL üzerinde çalışan, telefon, tablet ve bilgisayardan erişilebilen modern müşteri yönetim sistemi."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23197b68'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='15'%3EMC%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Giriş Ekranı -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">MC</div>
+        <div>
+          <div class="brand-title">Müşteri CRM</div>
+          <div class="brand-sub">PostgreSQL • Çoklu Cihaz Web Paneli</div>
+        </div>
+      </div>
+
+      <h1 class="auth-heading">Hesabınıza Giriş Yapın</h1>
+      <p class="auth-desc">Müşteri kayıtlarınıza güvenle erişmek için e-posta ve şifrenizi girin.</p>
+
+      <div id="login-error" class="auth-error hidden" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="login-email">E-posta Adresi</label>
+          <input
+            id="login-email"
+            type="email"
+            class="input"
+            placeholder="admin@ornek.com"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="login-password">Şifre</label>
+          <input
+            id="login-password"
+            type="password"
+            class="input"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button id="login-submit-btn" type="submit" class="btn btn-primary btn-block">
+          Giriş Yap
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Ana Uygulama -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sol Menü -->
+    <aside id="sidebar" class="sidebar" aria-label="Ana menü">
+      <div class="sidebar-header">
+        <div class="auth-brand" style="margin-bottom: 0;">
+          <div class="brand-mark" aria-hidden="true">MC</div>
+          <div>
+            <div class="brand-title">Müşteri CRM</div>
+            <div class="brand-sub">PostgreSQL</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Menüyü kapat">
+          ✕
+        </button>
+      </div>
+
+      <nav>
+        <div class="nav-section-label">Görünümler</div>
+        <div class="nav-list" id="main-nav">
+          <button class="nav-item active" data-view="all" id="nav-all">
+            <span class="nav-item-left"><span class="nav-item-label">Tüm Müşteriler</span></span>
+            <span class="nav-count" id="count-all">0</span>
+          </button>
+          <button class="nav-item" data-view="active" id="nav-active">
+            <span class="nav-item-left"><span class="nav-item-label">Aktif Müşteriler</span></span>
+            <span class="nav-count" id="count-active">0</span>
+          </button>
+          <button class="nav-item" data-view="vip" id="nav-vip">
+            <span class="nav-item-left"><span class="nav-item-label">VIP Müşteriler</span></span>
+            <span class="nav-count" id="count-vip">0</span>
+          </button>
+          <button class="nav-item" data-view="lead" id="nav-lead">
+            <span class="nav-item-left"><span class="nav-item-label">Potansiyel (Lead)</span></span>
+            <span class="nav-count" id="count-lead">0</span>
+          </button>
+          <button class="nav-item" data-view="inactive" id="nav-inactive">
+            <span class="nav-item-left"><span class="nav-item-label">Pasif</span></span>
+            <span class="nav-count" id="count-inactive">0</span>
+          </button>
+          <button class="nav-item" data-view="reminders" id="nav-reminders">
+            <span class="nav-item-left"><span class="nav-item-label">Hatırlatmalar</span></span>
+            <span class="nav-count" id="count-reminders">0</span>
+          </button>
+          <button class="nav-item" data-view="archived" id="nav-archived">
+            <span class="nav-item-left"><span class="nav-item-label">Arşiv (Silinenler)</span></span>
+            <span class="nav-count" id="count-archived">0</span>
+          </button>
+        </div>
+
+        <div class="nav-section-label" style="margin-top: 12px;">
+          <span>Etiketler</span>
+          <button id="open-tag-modal-btn" class="btn btn-ghost btn-sm" style="padding: 2px 6px;" title="Yeni etiket ekle">
+            + Ekle
+          </button>
+        </div>
+        <div class="nav-list" id="sidebar-tags"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="current-user-avatar">Y</div>
+          <div class="user-meta">
+            <div class="user-name" id="current-user-name">Yönetici</div>
+            <div class="user-role" id="current-user-role">Admin</div>
+          </div>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button id="open-settings-btn" class="btn btn-secondary btn-sm">Ayarlar</button>
+          <button id="logout-btn" class="btn btn-ghost btn-sm">Çıkış</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Çalışma Alanı -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="btn btn-secondary btn-icon mobile-menu-btn" aria-label="Menüyü aç">
+            ☰
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Tüm Müşteriler</h1>
+            <p id="page-subtitle" class="page-subtitle">Toplam 0 kayıt</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <input type="file" id="csv-import-input" accept=".csv,text/csv" class="hidden" />
+          <button id="csv-import-btn" class="btn btn-secondary hide-sm" title="CSV dosyasından toplu müşteri aktar">
+            CSV İçe Aktar
+          </button>
+          <button id="csv-export-btn" class="btn btn-secondary hide-sm" title="Görünen listeyi Excel uyumlu CSV indir">
+            CSV İndir
+          </button>
+          <button id="new-customer-btn" class="btn btn-primary">
+            + Yeni Müşteri
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace-body">
+        <!-- Arama ve Filtre Çubuğu -->
+        <section id="customers-toolbar" class="toolbar" aria-label="Arama ve filtreleme">
+          <div class="toolbar-filters">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input
+                id="search-input"
+                type="search"
+                class="input search-input"
+                placeholder="İsim, şirket, telefon, e-posta veya özel alan ara..."
+                aria-label="Müşteri ara"
+              />
+            </div>
+
+            <select id="city-filter" class="select filter-select" aria-label="Şehir filtresi">
+              <option value="">Tüm Şehirler</option>
+            </select>
+
+            <select id="sort-select" class="select filter-select" aria-label="Sıralama">
+              <option value="updated_desc">Son Güncellenen</option>
+              <option value="created_desc">En Yeni Kayıt</option>
+              <option value="name_asc">İsim (A → Z)</option>
+              <option value="name_desc">İsim (Z → A)</option>
+              <option value="company_asc">Şirket (A → Z)</option>
+            </select>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Görünüm tipi">
+            <button id="view-table-btn" type="button" class="active">Tablo</button>
+            <button id="view-cards-btn" type="button">Kartlar</button>
+          </div>
+        </section>
+
+        <!-- Müşteriler Alanı -->
+        <section id="customers-section" aria-label="Müşteri listesi">
+          <div id="customers-container"></div>
+          <div id="pagination-bar" class="pagination hidden">
+            <span id="pagination-info" class="tabular"></span>
+            <div class="pagination-controls">
+              <button id="prev-page-btn" class="btn btn-secondary btn-sm">Önceki</button>
+              <button id="next-page-btn" class="btn btn-secondary btn-sm">Sonraki</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Hatırlatmalar Alanı -->
+        <section id="reminders-section" class="hidden" aria-label="Yaklaşan hatırlatmalar">
+          <div id="reminders-container" class="reminder-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Müşteri Detay Çekmecesi -->
+  <div id="customer-drawer" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-customer-name">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-customer-name" class="modal-title" style="font-size: 19px;">Müşteri Adı</h2>
+          <div id="drawer-customer-sub" class="page-subtitle"></div>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button id="drawer-edit-btn" class="btn btn-secondary btn-sm">Düzenle</button>
+          <button id="drawer-close-btn" class="btn btn-ghost btn-icon" aria-label="Detayı kapat">✕</button>
+        </div>
+      </div>
+
+      <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Müşteri Ekle / Düzenle Modalı -->
+  <div id="customer-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="customer-modal-title" class="modal-title">Yeni Müşteri</h2>
+        <button id="close-customer-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">✕</button>
+      </div>
+      <form id="customer-form">
+        <div class="modal-body">
+          <input type="hidden" id="cf-id" />
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="cf-full-name">Ad Soyad *</label>
+              <input id="cf-full-name" type="text" class="input" placeholder="Örn. Ayşe Yılmaz" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-company">Şirket / Kurum</label>
+              <input id="cf-company" type="text" class="input" placeholder="Örn. Anadolu Teknoloji" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="cf-phone">Telefon</label>
+              <input id="cf-phone" type="tel" class="input" placeholder="+90 532 000 00 00" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-email">E-posta</label>
+              <input id="cf-email" type="email" class="input" placeholder="ayse@sirket.com" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="cf-city">Şehir</label>
+              <input id="cf-city" type="text" class="input" placeholder="İstanbul" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-status">Durum</label>
+              <select id="cf-status" class="select">
+                <option value="active">Aktif</option>
+                <option value="lead">Potansiyel (Lead)</option>
+                <option value="vip">VIP</option>
+                <option value="inactive">Pasif</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cf-address">Adres</label>
+            <textarea id="cf-address" class="textarea" rows="2" placeholder="Açık adres bilgisi..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Etiketler</label>
+            <div id="cf-tags-selector" class="tag-selector"></div>
+          </div>
+
+          <div class="field-group" style="margin-bottom: 0;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+              <label class="field-label">Özel Dinamik Alanlar (Vergi No, Sektör, Web vb.)</label>
+              <button type="button" id="add-custom-field-btn" class="btn btn-secondary btn-sm">+ Alan Ekle</button>
+            </div>
+            <div id="custom-fields-list"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-customer-modal-btn" class="btn btn-secondary">Vazgeç</button>
+          <button type="submit" id="save-customer-btn" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Etiket Ekleme Modalı -->
+  <div id="tag-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tag-modal-title">
+    <div class="modal-box" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2 id="tag-modal-title" class="modal-title">Etiket Yönetimi</h2>
+        <button id="close-tag-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="tag-form" style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <input id="tag-name-input" type="text" class="input" placeholder="Yeni etiket adı (ör. Kurumsal)" required />
+          <input id="tag-color-input" type="color" value="#0f766e" style="width: 46px; height: 38px; padding: 2px; border: 1px solid var(--border-hairline); border-radius: 6px;" title="Etiket rengi" />
+          <button type="submit" id="create-tag-submit-btn" class="btn btn-primary">Ekle</button>
+        </form>
+        <div id="tag-manage-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ayarlar & Kullanıcı Yönetimi Modalı -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-box" style="max-width: 580px;">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">Hesap ve Sistem Ayarları</h2>
+        <button id="close-settings-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 22px;">
+        <div>
+          <h3 class="drawer-section-title">Şifre Değiştir</h3>
+          <form id="password-form">
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="pw-current">Mevcut Şifre</label>
+                <input id="pw-current" type="password" class="input" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="pw-new">Yeni Şifre (en az 8 karakter)</label>
+                <input id="pw-new" type="password" class="input" minlength="8" required />
+              </div>
+            </div>
+            <button type="submit" id="pw-submit-btn" class="btn btn-primary btn-sm">Şifreyi Güncelle</button>
+          </form>
+        </div>
+
+        <div id="admin-users-section" class="hidden">
+          <h3 class="drawer-section-title">Kullanıcı Yönetimi (Admin)</h3>
+          <form id="add-user-form" style="margin-bottom: 14px; background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: 10px; padding: 12px;">
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="new-user-name">Ad Soyad</label>
+                <input id="new-user-name" type="text" class="input" placeholder="Mehmet Demir" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="new-user-email">E-posta</label>
+                <input id="new-user-email" type="email" class="input" placeholder="mehmet@ornek.com" required />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group" style="margin-bottom: 8px;">
+                <label class="field-label" for="new-user-password">Şifre (en az 8 karakter)</label>
+                <input id="new-user-password" type="password" class="input" minlength="8" required />
+              </div>
+              <div class="field-group" style="margin-bottom: 8px;">
+                <label class="field-label" for="new-user-role">Rol</label>
+                <select id="new-user-role" class="select">
+                  <option value="staff">Personel</option>
+                  <option value="admin">Yönetici (Admin)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="add-user-submit-btn" class="btn btn-primary btn-sm">+ Kullanıcı Ekle</button>
+          </form>
+          <div id="users-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirim Alanı -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
