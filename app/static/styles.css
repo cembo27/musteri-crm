@@ -145,6 +145,7 @@ body {
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color var(--transition-base), color var(--transition-base);
 }
@@ -844,10 +845,12 @@ a:hover {
 .table-scroll {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
   width: 100%;
+  min-width: 660px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -1323,7 +1326,7 @@ a:hover {
 .modal-box {
   width: 100%;
   max-width: 600px;
-  max-height: 90vh;
+  max-height: 90dvh;
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
@@ -1333,12 +1336,21 @@ a:hover {
   overflow: hidden;
 }
 
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .modal-header {
   padding: 16px 22px;
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .modal-title {
@@ -1351,6 +1363,9 @@ a:hover {
 .modal-body {
   padding: 20px 22px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  min-height: 0;
 }
 
 .modal-footer {
@@ -1361,14 +1376,19 @@ a:hover {
   justify-content: flex-end;
   gap: 8px;
   background: var(--bg-canvas);
+  flex-shrink: 0;
 }
 
 .custom-field-row {
   display: grid;
-  grid-template-columns: 1fr 1.2fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
   gap: 8px;
   margin-bottom: 8px;
   align-items: center;
+}
+
+.mobile-only-csv {
+  display: none;
 }
 
 .tag-selector {
@@ -1408,7 +1428,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 360px;
+  max-width: min(360px, calc(100vw - 32px));
 }
 
 .toast {
@@ -1443,11 +1463,19 @@ a:hover {
 }
 
 /* ==========================================================================
-   Responsive Kurallar
+   Responsive Kurallar (Tablet & Telefon — Çakışmasız Düzen)
    ========================================================================== */
 @media (max-width: 1120px) {
   .summary-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kanban-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kanban-column {
+    min-height: 280px;
   }
 }
 
@@ -1456,6 +1484,8 @@ a:hover {
     position: fixed;
     left: 0;
     top: 0;
+    height: 100dvh;
+    width: min(290px, 84vw);
     transform: translateX(-100%);
     transition: transform var(--transition-base);
     box-shadow: var(--shadow-md);
@@ -1474,26 +1504,142 @@ a:hover {
   }
 
   .topbar {
-    padding: 12px 16px;
+    padding: 11px 16px;
+    gap: 10px;
+  }
+
+  .topbar-left > div {
+    min-width: 0;
+  }
+
+  .page-title {
+    font-size: 17px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .workspace-body {
-    padding: 16px;
+    padding: 14px 16px 28px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .toolbar-filters {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search-wrap {
+    max-width: none;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .filter-select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .view-toggle {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .view-toggle button {
+    justify-content: center;
+    padding: 7px 8px;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   }
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    padding: 10px 12px;
+  }
+
+  .topbar-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .topbar-actions .hide-sm {
+    display: none;
+  }
+
+  .mobile-only-csv {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mobile-only-csv .btn {
+    flex: 1;
+  }
+
+  .workspace-body {
+    padding: 12px 12px 28px;
+  }
+
   .summary-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    margin-bottom: 14px;
   }
 
   .summary-tile {
-    padding: 11px 12px;
+    padding: 10px 12px;
   }
 
   .summary-value {
     font-size: 19px;
+  }
+
+  /* Mobilde iOS Safari otomatik zoom'u engellemek için 16px form metni */
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+    min-height: 42px;
+  }
+
+  .search-kbd {
+    display: none;
+  }
+
+  .search-input {
+    padding-right: 12px;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Telefonda parmakla kaydırılabilir scroll-snap Kanban sütunları */
+  .kanban-board {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82vw;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+  }
+
+  .kanban-column {
+    scroll-snap-align: start;
+    min-height: 240px;
   }
 
   .form-grid-2,
@@ -1501,11 +1647,93 @@ a:hover {
     grid-template-columns: 1fr;
   }
 
-  .topbar-actions .hide-sm {
-    display: none;
+  .reminder-item {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .reminder-item > div:last-child {
+    width: 100%;
+  }
+
+  .reminder-item > div:last-child .btn {
+    flex: 1;
+  }
+
+  /* Mobil Tam Ekran Çekmece */
+  .drawer-panel {
+    max-width: 100%;
+    height: 100dvh;
+    border-left: none;
+  }
+
+  .drawer-header,
+  .drawer-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .note-form-row {
+    flex-direction: column;
+  }
+
+  .note-form-row .select,
+  .note-form-row .input,
+  .note-form-row .btn {
+    width: 100% !important;
+    flex: none !important;
+  }
+
+  /* Mobil Bottom-Sheet Modallar (Üst üste binme ve kesilme olmaz) */
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal-box {
+    max-width: 100% !important;
+    max-height: 92dvh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .modal-footer {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-footer .btn {
+    flex: 1;
+    min-height: 42px;
+  }
+
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .pagination-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    max-width: none;
   }
 
   .auth-card {
     padding: 26px 20px;
   }
 }
+

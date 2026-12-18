@@ -169,6 +169,10 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="mobile-only-csv">
+          <button id="mobile-csv-import-btn" type="button" class="btn btn-secondary btn-sm">CSV İçe Aktar</button>
+          <button id="mobile-csv-export-btn" type="button" class="btn btn-secondary btn-sm">CSV İndir</button>
+        </div>
         <div class="user-pill">
           <div class="user-avatar" id="current-user-avatar">Y</div>
           <div class="user-meta">
@@ -352,7 +356,7 @@
           <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <form id="customer-form">
+      <form id="customer-form" class="modal-form">
         <div class="modal-body">
           <input type="hidden" id="cf-id" />
 

@@ -1429,7 +1429,10 @@
     if (e.target === $('customer-drawer')) closeDrawer();
   });
 
-  $('open-tag-modal-btn').addEventListener('click', openTagModal);
+  $('open-tag-modal-btn').addEventListener('click', () => {
+    closeMobileSidebar();
+    openTagModal();
+  });
   $('close-tag-modal-btn').addEventListener('click', () => $('tag-modal').classList.add('hidden'));
   $('tag-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1447,7 +1450,10 @@
     }
   });
 
-  $('open-settings-btn').addEventListener('click', openSettingsModal);
+  $('open-settings-btn').addEventListener('click', () => {
+    closeMobileSidebar();
+    openSettingsModal();
+  });
   $('close-settings-modal-btn').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
 
   $('password-form').addEventListener('submit', async (e) => {
@@ -1490,12 +1496,22 @@
     }
   });
 
-  $('csv-export-btn').addEventListener('click', () => {
+  function triggerCsvExport() {
     const params = buildCustomerQueryParams(false);
     window.location.href = `/api/customers/export/csv?${params.toString()}`;
+  }
+
+  $('csv-export-btn').addEventListener('click', triggerCsvExport);
+  $('mobile-csv-export-btn').addEventListener('click', () => {
+    closeMobileSidebar();
+    triggerCsvExport();
   });
 
   $('csv-import-btn').addEventListener('click', () => $('csv-import-input').click());
+  $('mobile-csv-import-btn').addEventListener('click', () => {
+    closeMobileSidebar();
+    $('csv-import-input').click();
+  });
   $('csv-import-input').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
