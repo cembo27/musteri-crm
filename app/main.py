@@ -52,9 +52,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Müşteri CRM API",
+    title="Harbor API",
     version="1.0.0",
-    description="Ubuntu ve PostgreSQL tabanlı çoklu cihaz erişimli Müşteri Yönetim Sistemi",
+    description="Harbor — Ubuntu ve PostgreSQL tabanlı çoklu cihaz erişimli Müşteri Yönetim Sistemi",
     lifespan=lifespan,
 )
 

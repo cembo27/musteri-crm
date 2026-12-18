@@ -122,7 +122,7 @@ def main():
 
     # 13. Web arayüzü HTML doğrulama
     code, html = req("GET", "/")
-    assert code == 200 and "Müşteri CRM" in html, f"Index page failed: {code}"
+    assert code == 200 and "Harbor" in html, f"Index page failed: {code}"
 
     print("TÜM UÇTAN UCA POSTGRESQL API TESTLERİ BAŞARIYLA GEÇTİ!")
 

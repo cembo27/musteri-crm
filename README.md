@@ -1,6 +1,6 @@
-# Müşteri CRM — Ubuntu + PostgreSQL Web Uygulaması
+# Harbor — Ubuntu + PostgreSQL Müşteri Yönetim Sistemi
 
-Ubuntu üzerinde çalışan, tüm verileri **PostgreSQL 16** veritabanında saklayan ve telefon, tablet veya başka bilgisayarlardan tarayıcıyla erişilebilen modern **Müşteri Yönetim Sistemi (CRM)**.
+Ubuntu üzerinde çalışan, tüm verileri **PostgreSQL 16** veritabanında saklayan ve telefon, tablet veya başka bilgisayarlardan tarayıcıyla erişilebilen modern **Harbor** Müşteri Yönetim Sistemi (CRM).
 
 ## Özellikler
 
