@@ -31,6 +31,10 @@ from app.schemas import (
     LoginRequest,
     NoteCreate,
     NoteUpdate,
+    RawMaterialCreate,
+    RawMaterialUpdate,
+    SoapBatchCreate,
+    StockMovementCreate,
     TagCreate,
     UserCreate,
     UserUpdate,
@@ -1029,11 +1033,751 @@ def delete_note(note_id: int, _user: dict[str, Any] = Depends(get_current_user))
 
 
 # ---------------------------------------------------------------------------
+# Ana Sayfa Genel Bakış (Müşteriler + Ham Madde Stok Özeti)
+# ---------------------------------------------------------------------------
+def _serialize_material(row: dict[str, Any]) -> dict[str, Any]:
+    qty = float(row.get("quantity") or 0)
+    min_s = float(row.get("min_stock") or 0)
+    cost = float(row.get("unit_cost") or 0)
+    if qty <= 0:
+        stock_status = "out"
+    elif min_s > 0 and qty <= min_s:
+        stock_status = "low"
+    else:
+        stock_status = "ok"
+    return {
+        **row,
+        "quantity": round(qty, 3),
+        "min_stock": round(min_s, 3),
+        "unit_cost": round(cost, 2),
+        "total_value": round(qty * cost, 2),
+        "stock_status": stock_status,
+    }
+
+
+def _serialize_movement(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **row,
+        "quantity": round(float(row.get("quantity") or 0), 3),
+        "previous_qty": round(float(row.get("previous_qty") or 0), 3),
+        "new_qty": round(float(row.get("new_qty") or 0), 3),
+    }
+
+
+@app.get("/api/overview")
+def get_overview(_user: dict[str, Any] = Depends(get_current_user)):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    COUNT(*) FILTER (WHERE deleted_at IS NULL) AS total,
+                    COUNT(*) FILTER (WHERE deleted_at IS NULL AND status = 'lead') AS lead_count,
+                    COUNT(*) FILTER (WHERE deleted_at IS NULL AND status = 'active') AS active_count,
+                    COUNT(*) FILTER (WHERE deleted_at IS NULL AND status = 'vip') AS vip_count,
+                    COUNT(*) FILTER (WHERE deleted_at IS NULL AND status = 'inactive') AS inactive_count,
+                    COUNT(*) FILTER (WHERE deleted_at IS NOT NULL) AS archived_count
+                FROM customers
+                """
+            )
+            customer_counts = cur.fetchone()
+
+            cur.execute(
+                """
+                SELECT id, full_name, company, status, city, updated_at
+                FROM customers
+                WHERE deleted_at IS NULL
+                ORDER BY updated_at DESC
+                LIMIT 5
+                """
+            )
+            recent_customers = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT
+                    n.id, n.customer_id, c.full_name AS customer_name,
+                    n.note_type, n.content, n.remind_at
+                FROM customer_notes n
+                JOIN customers c ON c.id = n.customer_id
+                WHERE c.deleted_at IS NULL
+                  AND n.remind_at IS NOT NULL
+                  AND n.is_done = FALSE
+                ORDER BY n.remind_at ASC
+                LIMIT 5
+                """
+            )
+            upcoming_reminders = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT
+                    COUNT(*) AS total_materials,
+                    COUNT(*) FILTER (WHERE quantity <= 0) AS out_of_stock_count,
+                    COUNT(*) FILTER (WHERE quantity > 0 AND min_stock > 0 AND quantity <= min_stock) AS low_stock_count,
+                    COALESCE(SUM(quantity * unit_cost), 0) AS total_value
+                FROM raw_materials
+                """
+            )
+            inv_row = cur.fetchone()
+            inventory_counts = {
+                "total_materials": inv_row["total_materials"],
+                "out_of_stock_count": inv_row["out_of_stock_count"],
+                "low_stock_count": inv_row["low_stock_count"],
+                "critical_total": inv_row["out_of_stock_count"] + inv_row["low_stock_count"],
+                "total_value": round(float(inv_row["total_value"] or 0), 2),
+            }
+
+            cur.execute(
+                """
+                SELECT
+                    id, name, sku, category, unit, quantity, min_stock, unit_cost,
+                    supplier, location, notes, custom_fields, created_at, updated_at
+                FROM raw_materials
+                WHERE quantity <= 0 OR (min_stock > 0 AND quantity <= min_stock)
+                ORDER BY (quantity <= 0) DESC, (quantity / NULLIF(min_stock, 0)) ASC NULLS FIRST, name ASC
+                LIMIT 6
+                """
+            )
+            low_stock_items = [_serialize_material(r) for r in cur.fetchall()]
+
+            cur.execute(
+                """
+                SELECT
+                    m.id, m.material_id, r.name AS material_name, r.unit AS material_unit,
+                    m.movement_type, m.quantity, m.previous_qty, m.new_qty, m.note, m.created_at,
+                    COALESCE(u.full_name, 'Sistem') AS author_name
+                FROM stock_movements m
+                JOIN raw_materials r ON r.id = m.material_id
+                LEFT JOIN users u ON u.id = m.created_by
+                ORDER BY m.created_at DESC
+                LIMIT 6
+                """
+            )
+            recent_movements = [_serialize_movement(r) for r in cur.fetchall()]
+
+            cur.execute(
+                """
+                SELECT
+                    COUNT(*) AS total_batches,
+                    COALESCE(SUM(bar_count), 0) AS total_bars,
+                    COALESCE(SUM(cured_weight_g), 0) AS total_cured_g
+                FROM soap_batches
+                """
+            )
+            soap_row = cur.fetchone()
+            soap_counts = {
+                "total_batches": soap_row["total_batches"],
+                "total_bars": int(soap_row["total_bars"] or 0),
+                "total_cured_kg": round(float(soap_row["total_cured_g"] or 0) / 1000.0, 2),
+            }
+
+    return {
+        "customers": {
+            "counts": customer_counts,
+            "recent": recent_customers,
+            "upcoming_reminders": upcoming_reminders,
+        },
+        "inventory": {
+            "counts": inventory_counts,
+            "low_stock_items": low_stock_items,
+            "recent_movements": recent_movements,
+        },
+        "soap": {
+            "counts": soap_counts,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Ham Madde Stok Yönetimi (CRUD + Stok Hareketleri + CSV)
+# ---------------------------------------------------------------------------
+def _build_material_filters(q: str, category: str, stock_state: str) -> tuple[list[str], list[Any]]:
+    where_clauses: list[str] = ["TRUE"]
+    params: list[Any] = []
+
+    if q.strip():
+        pattern = f"%{q.strip()}%"
+        where_clauses.append(
+            """
+            (
+                r.name ILIKE %s OR
+                r.sku ILIKE %s OR
+                r.category ILIKE %s OR
+                r.supplier ILIKE %s OR
+                r.location ILIKE %s OR
+                r.notes ILIKE %s OR
+                r.custom_fields::text ILIKE %s
+            )
+            """
+        )
+        params.extend([pattern] * 7)
+
+    if category.strip():
+        where_clauses.append("r.category ILIKE %s")
+        params.append(category.strip())
+
+    st = stock_state.strip()
+    if st == "out":
+        where_clauses.append("r.quantity <= 0")
+    elif st == "low":
+        where_clauses.append("(r.quantity <= 0 OR (r.min_stock > 0 AND r.quantity <= r.min_stock))")
+    elif st == "ok":
+        where_clauses.append("(r.quantity > 0 AND (r.min_stock <= 0 OR r.quantity > r.min_stock))")
+
+    return where_clauses, params
+
+
+def _fetch_material_full(conn: psycopg.Connection, material_id: int) -> dict[str, Any] | None:
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT
+                id, name, sku, category, unit, quantity, min_stock, unit_cost,
+                supplier, location, notes, custom_fields, created_by, created_at, updated_at
+            FROM raw_materials
+            WHERE id = %s
+            """,
+            (material_id,),
+        )
+        row = cur.fetchone()
+        if not row:
+            return None
+
+        cur.execute(
+            """
+            SELECT
+                m.id, m.material_id, m.movement_type, m.quantity, m.previous_qty, m.new_qty,
+                m.note, m.created_at, COALESCE(u.full_name, 'Sistem') AS author_name
+            FROM stock_movements m
+            LEFT JOIN users u ON u.id = m.created_by
+            WHERE m.material_id = %s
+            ORDER BY m.created_at DESC
+            LIMIT 50
+            """,
+            (material_id,),
+        )
+        movements = [_serialize_movement(m) for m in cur.fetchall()]
+
+    material = _serialize_material(row)
+    material["movements"] = movements
+    return material
+
+
+@app.get("/api/materials/export/csv")
+def export_materials_csv(
+    q: str = Query(default=""),
+    category: str = Query(default=""),
+    stock_state: str = Query(default=""),
+    _user: dict[str, Any] = Depends(get_current_user),
+):
+    where_clauses, params = _build_material_filters(q, category, stock_state)
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""
+                SELECT
+                    r.id, r.name, r.sku, r.category, r.unit, r.quantity, r.min_stock,
+                    r.unit_cost, r.supplier, r.location, r.notes, r.custom_fields, r.updated_at
+                FROM raw_materials r
+                WHERE {" AND ".join(where_clauses)}
+                ORDER BY r.name ASC
+                """,
+                params,
+            )
+            rows = [_serialize_material(r) for r in cur.fetchall()]
+
+    output = io.StringIO()
+    output.write("\ufeff")
+    writer = csv.writer(output)
+    writer.writerow(
+        [
+            "ID",
+            "Ham Madde Adı",
+            "Stok Kodu (SKU)",
+            "Kategori",
+            "Miktar",
+            "Birim",
+            "Kritik Eşik",
+            "Birim Maliyet (TL)",
+            "Toplam Değer (TL)",
+            "Durum",
+            "Tedarikçi",
+            "Depo / Raf",
+            "Not",
+            "Son Güncelleme",
+        ]
+    )
+    status_tr = {"ok": "Yeterli", "low": "Kritik", "out": "Tükendi"}
+    for r in rows:
+        writer.writerow(
+            [
+                r["id"],
+                r["name"],
+                r["sku"],
+                r["category"],
+                r["quantity"],
+                r["unit"],
+                r["min_stock"],
+                r["unit_cost"],
+                r["total_value"],
+                status_tr.get(r["stock_status"], r["stock_status"]),
+                r["supplier"],
+                r["location"],
+                r["notes"],
+                r["updated_at"].strftime("%Y-%m-%d %H:%M") if r["updated_at"] else "",
+            ]
+        )
+
+    output.seek(0)
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="harbor-ham-madde-stok.csv"'},
+    )
+
+
+@app.get("/api/materials")
+def list_materials(
+    q: str = Query(default=""),
+    category: str = Query(default=""),
+    stock_state: str = Query(default=""),
+    sort: str = Query(default="updated_desc"),
+    _user: dict[str, Any] = Depends(get_current_user),
+):
+    where_clauses, params = _build_material_filters(q, category, stock_state)
+    where_sql = " AND ".join(where_clauses)
+
+    sort_map = {
+        "updated_desc": "r.updated_at DESC, r.id DESC",
+        "name_asc": "r.name ASC, r.id ASC",
+        "qty_asc": "r.quantity ASC, r.name ASC",
+        "qty_desc": "r.quantity DESC, r.name ASC",
+        "value_desc": "(r.quantity * r.unit_cost) DESC, r.name ASC",
+    }
+    order_sql = sort_map.get(sort, sort_map["updated_desc"])
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""
+                SELECT
+                    r.id, r.name, r.sku, r.category, r.unit, r.quantity, r.min_stock,
+                    r.unit_cost, r.supplier, r.location, r.notes, r.custom_fields,
+                    r.created_at, r.updated_at
+                FROM raw_materials r
+                WHERE {where_sql}
+                ORDER BY {order_sql}
+                """,
+                params,
+            )
+            items = [_serialize_material(r) for r in cur.fetchall()]
+
+            cur.execute(
+                """
+                SELECT DISTINCT category
+                FROM raw_materials
+                WHERE category <> ''
+                ORDER BY category ASC
+                """
+            )
+            categories = [r["category"] for r in cur.fetchall()]
+
+            cur.execute(
+                """
+                SELECT
+                    COUNT(*) AS total_materials,
+                    COUNT(*) FILTER (WHERE quantity <= 0) AS out_of_stock_count,
+                    COUNT(*) FILTER (WHERE quantity > 0 AND min_stock > 0 AND quantity <= min_stock) AS low_stock_count,
+                    COALESCE(SUM(quantity * unit_cost), 0) AS total_value
+                FROM raw_materials
+                """
+            )
+            s = cur.fetchone()
+
+    return {
+        "items": items,
+        "total": len(items),
+        "categories": categories,
+        "summary": {
+            "total_materials": s["total_materials"],
+            "out_of_stock_count": s["out_of_stock_count"],
+            "low_stock_count": s["low_stock_count"],
+            "critical_total": s["out_of_stock_count"] + s["low_stock_count"],
+            "total_value": round(float(s["total_value"] or 0), 2),
+        },
+    }
+
+
+@app.post("/api/materials", status_code=status.HTTP_201_CREATED)
+def create_material(
+    body: RawMaterialCreate,
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    custom_fields = _clean_custom_fields(body.custom_fields)
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO raw_materials (
+                    name, sku, category, unit, quantity, min_stock, unit_cost,
+                    supplier, location, notes, custom_fields, created_by
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (
+                    body.name,
+                    body.sku,
+                    body.category,
+                    body.unit,
+                    body.quantity,
+                    body.min_stock,
+                    body.unit_cost,
+                    body.supplier,
+                    body.location,
+                    body.notes,
+                    Jsonb(custom_fields),
+                    user["id"],
+                ),
+            )
+            material_id = cur.fetchone()["id"]
+
+            if body.quantity > 0:
+                cur.execute(
+                    """
+                    INSERT INTO stock_movements (
+                        material_id, movement_type, quantity, previous_qty, new_qty, note, created_by
+                    )
+                    VALUES (%s, 'in', %s, 0, %s, %s, %s)
+                    """,
+                    (material_id, body.quantity, body.quantity, "Açılış stoğu", user["id"]),
+                )
+        conn.commit()
+        return _fetch_material_full(conn, material_id)
+
+
+@app.get("/api/materials/{material_id}")
+def get_material(material_id: int, _user: dict[str, Any] = Depends(get_current_user)):
+    with get_conn() as conn:
+        material = _fetch_material_full(conn, material_id)
+    if not material:
+        raise HTTPException(status_code=404, detail="Ham madde kaydı bulunamadı.")
+    return material
+
+
+@app.put("/api/materials/{material_id}")
+def update_material(
+    material_id: int,
+    body: RawMaterialUpdate,
+    _user: dict[str, Any] = Depends(get_current_user),
+):
+    updates: list[str] = []
+    params: list[Any] = []
+
+    for field in ("name", "sku", "category", "unit", "supplier", "location", "notes"):
+        val = getattr(body, field)
+        if val is not None:
+            updates.append(f"{field} = %s")
+            params.append(val.strip())
+
+    if body.min_stock is not None:
+        updates.append("min_stock = %s")
+        params.append(body.min_stock)
+    if body.unit_cost is not None:
+        updates.append("unit_cost = %s")
+        params.append(body.unit_cost)
+    if body.custom_fields is not None:
+        updates.append("custom_fields = %s")
+        params.append(Jsonb(_clean_custom_fields(body.custom_fields)))
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM raw_materials WHERE id = %s", (material_id,))
+            if not cur.fetchone():
+                raise HTTPException(status_code=404, detail="Ham madde kaydı bulunamadı.")
+
+            if updates:
+                params.append(material_id)
+                cur.execute(
+                    f"UPDATE raw_materials SET {', '.join(updates)} WHERE id = %s",
+                    params,
+                )
+        conn.commit()
+        return _fetch_material_full(conn, material_id)
+
+
+@app.delete("/api/materials/{material_id}")
+def delete_material(material_id: int, _user: dict[str, Any] = Depends(get_current_user)):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM raw_materials WHERE id = %s RETURNING id", (material_id,))
+            deleted = cur.fetchone()
+        conn.commit()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Ham madde kaydı bulunamadı.")
+    return {"message": "Ham madde kaydı silindi."}
+
+
+@app.post("/api/materials/{material_id}/movements", status_code=status.HTTP_201_CREATED)
+def record_stock_movement(
+    material_id: int,
+    body: StockMovementCreate,
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    if body.movement_type in ("in", "out") and body.quantity <= 0:
+        raise HTTPException(status_code=400, detail="Giriş veya çıkış miktarı 0'dan büyük olmalıdır.")
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, quantity FROM raw_materials WHERE id = %s FOR UPDATE",
+                (material_id,),
+            )
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="Ham madde kaydı bulunamadı.")
+
+            prev_qty = float(row["quantity"])
+            if body.movement_type == "in":
+                new_qty = round(prev_qty + body.quantity, 3)
+            elif body.movement_type == "out":
+                if body.quantity > prev_qty:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Yetersiz stok! Mevcut miktar: {prev_qty:g}",
+                    )
+                new_qty = round(prev_qty - body.quantity, 3)
+            else:
+                new_qty = round(body.quantity, 3)
+
+            cur.execute(
+                "UPDATE raw_materials SET quantity = %s WHERE id = %s",
+                (new_qty, material_id),
+            )
+            cur.execute(
+                """
+                INSERT INTO stock_movements (
+                    material_id, movement_type, quantity, previous_qty, new_qty, note, created_by
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    material_id,
+                    body.movement_type,
+                    body.quantity,
+                    prev_qty,
+                    new_qty,
+                    body.note.strip(),
+                    user["id"],
+                ),
+            )
+        conn.commit()
+        return _fetch_material_full(conn, material_id)
+
+
+# ---------------------------------------------------------------------------
+# Sabun Üretim & Reçete Hesaplama (SAP + Otomatik Stok Düşme)
+# ---------------------------------------------------------------------------
+KOH_FACTOR = 1.4025
+
+
+def _grams_to_material_unit(grams: float, unit: str) -> float:
+    u = (unit or "").strip().lower()
+    if u in ("kg", "litre", "lt", "l"):
+        return round(grams / 1000.0, 3)
+    if u == "ton":
+        return round(grams / 1_000_000.0, 3)
+    return round(grams, 3)
+
+
+def _serialize_soap_batch(row: dict[str, Any]) -> dict[str, Any]:
+    float_cols = (
+        "superfat_pct",
+        "water_pct",
+        "cure_loss_pct",
+        "bar_weight_g",
+        "total_oil_g",
+        "lye_g",
+        "water_g",
+        "additives_g",
+        "wet_weight_g",
+        "cured_weight_g",
+        "total_cost",
+        "cost_per_bar",
+    )
+    out = dict(row)
+    for col in float_cols:
+        if col in out and out[col] is not None:
+            out[col] = round(float(out[col]), 2)
+    return out
+
+
+@app.get("/api/soap/batches")
+def list_soap_batches(_user: dict[str, Any] = Depends(get_current_user)):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    b.*, COALESCE(u.full_name, 'Sistem') AS author_name
+                FROM soap_batches b
+                LEFT JOIN users u ON u.id = b.created_by
+                ORDER BY b.created_at DESC
+                LIMIT 100
+                """
+            )
+            items = [_serialize_soap_batch(r) for r in cur.fetchall()]
+    return {"items": items, "total": len(items)}
+
+
+@app.post("/api/soap/batches", status_code=status.HTTP_201_CREATED)
+def create_soap_batch(
+    body: SoapBatchCreate,
+    user: dict[str, Any] = Depends(get_current_user),
+):
+    oils = [i for i in body.ingredients if i.role == "oil"]
+    additives = [i for i in body.ingredients if i.role == "additive"]
+    if not oils:
+        raise HTTPException(status_code=400, detail="En az bir adet yağ eklemelisiniz.")
+
+    total_oil_g = round(sum(i.grams for i in oils), 2)
+    additives_g = round(sum(i.grams for i in additives), 2)
+    factor = KOH_FACTOR if body.lye_type == "KOH" else 1.0
+    raw_lye_g = sum(i.grams * i.sap_naoh * factor for i in oils)
+    lye_g = round(raw_lye_g * (1.0 - body.superfat_pct / 100.0), 2)
+    water_g = round(total_oil_g * (body.water_pct / 100.0), 2)
+    wet_weight_g = round(total_oil_g + lye_g + water_g + additives_g, 2)
+    cured_weight_g = round(wet_weight_g * (1.0 - body.cure_loss_pct / 100.0), 2)
+    bar_count = int(cured_weight_g // body.bar_weight_g) if body.bar_weight_g > 0 else 0
+
+    total_cost = round(
+        sum((i.grams / 1000.0) * i.unit_cost_per_kg for i in body.ingredients)
+        + (lye_g / 1000.0) * body.lye_cost_per_kg,
+        2,
+    )
+    cost_per_bar = round(total_cost / bar_count, 2) if bar_count > 0 else 0.0
+
+    # Stoktan düşülecek gramları material_id bazında topla
+    deduct_map: dict[int, float] = {}
+    if body.deduct_from_stock:
+        for ing in body.ingredients:
+            if ing.material_id:
+                deduct_map[ing.material_id] = deduct_map.get(ing.material_id, 0.0) + ing.grams
+        if body.lye_material_id and lye_g > 0:
+            deduct_map[body.lye_material_id] = deduct_map.get(body.lye_material_id, 0.0) + lye_g
+
+    serialized_ingredients = [i.model_dump() for i in body.ingredients]
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            if body.deduct_from_stock and deduct_map:
+                for mid in sorted(deduct_map.keys()):
+                    grams_needed = deduct_map[mid]
+                    cur.execute(
+                        "SELECT id, name, unit, quantity FROM raw_materials WHERE id = %s FOR UPDATE",
+                        (mid,),
+                    )
+                    mat = cur.fetchone()
+                    if not mat:
+                        raise HTTPException(
+                            status_code=404,
+                            detail=f"Stoktan düşülecek ham madde bulunamadı (ID: {mid}).",
+                        )
+                    need_in_unit = _grams_to_material_unit(grams_needed, mat["unit"])
+                    prev_qty = float(mat["quantity"])
+                    if need_in_unit > prev_qty:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=(
+                                f"'{mat['name']}' için yetersiz stok! "
+                                f"Gerekli: {need_in_unit:g} {mat['unit']}, Mevcut: {prev_qty:g} {mat['unit']}"
+                            ),
+                        )
+                    new_qty = round(prev_qty - need_in_unit, 3)
+                    cur.execute(
+                        "UPDATE raw_materials SET quantity = %s WHERE id = %s",
+                        (new_qty, mid),
+                    )
+                    cur.execute(
+                        """
+                        INSERT INTO stock_movements (
+                            material_id, movement_type, quantity, previous_qty, new_qty, note, created_by
+                        )
+                        VALUES (%s, 'out', %s, %s, %s, %s, %s)
+                        """,
+                        (
+                            mid,
+                            need_in_unit,
+                            prev_qty,
+                            new_qty,
+                            f"Sabun Üretimi: {body.name.strip()}",
+                            user["id"],
+                        ),
+                    )
+
+            cur.execute(
+                """
+                INSERT INTO soap_batches (
+                    name, lye_type, superfat_pct, water_pct, cure_loss_pct, bar_weight_g,
+                    total_oil_g, lye_g, water_g, additives_g, wet_weight_g, cured_weight_g,
+                    bar_count, total_cost, cost_per_bar, ingredients, deducted_from_stock,
+                    notes, created_by
+                )
+                VALUES (
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s,
+                    %s, %s
+                )
+                RETURNING *
+                """,
+                (
+                    body.name.strip(),
+                    body.lye_type,
+                    body.superfat_pct,
+                    body.water_pct,
+                    body.cure_loss_pct,
+                    body.bar_weight_g,
+                    total_oil_g,
+                    lye_g,
+                    water_g,
+                    additives_g,
+                    wet_weight_g,
+                    cured_weight_g,
+                    bar_count,
+                    total_cost,
+                    cost_per_bar,
+                    Jsonb(serialized_ingredients),
+                    bool(body.deduct_from_stock and deduct_map),
+                    body.notes.strip(),
+                    user["id"],
+                ),
+            )
+            created = cur.fetchone()
+            created["author_name"] = user["full_name"]
+        conn.commit()
+    return _serialize_soap_batch(created)
+
+
+@app.delete("/api/soap/batches/{batch_id}")
+def delete_soap_batch(batch_id: int, _user: dict[str, Any] = Depends(get_current_user)):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM soap_batches WHERE id = %s RETURNING id", (batch_id,))
+            deleted = cur.fetchone()
+        conn.commit()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Üretim kaydı bulunamadı.")
+    return {"message": "Üretim kaydı silindi."}
+
+
+# ---------------------------------------------------------------------------
 # Web Arayüzü (SPA Giriş Noktası)
 # ---------------------------------------------------------------------------
 @app.get("/", include_in_schema=False)
 def serve_index():
     index_path = STATIC_DIR / "index.html"
     if not index_path.exists():
-        return {"message": "Müşteri CRM API çalışıyor. Web arayüzü dosyaları bekleniyor."}
+        return {"message": "Harbor API çalışıyor. Web arayüzü dosyaları bekleniyor."}
     return FileResponse(str(index_path))

@@ -120,9 +120,91 @@ def main():
     code, _ = req("DELETE", f"/api/tags/{tag_id}", token=token)
     assert code == 200
 
-    # 13. Web arayüzü HTML doğrulama
+    # 13. Ham Madde Stok CRUD + Stok Hareketleri + Overview testi
+    code, mat = req(
+        "POST",
+        "/api/materials",
+        {
+            "name": "Alüminyum Profil 40x40",
+            "sku": "HM-ALU-40",
+            "category": "Metal",
+            "unit": "kg",
+            "quantity": 100,
+            "min_stock": 25,
+            "unit_cost": 185.5,
+            "supplier": "Marmara Metal",
+            "location": "Depo A - Raf 2",
+            "custom_fields": {"Alaşım": "6063"},
+        },
+        token=token,
+    )
+    assert code == 201 and mat["quantity"] == 100 and mat["stock_status"] == "ok", f"Material create failed: {code} {mat}"
+    mid = mat["id"]
+
+    # Stok çıkışı ile kritik eşiğe düşür (100 - 80 = 20 <= 25)
+    code, moved = req(
+        "POST",
+        f"/api/materials/{mid}/movements",
+        {"movement_type": "out", "quantity": 80, "note": "Üretim hattına verildi"},
+        token=token,
+    )
+    assert code == 201 and moved["quantity"] == 20 and moved["stock_status"] == "low", f"Stock out failed: {code} {moved}"
+
+    # Yetersiz stok koruması (20'den 50 çıkılamamalı)
+    code, _ = req("POST", f"/api/materials/{mid}/movements", {"movement_type": "out", "quantity": 50}, token=token)
+    assert code == 400, f"Expected 400 for insufficient stock, got {code}"
+
+    # Ana sayfa overview endpoint doğrulaması
+    code, ov = req("GET", "/api/overview", token=token)
+    assert code == 200 and ov["inventory"]["counts"]["low_stock_count"] >= 1, f"Overview failed: {code} {ov}"
+
+    # Ham madde CSV dışa aktarma
+    code, mat_csv = req("GET", "/api/materials/export/csv", token=token)
+    assert code == 200 and "Alüminyum Profil 40x40" in mat_csv, f"Material CSV failed: {code}"
+
+    # 14. Sabun Üretimi SAP hesaplama + Otomatik Stok Düşme testi (20 kg'dan 1000 g = 1 kg düşsün)
+    code, batch = req(
+        "POST",
+        "/api/soap/batches",
+        {
+            "name": "Test Zeytinyağlı Sabun",
+            "lye_type": "NaOH",
+            "superfat_pct": 5,
+            "water_pct": 33,
+            "cure_loss_pct": 12,
+            "bar_weight_g": 100,
+            "ingredients": [
+                {
+                    "role": "oil",
+                    "name": "Zeytinyağı",
+                    "grams": 1000,
+                    "sap_naoh": 0.135,
+                    "material_id": mid,
+                    "unit_cost_per_kg": 185.5,
+                }
+            ],
+            "deduct_from_stock": True,
+            "notes": "Test üretimi",
+        },
+        token=token,
+    )
+    assert code == 201 and batch["deducted_from_stock"] is True and batch["bar_count"] > 0, f"Soap batch failed: {code} {batch}"
+    # 1000g * 0.135 * 0.95 = 128.25g NaOH
+    assert abs(batch["lye_g"] - 128.25) < 0.05, f"Unexpected lye_g: {batch['lye_g']}"
+
+    # Stok 20 kg -> 19 kg olmuş olmalı
+    code, mat_after = req("GET", f"/api/materials/{mid}", token=token)
+    assert code == 200 and abs(mat_after["quantity"] - 19.0) < 0.01, f"Stock not deducted: {mat_after}"
+
+    # Temizlik
+    code, _ = req("DELETE", f"/api/soap/batches/{batch['id']}", token=token)
+    assert code == 200
+    code, _ = req("DELETE", f"/api/materials/{mid}", token=token)
+    assert code == 200
+
+    # 15. Web arayüzü HTML doğrulama
     code, html = req("GET", "/")
-    assert code == 200 and "Harbor" in html, f"Index page failed: {code}"
+    assert code == 200 and "Harbor" in html and "Sabun Üretimi" in html, f"Index page failed: {code}"
 
     print("TÜM UÇTAN UCA POSTGRESQL API TESTLERİ BAŞARIYLA GEÇTİ!")
 

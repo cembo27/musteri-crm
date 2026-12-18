@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harbor — Müşteri Yönetim Paneli</title>
+  <title>Harbor — Operasyon, Müşteri ve Ham Madde Stok Yönetimi</title>
   <meta
     name="description"
-    content="Harbor — Ubuntu ve PostgreSQL üzerinde çalışan, Açık/Koyu temalı ve Kanban destekli modern müşteri yönetim sistemi."
+    content="Harbor — Ubuntu ve PostgreSQL tabanlı Ana Sayfa, Müşteri Yönetimi (CRM) ve Ham Madde Stok takip platformu."
   />
   <script>
     (function () {
@@ -45,12 +45,12 @@
         <div class="brand-mark" aria-hidden="true">H</div>
         <div>
           <div class="brand-title">Harbor</div>
-          <div class="brand-sub">PostgreSQL • Müşteri Yönetim Paneli</div>
+          <div class="brand-sub">Müşteri &amp; Ham Madde Stok Yönetimi</div>
         </div>
       </div>
 
       <h1 class="auth-heading">Hesabınıza Giriş Yapın</h1>
-      <p class="auth-desc">Müşteri kayıtlarınıza güvenle erişmek için e-posta ve şifrenizi girin.</p>
+      <p class="auth-desc">Harbor çalışma alanınıza erişmek için e-posta ve şifrenizi girin.</p>
 
       <div id="login-error" class="auth-error hidden" role="alert"></div>
 
@@ -97,7 +97,7 @@
           <div class="brand-mark" aria-hidden="true">H</div>
           <div>
             <div class="brand-title">Harbor</div>
-            <div class="brand-sub">Müşteri Yönetimi</div>
+            <div class="brand-sub">Operasyon Paneli</div>
           </div>
         </div>
         <button id="close-sidebar-btn" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Menüyü kapat">
@@ -106,73 +106,159 @@
       </div>
 
       <nav>
-        <div class="nav-section-label">Görünümler</div>
-        <div class="nav-list" id="main-nav">
-          <button class="nav-item active" data-view="all" id="nav-all">
+        <!-- Üst Seviye Modüller -->
+        <div class="nav-section-label">Modüller</div>
+        <div class="module-nav-group" id="module-nav">
+          <button class="module-nav-item active" data-module="home" id="mod-home">
+            <span class="nav-item-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span class="nav-item-label">Ana Sayfa</span>
+            </span>
+          </button>
+          <button class="module-nav-item" data-module="customers" id="mod-customers">
             <span class="nav-item-left">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span class="nav-item-label">Tüm Müşteriler</span>
+              <span class="nav-item-label">Müşteriler</span>
             </span>
-            <span class="nav-count" id="count-all">0</span>
+            <span class="nav-count" id="mod-count-customers">0</span>
           </button>
-          <button class="nav-item" data-view="active" id="nav-active">
+          <button class="module-nav-item" data-module="inventory" id="mod-inventory">
             <span class="nav-item-left">
-              <span class="status-dot" style="background: var(--status-active-dot);"></span>
-              <span class="nav-item-label">Aktif Müşteriler</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+              <span class="nav-item-label">Ham Madde Stok</span>
             </span>
-            <span class="nav-count" id="count-active">0</span>
+            <span class="nav-count" id="mod-count-inventory">0</span>
           </button>
-          <button class="nav-item" data-view="vip" id="nav-vip">
+          <button class="module-nav-item" data-module="soap" id="mod-soap">
             <span class="nav-item-left">
-              <span class="status-dot" style="background: var(--status-vip-dot);"></span>
-              <span class="nav-item-label">VIP Müşteriler</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
+              <span class="nav-item-label">Sabun Üretimi</span>
             </span>
-            <span class="nav-count" id="count-vip">0</span>
-          </button>
-          <button class="nav-item" data-view="lead" id="nav-lead">
-            <span class="nav-item-left">
-              <span class="status-dot" style="background: var(--status-lead-dot);"></span>
-              <span class="nav-item-label">Potansiyel (Lead)</span>
-            </span>
-            <span class="nav-count" id="count-lead">0</span>
-          </button>
-          <button class="nav-item" data-view="inactive" id="nav-inactive">
-            <span class="nav-item-left">
-              <span class="status-dot" style="background: var(--status-inactive-dot);"></span>
-              <span class="nav-item-label">Pasif</span>
-            </span>
-            <span class="nav-count" id="count-inactive">0</span>
-          </button>
-          <button class="nav-item" data-view="reminders" id="nav-reminders">
-            <span class="nav-item-left">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span class="nav-item-label">Hatırlatmalar</span>
-            </span>
-            <span class="nav-count" id="count-reminders">0</span>
-          </button>
-          <button class="nav-item" data-view="archived" id="nav-archived">
-            <span class="nav-item-left">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
-              <span class="nav-item-label">Arşiv (Silinenler)</span>
-            </span>
-            <span class="nav-count" id="count-archived">0</span>
+            <span class="nav-count" id="mod-count-soap">0</span>
           </button>
         </div>
 
-        <div class="nav-section-label" style="margin-top: 12px;">
-          <span>Etiketler</span>
-          <button id="open-tag-modal-btn" class="btn btn-ghost btn-sm" style="padding: 2px 6px;" title="Yeni etiket ekle">
-            + Ekle
-          </button>
+        <!-- Ana Sayfa Alt Kısayolları -->
+        <div id="sidebar-home-sub">
+          <div class="nav-section-label">Hızlı İşlemler</div>
+          <div class="nav-list">
+            <button id="sidebar-quick-customer-btn" class="nav-item" type="button">
+              <span class="nav-item-left">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                <span class="nav-item-label">Yeni Müşteri Ekle</span>
+              </span>
+            </button>
+            <button id="sidebar-quick-material-btn" class="nav-item" type="button">
+              <span class="nav-item-left">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                <span class="nav-item-label">Yeni Ham Madde Ekle</span>
+              </span>
+            </button>
+            <button id="sidebar-quick-soap-btn" class="nav-item" type="button">
+              <span class="nav-item-left">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/></svg>
+                <span class="nav-item-label">Sabun Reçetesi Hesapla</span>
+              </span>
+            </button>
+          </div>
         </div>
-        <div class="nav-list" id="sidebar-tags"></div>
+
+        <!-- Müşteriler Alt Menüsü -->
+        <div id="sidebar-customers-sub" class="hidden">
+          <div class="nav-section-label">Müşteri Görünümleri</div>
+          <div class="nav-list" id="main-nav">
+            <button class="nav-item active" data-view="all" id="nav-all">
+              <span class="nav-item-left"><span class="nav-item-label">Tüm Müşteriler</span></span>
+              <span class="nav-count" id="count-all">0</span>
+            </button>
+            <button class="nav-item" data-view="active" id="nav-active">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-active-dot);"></span>
+                <span class="nav-item-label">Aktif</span>
+              </span>
+              <span class="nav-count" id="count-active">0</span>
+            </button>
+            <button class="nav-item" data-view="vip" id="nav-vip">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+                <span class="nav-item-label">VIP</span>
+              </span>
+              <span class="nav-count" id="count-vip">0</span>
+            </button>
+            <button class="nav-item" data-view="lead" id="nav-lead">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-lead-dot);"></span>
+                <span class="nav-item-label">Potansiyel (Lead)</span>
+              </span>
+              <span class="nav-count" id="count-lead">0</span>
+            </button>
+            <button class="nav-item" data-view="inactive" id="nav-inactive">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-inactive-dot);"></span>
+                <span class="nav-item-label">Pasif</span>
+              </span>
+              <span class="nav-count" id="count-inactive">0</span>
+            </button>
+            <button class="nav-item" data-view="reminders" id="nav-reminders">
+              <span class="nav-item-left"><span class="nav-item-label">Hatırlatmalar</span></span>
+              <span class="nav-count" id="count-reminders">0</span>
+            </button>
+            <button class="nav-item" data-view="archived" id="nav-archived">
+              <span class="nav-item-left"><span class="nav-item-label">Arşiv (Silinenler)</span></span>
+              <span class="nav-count" id="count-archived">0</span>
+            </button>
+          </div>
+
+          <div class="nav-section-label" style="margin-top: 10px;">
+            <span>Etiketler</span>
+            <button id="open-tag-modal-btn" class="btn btn-ghost btn-sm" style="padding: 2px 6px;" title="Yeni etiket ekle">
+              + Ekle
+            </button>
+          </div>
+          <div class="nav-list" id="sidebar-tags"></div>
+        </div>
+
+        <!-- Ham Madde Stok Alt Menüsü -->
+        <div id="sidebar-inventory-sub" class="hidden">
+          <div class="nav-section-label">Stok Durumu</div>
+          <div class="nav-list" id="inventory-nav">
+            <button class="nav-item active" data-inv-filter="" id="inv-nav-all">
+              <span class="nav-item-left"><span class="nav-item-label">Tüm Ham Maddeler</span></span>
+              <span class="nav-count" id="inv-count-all">0</span>
+            </button>
+            <button class="nav-item" data-inv-filter="low" id="inv-nav-low">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+                <span class="nav-item-label">Kritik / Azalan</span>
+              </span>
+              <span class="nav-count" id="inv-count-low">0</span>
+            </button>
+            <button class="nav-item" data-inv-filter="out" id="inv-nav-out">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--danger);"></span>
+                <span class="nav-item-label">Tükenenler</span>
+              </span>
+              <span class="nav-count" id="inv-count-out">0</span>
+            </button>
+            <button class="nav-item" data-inv-filter="ok" id="inv-nav-ok">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-active-dot);"></span>
+                <span class="nav-item-label">Yeterli Stok</span>
+              </span>
+            </button>
+          </div>
+        </div>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="mobile-only-csv">
+        <div id="mobile-customers-csv" class="mobile-only-csv hidden">
           <button id="mobile-csv-import-btn" type="button" class="btn btn-secondary btn-sm">CSV İçe Aktar</button>
           <button id="mobile-csv-export-btn" type="button" class="btn btn-secondary btn-sm">CSV İndir</button>
         </div>
+        <div id="mobile-inventory-csv" class="mobile-only-csv hidden">
+          <button id="mobile-inv-export-btn" type="button" class="btn btn-secondary btn-sm">Stok CSV İndir</button>
+        </div>
+
         <div class="user-pill">
           <div class="user-avatar" id="current-user-avatar">Y</div>
           <div class="user-meta">
@@ -201,8 +287,8 @@
             <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
           </button>
           <div>
-            <h1 id="page-title" class="page-title">Tüm Müşteriler</h1>
-            <p id="page-subtitle" class="page-subtitle">Toplam 0 kayıt</p>
+            <h1 id="page-title" class="page-title">Ana Sayfa</h1>
+            <p id="page-subtitle" class="page-subtitle">Harbor Operasyon Özeti</p>
           </div>
         </div>
 
@@ -212,116 +298,533 @@
             <span class="theme-label-slot hide-sm">Koyu</span>
           </button>
 
+          <!-- Müşteriler Aksiyonları -->
           <input type="file" id="csv-import-input" accept=".csv,text/csv" class="hidden" />
-          <button id="csv-import-btn" class="btn btn-secondary btn-sm hide-sm" title="CSV dosyasından toplu müşteri aktar">
+          <button id="csv-import-btn" class="btn btn-secondary btn-sm hide-sm hidden" title="CSV dosyasından toplu müşteri aktar">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             İçe Aktar
           </button>
-          <button id="csv-export-btn" class="btn btn-secondary btn-sm hide-sm" title="Görünen listeyi Excel uyumlu CSV indir">
+          <button id="csv-export-btn" class="btn btn-secondary btn-sm hide-sm hidden" title="Müşteri listesini CSV indir">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             CSV İndir
           </button>
-          <button id="new-customer-btn" class="btn btn-primary btn-sm">
+          <button id="new-customer-btn" class="btn btn-primary btn-sm hidden">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
             Yeni Müşteri
+          </button>
+
+          <!-- Ham Madde Stok Aksiyonları -->
+          <button id="inv-export-btn" class="btn btn-secondary btn-sm hide-sm hidden" title="Ham madde stok listesini CSV indir">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            CSV İndir
+          </button>
+          <button id="new-material-btn" class="btn btn-primary btn-sm hidden">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+            Yeni Ham Madde
           </button>
         </div>
       </header>
 
       <div class="workspace-body">
-        <!-- Hızlı Özet Şeridi -->
-        <section id="summary-strip" class="summary-strip" aria-label="Hızlı özet">
-          <button type="button" class="summary-tile" data-summary-view="all" id="summary-all">
+        <!-- ================================================================
+             MODÜL 1: ANA SAYFA (Giriş Merkezi)
+             ================================================================ -->
+        <section id="home-view" aria-label="Harbor Ana Sayfa">
+          <div class="home-hero">
             <div>
-              <div class="summary-label">Toplam Müşteri</div>
-              <div class="summary-value" id="stat-total">0</div>
+              <h2 id="home-greeting" class="home-greeting">Hoş geldiniz</h2>
+              <p id="home-date" class="home-date"></p>
             </div>
-            <span class="status-dot" style="background: var(--accent);"></span>
-          </button>
-          <button type="button" class="summary-tile" data-summary-view="active" id="summary-active">
-            <div>
-              <div class="summary-label">Aktif</div>
-              <div class="summary-value" id="stat-active">0</div>
+            <div class="home-quick-actions">
+              <button id="home-add-customer-btn" type="button" class="btn btn-secondary btn-sm">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                Yeni Müşteri
+              </button>
+              <button id="home-add-material-btn" type="button" class="btn btn-primary btn-sm">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                Yeni Ham Madde
+              </button>
             </div>
-            <span class="status-dot" style="background: var(--status-active-dot);"></span>
-          </button>
-          <button type="button" class="summary-tile" data-summary-view="vip" id="summary-vip">
-            <div>
-              <div class="summary-label">VIP</div>
-              <div class="summary-value" id="stat-vip">0</div>
-            </div>
-            <span class="status-dot" style="background: var(--status-vip-dot);"></span>
-          </button>
-          <button type="button" class="summary-tile" data-summary-view="reminders" id="summary-reminders">
-            <div>
-              <div class="summary-label">Hatırlatma</div>
-              <div class="summary-value" id="stat-reminders">0</div>
-            </div>
-            <span class="status-dot" style="background: var(--status-lead-dot);"></span>
-          </button>
-        </section>
+          </div>
 
-        <!-- Arama ve Filtre Çubuğu -->
-        <section id="customers-toolbar" class="toolbar" aria-label="Arama ve filtreleme">
-          <div class="toolbar-filters">
-            <div class="search-wrap">
-              <span class="search-icon" aria-hidden="true">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <!-- İki Ana Modül Giriş Kartı -->
+          <div class="home-hub-grid">
+            <button type="button" id="launch-customers-card" class="hub-card">
+              <div class="hub-card-top">
+                <div>
+                  <h3 class="hub-card-title">Müşteriler (CRM)</h3>
+                  <p class="hub-card-desc">
+                    Müşteri kartları, görüşme notları, hatırlatmalar, özel alanlar ve sürükle-bırak Kanban takibi.
+                  </p>
+                </div>
+                <span class="hub-icon-box hub-icon-customers" aria-hidden="true">
+                  <svg class="icon" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+              </div>
+
+              <div class="hub-metrics">
+                <div>
+                  <div class="hub-metric-label">Toplam</div>
+                  <div class="hub-metric-val" id="home-cust-total">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Aktif / VIP</div>
+                  <div class="hub-metric-val" id="home-cust-active-vip">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Hatırlatma</div>
+                  <div class="hub-metric-val" id="home-cust-reminders">0</div>
+                </div>
+              </div>
+
+              <span class="hub-card-cta">
+                Müşteriler Sekmesine Gir
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </span>
-              <input
-                id="search-input"
-                type="search"
-                class="input search-input"
-                placeholder="İsim, şirket, telefon, e-posta veya özel alan ara..."
-                aria-label="Müşteri ara"
-              />
-              <span class="search-kbd" aria-hidden="true">/</span>
-            </div>
+            </button>
 
-            <select id="city-filter" class="select filter-select" aria-label="Şehir filtresi">
-              <option value="">Tüm Şehirler</option>
-            </select>
+            <button type="button" id="launch-inventory-card" class="hub-card">
+              <div class="hub-card-top">
+                <div>
+                  <h3 class="hub-card-title">Ham Madde Stok</h3>
+                  <p class="hub-card-desc">
+                    Depo stok miktarları, kritik eşik uyarıları, stok giriş/çıkış hareketleri ve toplam maliyet takibi.
+                  </p>
+                </div>
+                <span class="hub-icon-box hub-icon-inventory" aria-hidden="true">
+                  <svg class="icon" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                </span>
+              </div>
 
-            <select id="sort-select" class="select filter-select" aria-label="Sıralama">
-              <option value="updated_desc">Son Güncellenen</option>
-              <option value="created_desc">En Yeni Kayıt</option>
-              <option value="name_asc">İsim (A → Z)</option>
-              <option value="name_desc">İsim (Z → A)</option>
-              <option value="company_asc">Şirket (A → Z)</option>
-            </select>
+              <div class="hub-metrics">
+                <div>
+                  <div class="hub-metric-label">Kalem</div>
+                  <div class="hub-metric-val" id="home-inv-total">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Kritik / Biten</div>
+                  <div class="hub-metric-val" id="home-inv-critical">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Stok Değeri</div>
+                  <div class="hub-metric-val" id="home-inv-value">₺0</div>
+                </div>
+              </div>
+
+              <span class="hub-card-cta">
+                Ham Madde Stok Paneline Gir
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </button>
+
+            <button type="button" id="launch-soap-card" class="hub-card">
+              <div class="hub-card-top">
+                <div>
+                  <h3 class="hub-card-title">Sabun Üretimi</h3>
+                  <p class="hub-card-desc">
+                    Yağ, kostik (NaOH/KOH), su ve esans oranlarıyla çıkan sabun miktarını hesaplayın, stoktan düşün.
+                  </p>
+                </div>
+                <span class="hub-icon-box hub-icon-soap" aria-hidden="true">
+                  <svg class="icon" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
+                </span>
+              </div>
+
+              <div class="hub-metrics">
+                <div>
+                  <div class="hub-metric-label">Üretim</div>
+                  <div class="hub-metric-val" id="home-soap-batches">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Kalıp</div>
+                  <div class="hub-metric-val" id="home-soap-bars">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Net Sabun</div>
+                  <div class="hub-metric-val" id="home-soap-kg">0 kg</div>
+                </div>
+              </div>
+
+              <span class="hub-card-cta">
+                Hesaplayıcıyı Aç
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </button>
           </div>
 
-          <div class="view-toggle" role="group" aria-label="Görünüm tipi">
-            <button id="view-table-btn" type="button" class="active" title="Tablo görünümü">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
-              <span>Tablo</span>
-            </button>
-            <button id="view-cards-btn" type="button" title="Kart görünümü">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-              <span>Kartlar</span>
-            </button>
-            <button id="view-kanban-btn" type="button" title="Kanban panosu (Sürükle-Bırak)">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="5" height="16" x="3" y="4" rx="1"/><rect width="5" height="10" x="10" y="4" rx="1"/><rect width="5" height="13" x="17" y="4" rx="1"/></svg>
-              <span>Kanban</span>
-            </button>
+          <!-- Canlı Durum Akışları -->
+          <div class="home-feeds-grid">
+            <div class="feed-panel">
+              <div class="feed-panel-header">
+                <h3 class="feed-panel-title">Kritik Stoklar &amp; Son Hareketler</h3>
+                <button type="button" id="home-goto-inv-btn" class="btn btn-ghost btn-sm">Tümü →</button>
+              </div>
+              <div id="home-inventory-feed" class="feed-list"></div>
+            </div>
+
+            <div class="feed-panel">
+              <div class="feed-panel-header">
+                <h3 class="feed-panel-title">Yaklaşan Hatırlatmalar &amp; Son Müşteriler</h3>
+                <button type="button" id="home-goto-cust-btn" class="btn btn-ghost btn-sm">Tümü →</button>
+              </div>
+              <div id="home-customers-feed" class="feed-list"></div>
+            </div>
           </div>
         </section>
 
-        <!-- Müşteriler Alanı -->
-        <section id="customers-section" aria-label="Müşteri listesi">
-          <div id="customers-container"></div>
-          <div id="pagination-bar" class="pagination hidden">
-            <span id="pagination-info" class="tabular"></span>
-            <div class="pagination-controls">
-              <button id="prev-page-btn" class="btn btn-secondary btn-sm">Önceki</button>
-              <button id="next-page-btn" class="btn btn-secondary btn-sm">Sonraki</button>
+        <!-- ================================================================
+             MODÜL 2: MÜŞTERİLER (CRM)
+             ================================================================ -->
+        <section id="customers-module-view" class="hidden" aria-label="Müşteriler Modülü">
+          <div id="summary-strip" class="summary-strip" aria-label="Müşteri özeti">
+            <button type="button" class="summary-tile" data-summary-view="all" id="summary-all">
+              <div>
+                <div class="summary-label">Toplam Müşteri</div>
+                <div class="summary-value" id="stat-total">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--accent);"></span>
+            </button>
+            <button type="button" class="summary-tile" data-summary-view="active" id="summary-active">
+              <div>
+                <div class="summary-label">Aktif</div>
+                <div class="summary-value" id="stat-active">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--status-active-dot);"></span>
+            </button>
+            <button type="button" class="summary-tile" data-summary-view="vip" id="summary-vip">
+              <div>
+                <div class="summary-label">VIP</div>
+                <div class="summary-value" id="stat-vip">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+            </button>
+            <button type="button" class="summary-tile" data-summary-view="reminders" id="summary-reminders">
+              <div>
+                <div class="summary-label">Hatırlatma</div>
+                <div class="summary-value" id="stat-reminders">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--status-lead-dot);"></span>
+            </button>
+          </div>
+
+          <div id="customers-toolbar" class="toolbar" aria-label="Arama ve filtreleme">
+            <div class="toolbar-filters">
+              <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <input
+                  id="search-input"
+                  type="search"
+                  class="input search-input"
+                  placeholder="İsim, şirket, telefon, e-posta veya özel alan ara..."
+                  aria-label="Müşteri ara"
+                />
+                <span class="search-kbd" aria-hidden="true">/</span>
+              </div>
+
+              <select id="city-filter" class="select filter-select" aria-label="Şehir filtresi">
+                <option value="">Tüm Şehirler</option>
+              </select>
+
+              <select id="sort-select" class="select filter-select" aria-label="Sıralama">
+                <option value="updated_desc">Son Güncellenen</option>
+                <option value="created_desc">En Yeni Kayıt</option>
+                <option value="name_asc">İsim (A → Z)</option>
+                <option value="name_desc">İsim (Z → A)</option>
+                <option value="company_asc">Şirket (A → Z)</option>
+              </select>
             </div>
+
+            <div class="view-toggle" role="group" aria-label="Görünüm tipi">
+              <button id="view-table-btn" type="button" class="active" title="Tablo görünümü">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                <span>Tablo</span>
+              </button>
+              <button id="view-cards-btn" type="button" title="Kart görünümü">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                <span>Kartlar</span>
+              </button>
+              <button id="view-kanban-btn" type="button" title="Kanban panosu (Sürükle-Bırak)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="5" height="16" x="3" y="4" rx="1"/><rect width="5" height="10" x="10" y="4" rx="1"/><rect width="5" height="13" x="17" y="4" rx="1"/></svg>
+                <span>Kanban</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="customers-section">
+            <div id="customers-container"></div>
+            <div id="pagination-bar" class="pagination hidden">
+              <span id="pagination-info" class="tabular"></span>
+              <div class="pagination-controls">
+                <button id="prev-page-btn" class="btn btn-secondary btn-sm">Önceki</button>
+                <button id="next-page-btn" class="btn btn-secondary btn-sm">Sonraki</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="reminders-section" class="hidden">
+            <div id="reminders-container" class="reminder-list"></div>
           </div>
         </section>
 
-        <!-- Hatırlatmalar Alanı -->
-        <section id="reminders-section" class="hidden" aria-label="Yaklaşan hatırlatmalar">
-          <div id="reminders-container" class="reminder-list"></div>
+        <!-- ================================================================
+             MODÜL 3: HAM MADDE STOK
+             ================================================================ -->
+        <section id="inventory-module-view" class="hidden" aria-label="Ham Madde Stok Modülü">
+          <div id="inventory-summary-strip" class="summary-strip">
+            <button type="button" class="summary-tile" data-inv-summary="" id="inv-summary-all">
+              <div>
+                <div class="summary-label">Toplam Kalem</div>
+                <div class="summary-value" id="inv-stat-total">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--accent);"></span>
+            </button>
+            <button type="button" class="summary-tile" data-inv-summary="low" id="inv-summary-low">
+              <div>
+                <div class="summary-label">Kritik / Azalan</div>
+                <div class="summary-value" id="inv-stat-low">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+            </button>
+            <button type="button" class="summary-tile" data-inv-summary="out" id="inv-summary-out">
+              <div>
+                <div class="summary-label">Tükenen</div>
+                <div class="summary-value" id="inv-stat-out">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--danger);"></span>
+            </button>
+            <div class="summary-tile" style="cursor: default;">
+              <div>
+                <div class="summary-label">Toplam Değer</div>
+                <div class="summary-value" id="inv-stat-value">₺0</div>
+              </div>
+              <span class="status-dot" style="background: var(--status-active-dot);"></span>
+            </div>
+          </div>
+
+          <div id="inventory-toolbar" class="toolbar">
+            <div class="toolbar-filters">
+              <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <input
+                  id="inv-search-input"
+                  type="search"
+                  class="input search-input"
+                  placeholder="Ham madde adı, SKU, tedarikçi, raf veya özellik ara..."
+                  aria-label="Ham madde ara"
+                />
+                <span class="search-kbd" aria-hidden="true">/</span>
+              </div>
+
+              <select id="inv-category-filter" class="select filter-select" aria-label="Kategori filtresi">
+                <option value="">Tüm Kategoriler</option>
+              </select>
+
+              <select id="inv-sort-select" class="select filter-select" aria-label="Stok sıralama">
+                <option value="updated_desc">Son Güncellenen</option>
+                <option value="name_asc">Ad (A → Z)</option>
+                <option value="qty_asc">Miktar (Azdan Çoğa)</option>
+                <option value="qty_desc">Miktar (Çoktan Aza)</option>
+                <option value="value_desc">Toplam Değer (Yüksek)</option>
+              </select>
+            </div>
+
+            <div class="view-toggle" style="grid-template-columns: repeat(2, 1fr);" role="group" aria-label="Stok görünümü">
+              <button id="inv-view-table-btn" type="button" class="active">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                <span>Tablo</span>
+              </button>
+              <button id="inv-view-cards-btn" type="button">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                <span>Kartlar</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="inventory-container"></div>
+        </section>
+
+        <!-- ================================================================
+             MODÜL 4: SABUN ÜRETİMİ & REÇETE HESAPLAYICI
+             ================================================================ -->
+        <section id="soap-module-view" class="hidden" aria-label="Sabun Üretimi ve Hesaplayıcı">
+          <div class="soap-layout">
+            <!-- Sol Sütun: Reçete ve Hammaddeler -->
+            <div class="soap-col">
+              <!-- Üretim Parametreleri -->
+              <div class="soap-card">
+                <div class="soap-card-header">
+                  <h2 class="soap-card-title">Üretim Parametreleri</h2>
+                  <button type="button" id="soap-reset-btn" class="btn btn-ghost btn-sm">Varsayılan Reçete</button>
+                </div>
+                <div class="soap-card-body">
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="soap-batch-name">Parti / Reçete Adı *</label>
+                      <input id="soap-batch-name" type="text" class="input" value="Zeytinyağlı Doğal Sabun" placeholder="Örn. Lavanta Zeytinyağlı #12" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="soap-lye-type">Kostik (Alkali) Tipi</label>
+                      <select id="soap-lye-type" class="select">
+                        <option value="NaOH">NaOH — Katı Sabun (Sodyum Hidroksit)</option>
+                        <option value="KOH">KOH — Sıvı / Arap Sabunu (Potasyum Hidroksit)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="soap-params-grid">
+                    <div class="field-group">
+                      <label class="field-label" for="soap-superfat">Superfat (%)</label>
+                      <input id="soap-superfat" type="number" step="0.5" min="0" max="30" class="input" value="5" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="soap-water-pct">Su Oranı (% Yağ)</label>
+                      <input id="soap-water-pct" type="number" step="1" min="15" max="100" class="input" value="33" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="soap-cure-loss">Kürlenme Fire (%)</label>
+                      <input id="soap-cure-loss" type="number" step="1" min="0" max="50" class="input" value="12" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="soap-bar-weight">1 Kalıp (g)</label>
+                      <input id="soap-bar-weight" type="number" step="5" min="10" max="5000" class="input" value="100" />
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2" style="margin-top: 4px;">
+                    <div class="field-group" style="margin-bottom: 0;">
+                      <label class="field-label" for="soap-lye-material">Kostik Stok Eşleştirme (Opsiyonel)</label>
+                      <select id="soap-lye-material" class="select">
+                        <option value="">Stoktan eşleştirme yok</option>
+                      </select>
+                    </div>
+                    <div class="field-group" style="margin-bottom: 0;">
+                      <label class="field-label" for="soap-lye-cost">Kostik Maliyeti (₺ / kg)</label>
+                      <input id="soap-lye-cost" type="number" step="0.01" min="0" class="input" value="0" />
+                    </div>
+                  </div>
+
+                  <!-- Hedef Kalıp Sayısına Göre Ölçekleme -->
+                  <div class="soap-scale-bar">
+                    <span style="font-size:12.5px; color:var(--text-secondary); font-weight:500;">
+                      Hedef sabun adedine göre tüm reçeteyi otomatik ölçekle:
+                    </span>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                      <input id="soap-scale-bars" type="number" min="1" max="10000" class="input" style="width:96px; padding:6px 10px;" placeholder="Örn. 50" />
+                      <button type="button" id="soap-scale-btn" class="btn btn-secondary btn-sm">Ölçekle</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Yağlar -->
+              <div class="soap-card">
+                <div class="soap-card-header">
+                  <div>
+                    <h2 class="soap-card-title">Kullanılan Yağlar</h2>
+                    <div id="soap-oils-subtitle" class="cell-sub tabular">Toplam 0 g (%100)</div>
+                  </div>
+                  <button type="button" id="soap-add-oil-btn" class="btn btn-secondary btn-sm">+ Yağ Ekle</button>
+                </div>
+                <div class="soap-card-body">
+                  <div id="soap-oils-list"></div>
+                </div>
+              </div>
+
+              <!-- Esans ve Katkılar -->
+              <div class="soap-card">
+                <div class="soap-card-header">
+                  <div>
+                    <h2 class="soap-card-title">Esans, Kil ve Katkılar</h2>
+                    <div id="soap-additives-subtitle" class="cell-sub tabular">Toplam 0 g</div>
+                  </div>
+                  <button type="button" id="soap-add-additive-btn" class="btn btn-secondary btn-sm">+ Katkı / Esans Ekle</button>
+                </div>
+                <div class="soap-card-body">
+                  <div id="soap-additives-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sağ Sütun: Canlı Sonuç Özeti & Kaydet -->
+            <div class="soap-col soap-result-sticky">
+              <div class="soap-card">
+                <div class="soap-card-header">
+                  <h2 class="soap-card-title">Hesaplanan Çıktı &amp; Hammadde Özeti</h2>
+                </div>
+                <div class="soap-card-body">
+                  <div class="soap-output-hero">
+                    <div>
+                      <div class="info-item-label">Çıkan Sabun Adedi</div>
+                      <div id="soap-out-bars" class="soap-output-big">0 kalıp</div>
+                      <div id="soap-out-bars-sub" class="soap-output-sub">100 g / kalıp</div>
+                    </div>
+                    <div>
+                      <div class="info-item-label">Kürlenmiş Net Sabun</div>
+                      <div id="soap-out-cured" class="soap-output-big">0 g</div>
+                      <div id="soap-out-wet" class="soap-output-sub">Yaş (Döküm): 0 g</div>
+                    </div>
+                  </div>
+
+                  <div class="soap-breakdown-list">
+                    <div class="soap-breakdown-row">
+                      <span>Toplam Yağ</span>
+                      <strong id="soap-sum-oils" class="tabular">0 g</strong>
+                    </div>
+                    <div class="soap-breakdown-row">
+                      <span id="soap-sum-lye-label">Gerekli Kostik (NaOH)</span>
+                      <strong id="soap-sum-lye" class="tabular" style="color: var(--danger);">0 g</strong>
+                    </div>
+                    <div class="soap-breakdown-row">
+                      <span>Gerekli Su</span>
+                      <strong id="soap-sum-water" class="tabular">0 g</strong>
+                    </div>
+                    <div class="soap-breakdown-row">
+                      <span>Esans &amp; Katkılar</span>
+                      <strong id="soap-sum-additives" class="tabular">0 g</strong>
+                    </div>
+                    <div class="soap-breakdown-row">
+                      <span>Toplam Parti Maliyeti</span>
+                      <strong id="soap-sum-cost" class="tabular">₺0</strong>
+                    </div>
+                    <div class="soap-breakdown-row">
+                      <span>1 Kalıp Sabun Maliyeti</span>
+                      <strong id="soap-sum-cost-bar" class="tabular" style="color: var(--accent-text);">₺0</strong>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="soap-notes">Üretim Notu</label>
+                    <textarea id="soap-notes" class="textarea" rows="2" placeholder="Kürlenme tarihi, kalıp notu, renk/koku gözlemi..."></textarea>
+                  </div>
+
+                  <label class="soap-checkbox-row" for="soap-deduct-stock">
+                    <input type="checkbox" id="soap-deduct-stock" />
+                    <span>
+                      <strong>Ham Madde Stok'tan otomatik düş</strong><br />
+                      <span style="font-size:12px; color:var(--text-secondary);">Stok ile eşleştirilen yağ, kostik ve katkılar üretim kaydedilince otomatik düşülür (kg/gr otomatik çevrilir).</span>
+                    </span>
+                  </label>
+
+                  <button type="button" id="soap-save-batch-btn" class="btn btn-primary btn-block">
+                    Üretimi ve Reçeteyi Kaydet
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kayıtlı Üretim Geçmişi -->
+          <div class="soap-card">
+            <div class="soap-card-header">
+              <h2 class="soap-card-title">Kayıtlı Sabun Üretimleri &amp; Reçeteler</h2>
+              <span id="soap-batches-count" class="cell-sub tabular">0 kayıt</span>
+            </div>
+            <div id="soap-batches-container"></div>
+          </div>
         </section>
       </div>
     </main>
@@ -342,8 +845,26 @@
           </button>
         </div>
       </div>
-
       <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Ham Madde Detay & Hareket Çekmecesi -->
+  <div id="material-drawer" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-material-name">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-material-name" class="modal-title" style="font-size: 19px;">Ham Madde</h2>
+          <div id="drawer-material-sub" class="page-subtitle"></div>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button id="drawer-material-edit-btn" class="btn btn-secondary btn-sm">Düzenle</button>
+          <button id="drawer-material-close-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="material-drawer-body" class="drawer-body"></div>
     </div>
   </div>
 
@@ -420,6 +941,141 @@
         <div class="modal-footer">
           <button type="button" id="cancel-customer-modal-btn" class="btn btn-secondary">Vazgeç</button>
           <button type="submit" id="save-customer-btn" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ham Madde Ekle / Düzenle Modalı -->
+  <div id="material-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="material-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="material-modal-title" class="modal-title">Yeni Ham Madde</h2>
+        <button id="close-material-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="material-form" class="modal-form">
+        <div class="modal-body">
+          <input type="hidden" id="mf-id" />
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="mf-name">Ham Madde Adı *</label>
+              <input id="mf-name" type="text" class="input" placeholder="Örn. Paslanmaz Çelik Sac 2mm" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mf-sku">Stok Kodu (SKU)</label>
+              <input id="mf-sku" type="text" class="input" placeholder="Örn. HM-001" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="mf-category">Kategori</label>
+              <input id="mf-category" type="text" class="input" placeholder="Örn. Metal, Plastik, Ambalaj" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mf-unit">Birim *</label>
+              <select id="mf-unit" class="select">
+                <option value="kg">kg</option>
+                <option value="gr">gr</option>
+                <option value="ton">ton</option>
+                <option value="litre">litre</option>
+                <option value="adet">adet</option>
+                <option value="metre">metre</option>
+                <option value="m²">m²</option>
+                <option value="kutu">kutu</option>
+                <option value="palet">palet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group" id="mf-qty-group">
+              <label class="field-label" for="mf-quantity">Başlangıç Miktarı</label>
+              <input id="mf-quantity" type="number" step="any" min="0" class="input" value="0" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mf-min-stock">Kritik Stok Eşiği</label>
+              <input id="mf-min-stock" type="number" step="any" min="0" class="input" value="0" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="mf-unit-cost">Birim Maliyet (₺)</label>
+              <input id="mf-unit-cost" type="number" step="0.01" min="0" class="input" value="0" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="mf-supplier">Tedarikçi</label>
+              <input id="mf-supplier" type="text" class="input" placeholder="Örn. Marmara Metal A.Ş." />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mf-location">Depo / Raf Konumu</label>
+            <input id="mf-location" type="text" class="input" placeholder="Örn. Depo A - Raf 3" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mf-notes">Açıklama / Teknik Not</label>
+            <textarea id="mf-notes" class="textarea" rows="2" placeholder="Kalite standartları, saklama koşulları vb."></textarea>
+          </div>
+
+          <div class="field-group" style="margin-bottom: 0;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+              <label class="field-label">Özel Alanlar (Lot No, Kalınlık, Renk vb.)</label>
+              <button type="button" id="add-mat-custom-field-btn" class="btn btn-secondary btn-sm">+ Alan Ekle</button>
+            </div>
+            <div id="mat-custom-fields-list"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-material-modal-btn" class="btn btn-secondary">Vazgeç</button>
+          <button type="submit" id="save-material-btn" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hızlı Stok Giriş / Çıkış Modalı -->
+  <div id="movement-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="movement-modal-title">
+    <div class="modal-box" style="max-width: 430px;">
+      <div class="modal-header">
+        <h2 id="movement-modal-title" class="modal-title">Stok Hareketi</h2>
+        <button id="close-movement-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="movement-form" class="modal-form">
+        <div class="modal-body">
+          <input type="hidden" id="mv-material-id" />
+          <div id="mv-material-banner" style="padding:10px 12px; background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:8px; margin-bottom:14px; font-size:13px;"></div>
+
+          <div class="field-group">
+            <label class="field-label" for="mv-type">İşlem Tipi</label>
+            <select id="mv-type" class="select">
+              <option value="in">Stok Giriş (+)</option>
+              <option value="out">Stok Çıkış / Üretime Sevk (-)</option>
+              <option value="adjust">Sayım Düzeltme (Yeni Miktar Belirle)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mv-quantity" id="mv-quantity-label">Miktar</label>
+            <input id="mv-quantity" type="number" step="any" min="0" class="input" required />
+          </div>
+
+          <div class="field-group" style="margin-bottom: 0;">
+            <label class="field-label" for="mv-note">Açıklama</label>
+            <input id="mv-note" type="text" class="input" placeholder="Örn. İrsaliye #452 / Üretim bandı" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancel-movement-modal-btn" class="btn btn-secondary">Vazgeç</button>
+          <button type="submit" id="save-movement-btn" class="btn btn-primary">İşlemi Kaydet</button>
         </div>
       </form>
     </div>

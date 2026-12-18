@@ -1,4 +1,4 @@
--- Müşteri CRM — PostgreSQL 16 Veritabanı Şeması
+-- Harbor — PostgreSQL 16 Veritabanı Şeması (Müşteriler + Ham Madde Stok)
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
@@ -57,6 +57,39 @@ CREATE TABLE IF NOT EXISTS customer_notes (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- ===========================================================================
+-- Ham Madde Stok Modülü
+-- ===========================================================================
+CREATE TABLE IF NOT EXISTS raw_materials (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    sku TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT '',
+    unit TEXT NOT NULL DEFAULT 'kg',
+    quantity NUMERIC(14, 3) NOT NULL DEFAULT 0,
+    min_stock NUMERIC(14, 3) NOT NULL DEFAULT 0,
+    unit_cost NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    supplier TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    custom_fields JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+    id SERIAL PRIMARY KEY,
+    material_id INTEGER NOT NULL REFERENCES raw_materials(id) ON DELETE CASCADE,
+    movement_type TEXT NOT NULL CHECK (movement_type IN ('in', 'out', 'adjust')),
+    quantity NUMERIC(14, 3) NOT NULL,
+    previous_qty NUMERIC(14, 3) NOT NULL,
+    new_qty NUMERIC(14, 3) NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Performans ve Arama İndeksleri
 CREATE INDEX IF NOT EXISTS idx_customers_deleted_at ON customers (deleted_at);
 CREATE INDEX IF NOT EXISTS idx_customers_status ON customers (status);
@@ -68,6 +101,43 @@ CREATE INDEX IF NOT EXISTS idx_customers_trgm_search ON customers USING GIN (
 
 CREATE INDEX IF NOT EXISTS idx_customer_notes_customer_id ON customer_notes (customer_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_customer_notes_remind_at ON customer_notes (remind_at) WHERE remind_at IS NOT NULL AND is_done = FALSE;
+
+CREATE INDEX IF NOT EXISTS idx_raw_materials_category ON raw_materials (category);
+CREATE INDEX IF NOT EXISTS idx_raw_materials_updated_at ON raw_materials (updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_raw_materials_custom_fields_gin ON raw_materials USING GIN (custom_fields);
+CREATE INDEX IF NOT EXISTS idx_raw_materials_trgm_search ON raw_materials USING GIN (
+    (name || ' ' || sku || ' ' || category || ' ' || supplier || ' ' || location) gin_trgm_ops
+);
+CREATE INDEX IF NOT EXISTS idx_stock_movements_material_id ON stock_movements (material_id, created_at DESC);
+
+-- ===========================================================================
+-- Sabun Üretim & Reçete Hesaplama Kayıtları
+-- ===========================================================================
+CREATE TABLE IF NOT EXISTS soap_batches (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    lye_type TEXT NOT NULL DEFAULT 'NaOH' CHECK (lye_type IN ('NaOH', 'KOH')),
+    superfat_pct NUMERIC(5, 2) NOT NULL DEFAULT 5,
+    water_pct NUMERIC(5, 2) NOT NULL DEFAULT 33,
+    cure_loss_pct NUMERIC(5, 2) NOT NULL DEFAULT 12,
+    bar_weight_g NUMERIC(10, 2) NOT NULL DEFAULT 100,
+    total_oil_g NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    lye_g NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    water_g NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    additives_g NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    wet_weight_g NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    cured_weight_g NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    bar_count INTEGER NOT NULL DEFAULT 0,
+    total_cost NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    cost_per_bar NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    ingredients JSONB NOT NULL DEFAULT '[]'::jsonb,
+    deducted_from_stock BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT NOT NULL DEFAULT '',
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_soap_batches_created_at ON soap_batches (created_at DESC);
 
 -- updated_at otomatik güncelleme tetikleyicisi
 CREATE OR REPLACE FUNCTION set_updated_at()
@@ -81,5 +151,11 @@ $$ LANGUAGE plpgsql;
 DROP TRIGGER IF EXISTS trg_customers_updated_at ON customers;
 CREATE TRIGGER trg_customers_updated_at
 BEFORE UPDATE ON customers
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_raw_materials_updated_at ON raw_materials;
+CREATE TRIGGER trg_raw_materials_updated_at
+BEFORE UPDATE ON raw_materials
 FOR EACH ROW
 EXECUTE FUNCTION set_updated_at();
