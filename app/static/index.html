@@ -130,6 +130,13 @@
             </span>
             <span class="nav-count" id="mod-count-inventory">0</span>
           </button>
+          <button class="module-nav-item" data-module="products" id="mod-products">
+            <span class="nav-item-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <span class="nav-item-label">Satış Ürünleri</span>
+            </span>
+            <span class="nav-count" id="mod-count-products">0</span>
+          </button>
           <button class="module-nav-item" data-module="soap" id="mod-soap">
             <span class="nav-item-left">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
@@ -143,6 +150,12 @@
         <div id="sidebar-home-sub">
           <div class="nav-section-label">Hızlı İşlemler</div>
           <div class="nav-list">
+            <button id="sidebar-quick-product-btn" class="nav-item" type="button">
+              <span class="nav-item-left">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                <span class="nav-item-label">Yeni Satış Ürünü Ekle</span>
+              </span>
+            </button>
             <button id="sidebar-quick-customer-btn" class="nav-item" type="button">
               <span class="nav-item-left">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
@@ -292,6 +305,45 @@
             </button>
           </div>
         </div>
+
+        <!-- Satış Ürünleri Alt Menüsü -->
+        <div id="sidebar-products-sub" class="hidden">
+          <div class="nav-section-label">Ürün Stok Durumu</div>
+          <div class="nav-list" id="products-nav">
+            <button class="nav-item active" data-prod-filter="" id="prod-nav-all">
+              <span class="nav-item-left"><span class="nav-item-label">Tüm Satış Ürünleri</span></span>
+              <span class="nav-count" id="prod-count-all">0</span>
+            </button>
+            <button class="nav-item" data-prod-filter="ok" id="prod-nav-ok">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-active-dot);"></span>
+                <span class="nav-item-label">Stokta Var</span>
+              </span>
+            </button>
+            <button class="nav-item" data-prod-filter="low" id="prod-nav-low">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+                <span class="nav-item-label">Kritik / Azalan</span>
+              </span>
+              <span class="nav-count" id="prod-count-low">0</span>
+            </button>
+            <button class="nav-item" data-prod-filter="out" id="prod-nav-out">
+              <span class="nav-item-left">
+                <span class="status-dot" style="background: var(--danger);"></span>
+                <span class="nav-item-label">Stokta Yok</span>
+              </span>
+              <span class="nav-count" id="prod-count-out">0</span>
+            </button>
+          </div>
+
+          <div class="nav-section-label" style="margin-top: 10px;">
+            <span>Ürün Kategorileri</span>
+            <button id="open-prod-cat-modal-btn" class="btn btn-ghost btn-sm" style="padding: 2px 6px;" title="Satış ürünü kategorilerini yönet">
+              + Yönet
+            </button>
+          </div>
+          <div class="nav-list" id="sidebar-prod-categories"></div>
+        </div>
       </nav>
 
       <div class="sidebar-footer">
@@ -301,6 +353,9 @@
         </div>
         <div id="mobile-inventory-csv" class="mobile-only-csv hidden">
           <button id="mobile-inv-export-btn" type="button" class="btn btn-secondary btn-sm">Stok CSV İndir</button>
+        </div>
+        <div id="mobile-products-csv" class="mobile-only-csv hidden">
+          <button id="mobile-prod-export-btn" type="button" class="btn btn-secondary btn-sm">Ürünler CSV İndir</button>
         </div>
 
         <div class="user-pill">
@@ -366,6 +421,16 @@
             <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
             Yeni Ham Madde
           </button>
+
+          <!-- Satış Ürünleri Aksiyonları -->
+          <button id="prod-export-btn" class="btn btn-secondary btn-sm hide-sm hidden" title="Satış ürünlerini CSV indir">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            CSV İndir
+          </button>
+          <button id="new-product-btn" class="btn btn-primary btn-sm hidden">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+            Yeni Satış Ürünü
+          </button>
         </div>
       </header>
 
@@ -384,9 +449,13 @@
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
                 Yeni Müşteri
               </button>
-              <button id="home-add-material-btn" type="button" class="btn btn-primary btn-sm">
+              <button id="home-add-material-btn" type="button" class="btn btn-secondary btn-sm">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
                 Yeni Ham Madde
+              </button>
+              <button id="home-add-product-btn" type="button" class="btn btn-primary btn-sm">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                Yeni Satış Ürünü
               </button>
             </div>
           </div>
@@ -457,6 +526,40 @@
 
               <span class="hub-card-cta">
                 Ham Madde Stok Paneline Gir
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </button>
+
+            <button type="button" id="launch-products-card" class="hub-card">
+              <div class="hub-card-top">
+                <div>
+                  <h3 class="hub-card-title">Satış Ürünleri</h3>
+                  <p class="hub-card-desc">
+                    Sabunlar, şampuanlar, yağ/balmlar, renkli kozmetik ve mistler; reçete maliyeti, satış fiyatı ve ham madde stok senkronizasyonu.
+                  </p>
+                </div>
+                <span class="hub-icon-box hub-icon-products" aria-hidden="true">
+                  <svg class="icon" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </span>
+              </div>
+
+              <div class="hub-metrics">
+                <div>
+                  <div class="hub-metric-label">Ürün</div>
+                  <div class="hub-metric-val" id="home-prod-total">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Hazır Stok</div>
+                  <div class="hub-metric-val" id="home-prod-units">0</div>
+                </div>
+                <div>
+                  <div class="hub-metric-label">Satış Değeri</div>
+                  <div class="hub-metric-val" id="home-prod-value">₺0</div>
+                </div>
+              </div>
+
+              <span class="hub-card-cta">
+                Satış Ürünlerini Aç
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </span>
             </button>
@@ -645,6 +748,15 @@
               </div>
               <span class="status-dot" style="background: var(--status-active-dot);"></span>
             </div>
+          </div>
+
+          <!-- Ana Grup & Alt Kategori Gezgini -->
+          <div id="inv-category-explorer" class="cat-explorer">
+            <div class="cat-explorer-top">
+              <div id="inv-root-tabs" class="cat-root-tabs" role="tablist" aria-label="Ana stok grupları"></div>
+              <div id="inv-cat-breadcrumb" class="cat-breadcrumb hidden"></div>
+            </div>
+            <div id="inv-subcat-pills" class="cat-subpills hidden"></div>
           </div>
 
           <div id="inventory-toolbar" class="toolbar">
@@ -893,6 +1005,95 @@
             <div id="soap-batches-container"></div>
           </div>
         </section>
+
+        <!-- ================================================================
+             MODÜL 5: SATIŞ ÜRÜNLERİ (Reçete Maliyeti + Fiyat + Ham Madde Stok Eşleştirme)
+             ================================================================ -->
+        <section id="products-module-view" class="hidden" aria-label="Satış Ürünleri Modülü">
+          <div id="products-summary-strip" class="summary-strip">
+            <button type="button" class="summary-tile" data-prod-summary="" id="prod-summary-all">
+              <div>
+                <div class="summary-label">Toplam Ürün</div>
+                <div class="summary-value" id="prod-stat-total">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--accent);"></span>
+            </button>
+            <button type="button" class="summary-tile" data-prod-summary="ok" id="prod-summary-units">
+              <div>
+                <div class="summary-label">Hazır Stok</div>
+                <div class="summary-value" id="prod-stat-units">0</div>
+              </div>
+              <span class="status-dot" style="background: var(--status-active-dot);"></span>
+            </button>
+            <div class="summary-tile" style="cursor: default;">
+              <div>
+                <div class="summary-label">Stok Maliyeti</div>
+                <div class="summary-value" id="prod-stat-cost-value">₺0</div>
+              </div>
+              <span class="status-dot" style="background: var(--status-vip-dot);"></span>
+            </div>
+            <div class="summary-tile" style="cursor: default;">
+              <div>
+                <div class="summary-label">Satış Değeri</div>
+                <div class="summary-value" id="prod-stat-sale-value">₺0</div>
+              </div>
+              <span class="status-dot" style="background: #0284c7;"></span>
+            </div>
+          </div>
+
+          <!-- 4 Seviyeli Satış Ürünleri Kategori Gezgini -->
+          <div id="prod-category-explorer" class="cat-explorer">
+            <div class="cat-explorer-top">
+              <div id="prod-root-tabs" class="cat-root-tabs" role="tablist" aria-label="Satış ürünü ana grupları"></div>
+              <div id="prod-cat-breadcrumb" class="cat-breadcrumb hidden"></div>
+            </div>
+            <div id="prod-subcat-pills" class="cat-subpills hidden"></div>
+          </div>
+
+          <div id="products-toolbar" class="toolbar">
+            <div class="toolbar-filters">
+              <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <input
+                  id="prod-search-input"
+                  type="search"
+                  class="input search-input"
+                  placeholder="Ürün adı, SKU veya kategori ara..."
+                  aria-label="Satış ürünü ara"
+                />
+                <span class="search-kbd" aria-hidden="true">/</span>
+              </div>
+
+              <select id="prod-category-filter" class="select filter-select" aria-label="Ürün kategorisi filtresi">
+                <option value="">Tüm Ürün Kategorileri</option>
+              </select>
+
+              <select id="prod-sort-select" class="select filter-select" aria-label="Ürün sıralama">
+                <option value="updated_desc">Son Güncellenen</option>
+                <option value="name_asc">Ad (A → Z)</option>
+                <option value="price_desc">Satış Fiyatı (Yüksek)</option>
+                <option value="price_asc">Satış Fiyatı (Düşük)</option>
+                <option value="stock_desc">Stok (Çoktan Aza)</option>
+                <option value="stock_asc">Stok (Azdan Çoğa)</option>
+              </select>
+            </div>
+
+            <div class="view-toggle" style="grid-template-columns: repeat(2, 1fr);" role="group" aria-label="Ürün görünümü">
+              <button id="prod-view-table-btn" type="button" class="active">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                <span>Tablo</span>
+              </button>
+              <button id="prod-view-cards-btn" type="button">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                <span>Kartlar</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="products-container"></div>
+        </section>
       </div>
     </main>
   </div>
@@ -932,6 +1133,25 @@
         </div>
       </div>
       <div id="material-drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Satış Ürünü Detay, Reçete & Stok Hareketi Paneli -->
+  <div id="product-drawer" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-product-name">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-product-name" class="modal-title" style="font-size: 19px;">Satış Ürünü</h2>
+          <div id="drawer-product-sub" class="page-subtitle"></div>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button id="drawer-product-edit-btn" class="btn btn-secondary btn-sm">Düzenle</button>
+          <button id="drawer-product-close-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="product-drawer-body" class="drawer-body"></div>
     </div>
   </div>
 
@@ -1037,16 +1257,36 @@
             </div>
           </div>
 
-          <div class="form-grid-2">
-            <div class="field-group">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                <label class="field-label" for="mf-category">Kategori</label>
-                <button type="button" id="mf-open-cat-btn" class="btn btn-ghost btn-sm" style="padding:1px 6px; font-size:11.5px;">+ Yönet</button>
-              </div>
-              <select id="mf-category" class="select">
-                <option value="">Kategori seçin...</option>
-              </select>
+          <div class="cat-picker-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <label class="field-label" for="mf-cat-l1" style="margin:0;">Kategori Hiyerarşisi</label>
+              <button type="button" id="mf-open-cat-btn" class="btn btn-ghost btn-sm" style="padding:2px 8px; font-size:11.5px;">+ Kategorileri Yönet</button>
             </div>
+            <input type="hidden" id="mf-category-id" />
+            <div class="cat-picker-grid">
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="mf-cat-l1">Ana Grup</label>
+                <select id="mf-cat-l1" class="select">
+                  <option value="">Ana grup seçin...</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin-bottom:0;" id="mf-cat-l2-group">
+                <label class="field-label" for="mf-cat-l2">Alt Kategori</label>
+                <select id="mf-cat-l2" class="select" disabled>
+                  <option value="">Önce ana grup seçin...</option>
+                </select>
+              </div>
+              <div class="field-group hidden" style="margin-bottom:0;" id="mf-cat-l3-group">
+                <label class="field-label" for="mf-cat-l3">Detay Kategori</label>
+                <select id="mf-cat-l3" class="select">
+                  <option value="">Alt kategori seçin...</option>
+                </select>
+              </div>
+            </div>
+            <div id="mf-cat-preview" class="cat-picker-preview hidden"></div>
+          </div>
+
+          <div class="form-grid-2">
             <div class="field-group">
               <label class="field-label" for="mf-unit">Birim *</label>
               <select id="mf-unit" class="select">
@@ -1061,6 +1301,10 @@
                 <option value="palet">palet</option>
               </select>
             </div>
+            <div class="field-group">
+              <label class="field-label" for="mf-min-stock">Kritik Stok Eşiği</label>
+              <input id="mf-min-stock" type="number" step="any" min="0" class="input" value="0" />
+            </div>
           </div>
 
           <div class="form-grid-2">
@@ -1069,25 +1313,20 @@
               <input id="mf-quantity" type="number" step="any" min="0" class="input" value="0" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="mf-min-stock">Kritik Stok Eşiği</label>
-              <input id="mf-min-stock" type="number" step="any" min="0" class="input" value="0" />
+              <label class="field-label" for="mf-unit-cost">Birim Maliyet (₺)</label>
+              <input id="mf-unit-cost" type="number" step="0.01" min="0" class="input" value="0" />
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="field-group">
-              <label class="field-label" for="mf-unit-cost">Birim Maliyet (₺)</label>
-              <input id="mf-unit-cost" type="number" step="0.01" min="0" class="input" value="0" />
+              <label class="field-label" for="mf-supplier">Tedarikçi</label>
+              <input id="mf-supplier" type="text" class="input" placeholder="Örn. Ege Yağları A.Ş." />
             </div>
             <div class="field-group">
-              <label class="field-label" for="mf-supplier">Tedarikçi</label>
-              <input id="mf-supplier" type="text" class="input" placeholder="Örn. Marmara Metal A.Ş." />
+              <label class="field-label" for="mf-location">Depo / Raf Konumu</label>
+              <input id="mf-location" type="text" class="input" placeholder="Örn. Depo A - Raf 3" />
             </div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="mf-location">Depo / Raf Konumu</label>
-            <input id="mf-location" type="text" class="input" placeholder="Örn. Depo A - Raf 3" />
           </div>
 
           <div class="field-group">
@@ -1155,45 +1394,55 @@
 
   <!-- Ham Madde Kategori Yönetimi Modalı -->
   <div id="mat-category-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mat-cat-modal-title">
-    <div class="modal-box" style="max-width: 520px;">
+    <div class="modal-box" style="max-width: 620px;">
       <div class="modal-header">
-        <h2 id="mat-cat-modal-title" class="modal-title">Ham Madde Kategorileri</h2>
+        <h2 id="mat-cat-modal-title" class="modal-title">Ham Madde &amp; Ambalaj Kategorileri</h2>
         <button id="close-mat-cat-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
           <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
-        <form id="mat-cat-form" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: 10px; padding: 12px; margin-bottom: 16px;">
+        <form id="mat-cat-form" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <input type="hidden" id="mat-cat-edit-id" />
           <div class="form-grid-2">
             <div class="field-group" style="margin-bottom: 10px;">
-              <label class="field-label" for="mat-cat-name-input">Kategori Adı *</label>
-              <input id="mat-cat-name-input" type="text" class="input" placeholder="Örn. Sabit Yağlar, Esanslar" required />
+              <label class="field-label" for="mat-cat-parent-select">Üst Kategori</label>
+              <select id="mat-cat-parent-select" class="select">
+                <option value="">— Ana Grup (En Üst Seviye) —</option>
+              </select>
             </div>
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label class="field-label" for="mat-cat-name-input">Kategori Adı *</label>
+              <input id="mat-cat-name-input" type="text" class="input" placeholder="Örn. Sıvı Yağlar, Mikalar" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
             <div class="field-group" style="margin-bottom: 10px;">
               <label class="field-label" for="mat-cat-kind-select">Sabun Üretim Rolü</label>
               <select id="mat-cat-kind-select" class="select">
-                <option value="oil">Yağ (Sabunlaşan Yağlar)</option>
-                <option value="lye">Kostik / Alkali (NaOH / KOH)</option>
+                <option value="oil">Yağ (Sabunlaşan Yağlar &amp; Mumlar)</option>
                 <option value="fragrance">Esans &amp; Uçucu Yağ</option>
-                <option value="additive">Kil / Renklendirici / Katkı</option>
+                <option value="additive">Renklendirici / Aktif / Mineral</option>
                 <option value="packaging">Ambalaj &amp; Etiket</option>
+                <option value="lye">Kostik / Alkali (NaOH / KOH)</option>
                 <option value="general">Genel Hammadde</option>
               </select>
             </div>
-          </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <label class="field-label" for="mat-cat-color-input" style="margin:0;">Renk:</label>
-              <input id="mat-cat-color-input" type="color" value="#d97706" style="width: 42px; height: 34px; padding: 2px; border: 1px solid var(--border-hairline); border-radius: 6px; background: var(--bg-elevated);" />
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" id="cancel-mat-cat-edit-btn" class="btn btn-secondary btn-sm hidden">İptal</button>
-              <button type="submit" id="save-mat-cat-btn" class="btn btn-primary btn-sm">+ Kategori Ekle</button>
+            <div class="field-group" style="margin-bottom: 10px; display:flex; flex-direction:column; justify-content:flex-end;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <label class="field-label" for="mat-cat-color-input" style="margin:0;">Renk:</label>
+                  <input id="mat-cat-color-input" type="color" value="#0f766e" style="width: 40px; height: 34px; padding: 2px; border: 1px solid var(--border-hairline); border-radius: 6px; background: var(--bg-elevated);" />
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" id="cancel-mat-cat-edit-btn" class="btn btn-secondary btn-sm hidden">İptal</button>
+                  <button type="submit" id="save-mat-cat-btn" class="btn btn-primary btn-sm">+ Ekle</button>
+                </div>
+              </div>
             </div>
           </div>
         </form>
-        <div id="mat-cat-manage-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <div id="mat-cat-manage-list" class="cat-manage-tree"></div>
       </div>
     </div>
   </div>
@@ -1275,6 +1524,245 @@
           </form>
           <div id="users-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Satış Ürünü Ekle / Düzenle Modalı (Reçete + Maliyet + Fiyat) -->
+  <div id="product-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal-box" style="max-width: 720px;">
+      <div class="modal-header">
+        <h2 id="product-modal-title" class="modal-title">Yeni Satış Ürünü</h2>
+        <button id="close-product-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="product-form" class="modal-form">
+        <div class="modal-body">
+          <input type="hidden" id="pf-id" />
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="pf-name">Ürün Adı *</label>
+              <input id="pf-name" type="text" class="input" placeholder="Örn. Lavanta 4 Mevsim Duş Sabunu 100g" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pf-sku">Ürün Kodu (SKU)</label>
+              <input id="pf-sku" type="text" class="input" placeholder="Örn. SBN-4M-01" />
+            </div>
+          </div>
+
+          <!-- 4 Seviyeli Ürün Kategori Seçici -->
+          <div class="cat-picker-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <label class="field-label" for="pf-cat-l1" style="margin:0;">Ürün Kategorisi</label>
+              <button type="button" id="pf-open-cat-btn" class="btn btn-ghost btn-sm" style="padding:2px 8px; font-size:11.5px;">+ Kategorileri Yönet</button>
+            </div>
+            <input type="hidden" id="pf-category-id" />
+            <div class="cat-picker-grid">
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="pf-cat-l1">Ana Kategori</label>
+                <select id="pf-cat-l1" class="select">
+                  <option value="">Ana kategori seçin...</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin-bottom:0;" id="pf-cat-l2-group">
+                <label class="field-label" for="pf-cat-l2">Alt Kategori</label>
+                <select id="pf-cat-l2" class="select" disabled>
+                  <option value="">Önce ana kategori seçin...</option>
+                </select>
+              </div>
+              <div class="field-group hidden" style="margin-bottom:0;" id="pf-cat-l3-group">
+                <label class="field-label" for="pf-cat-l3">Grup</label>
+                <select id="pf-cat-l3" class="select">
+                  <option value="">Seçiniz...</option>
+                </select>
+              </div>
+              <div class="field-group hidden" style="margin-bottom:0;" id="pf-cat-l4-group">
+                <label class="field-label" for="pf-cat-l4">Seri</label>
+                <select id="pf-cat-l4" class="select">
+                  <option value="">Seçiniz...</option>
+                </select>
+              </div>
+            </div>
+            <div id="pf-cat-preview" class="cat-picker-preview hidden"></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="pf-sale-price">Satış Fiyatı (₺) *</label>
+              <input id="pf-sale-price" type="number" step="0.01" min="0" class="input" value="0" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pf-extra-cost">Ek Maliyet / İşçilik (₺ / birim)</label>
+              <input id="pf-extra-cost" type="number" step="0.01" min="0" class="input" value="0" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="pf-unit">Satış Birimi</label>
+              <select id="pf-unit" class="select">
+                <option value="adet">adet</option>
+                <option value="şişe">şişe</option>
+                <option value="kavanoz">kavanoz</option>
+                <option value="kutu">kutu</option>
+                <option value="set">set</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pf-min-stock">Kritik Ürün Stok Eşiği</label>
+              <input id="pf-min-stock" type="number" step="any" min="0" class="input" value="0" />
+            </div>
+          </div>
+
+          <div id="pf-qty-section" class="form-grid-2" style="align-items: center;">
+            <div class="field-group">
+              <label class="field-label" for="pf-stock-qty">Başlangıç Hazır Stok</label>
+              <input id="pf-stock-qty" type="number" step="any" min="0" class="input" value="0" />
+            </div>
+            <div class="field-group" style="padding-top: 16px;">
+              <label class="soap-check-row" style="margin:0;">
+                <input id="pf-deduct-rm" type="checkbox" />
+                <span>Açılış stoğu için reçetedeki ham maddeleri stoktan düş</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Reçete / Kullanılan Ham Maddeler & Ambalajlar -->
+          <div class="prod-bom-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+              <div>
+                <div class="field-label" style="margin:0;">Kullanılan Malzemeler (1 Birim Ürün Reçetesi)</div>
+                <div class="cell-sub">Üretim veya satış yapıldığında buradaki miktarlar Ham Madde Stok bölümünden otomatik düşülür / iade edilir.</div>
+              </div>
+              <button type="button" id="pf-add-ing-btn" class="btn btn-secondary btn-sm">+ Malzeme Ekle</button>
+            </div>
+            <div id="pf-ingredients-list" class="prod-bom-list"></div>
+
+            <!-- Canlı Maliyet & Kâr Özeti -->
+            <div class="prod-cost-summary">
+              <div>
+                <div class="prod-cost-lbl">Malzeme Maliyeti</div>
+                <div class="prod-cost-val tabular" id="pf-live-mat-cost">₺0,00</div>
+              </div>
+              <div>
+                <div class="prod-cost-lbl">Toplam Birim Maliyet</div>
+                <div class="prod-cost-val tabular" id="pf-live-unit-cost">₺0,00</div>
+              </div>
+              <div>
+                <div class="prod-cost-lbl">Birim Kâr</div>
+                <div class="prod-cost-val tabular" id="pf-live-profit">₺0,00</div>
+              </div>
+              <div>
+                <div class="prod-cost-lbl">Kâr Marjı</div>
+                <div class="prod-cost-val tabular" id="pf-live-margin">%0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-bottom: 0;">
+            <label class="field-label" for="pf-notes">Ürün Açıklaması / Notlar</label>
+            <textarea id="pf-notes" class="textarea" rows="2" placeholder="Gramaj, koku profili, olgunlaşma süresi, ambalaj notu vb."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-product-modal-btn" class="btn btn-secondary">Vazgeç</button>
+          <button type="submit" id="save-product-btn" class="btn btn-primary">Ürünü Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Satış Ürünü Üretim / Satış / İade & Ham Madde Stok Senkronizasyonu Modalı -->
+  <div id="product-stock-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="prod-stock-modal-title">
+    <div class="modal-box" style="max-width: 540px;">
+      <div class="modal-header">
+        <h2 id="prod-stock-modal-title" class="modal-title">Ürün Stok &amp; Ham Madde İşlemi</h2>
+        <button id="close-prod-stock-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="product-stock-form" class="modal-form">
+        <div class="modal-body">
+          <input type="hidden" id="ps-product-id" />
+          <div id="ps-product-banner" style="padding:10px 12px; background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:8px; margin-bottom:14px; font-size:13px;"></div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="ps-action-type">İşlem Tipi</label>
+              <select id="ps-action-type" class="select">
+                <option value="produce">Üretim Yap (+ Ürün Ekle / Ham Maddeden Düş)</option>
+                <option value="sale">Satış Yap (- Ürün Düş)</option>
+                <option value="return_materials">Üretim İptal / İade (- Ürün Düş / Ham Madde Ekle)</option>
+                <option value="adjust">Manuel Sayım Düzeltme (Sadece Ürün Stoğu)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ps-quantity" id="ps-qty-label">Miktar</label>
+              <input id="ps-quantity" type="number" step="any" min="0" class="input" value="1" required />
+            </div>
+          </div>
+
+          <div id="ps-affect-rm-wrap" class="field-group">
+            <label class="soap-check-row" style="margin:0;">
+              <input id="ps-affect-rm" type="checkbox" checked />
+              <span id="ps-affect-rm-label">Reçetedeki ham maddeleri ve ambalajları otomatik stoktan düş</span>
+            </label>
+          </div>
+
+          <div id="ps-impact-preview" class="prod-impact-box hidden"></div>
+
+          <div class="field-group" style="margin-bottom: 0;">
+            <label class="field-label" for="ps-note">Açıklama / Parti veya Müşteri Notu</label>
+            <input id="ps-note" type="text" class="input" placeholder="Örn. Parti #14 üretimi / Trendyol siparişi" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancel-prod-stock-modal-btn" class="btn btn-secondary">Vazgeç</button>
+          <button type="submit" id="save-prod-stock-btn" class="btn btn-primary">İşlemi Onayla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Satış Ürünleri Kategori Yönetimi Modalı -->
+  <div id="prod-category-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="prod-cat-modal-title">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header">
+        <h2 id="prod-cat-modal-title" class="modal-title">Satış Ürünleri Kategorileri</h2>
+        <button id="close-prod-cat-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="prod-cat-form" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+          <input type="hidden" id="prod-cat-edit-id" />
+          <div class="form-grid-2">
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label class="field-label" for="prod-cat-parent-select">Üst Kategori</label>
+              <select id="prod-cat-parent-select" class="select">
+                <option value="">— Ana Kategori (En Üst Seviye) —</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label class="field-label" for="prod-cat-name-input">Kategori Adı *</label>
+              <input id="prod-cat-name-input" type="text" class="input" placeholder="Örn. Yaz Sabun Serisi" required />
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label class="field-label" for="prod-cat-color-input" style="margin:0;">Renk:</label>
+              <input id="prod-cat-color-input" type="color" value="#0f766e" style="width: 40px; height: 34px; padding: 2px; border: 1px solid var(--border-hairline); border-radius: 6px; background: var(--bg-elevated);" />
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="cancel-prod-cat-edit-btn" class="btn btn-secondary btn-sm hidden">İptal</button>
+              <button type="submit" id="save-prod-cat-btn" class="btn btn-primary btn-sm">+ Ekle</button>
+            </div>
+          </div>
+        </form>
+        <div id="prod-cat-manage-list" class="cat-manage-tree"></div>
       </div>
     </div>
   </div>

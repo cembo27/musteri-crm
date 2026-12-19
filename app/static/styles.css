@@ -815,6 +815,8 @@ tr.is-selected td:first-child {
 .filter-select {
   width: auto;
   min-width: 145px;
+  max-width: 225px;
+  text-overflow: ellipsis;
 }
 
 .view-toggle {
@@ -982,9 +984,10 @@ tr.is-selected td:first-child {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  padding: 3px 8px;
+  border-radius: 10px;
   font-size: 11.5px;
+  line-height: 1.35;
   font-weight: 600;
   background: var(--bg-subtle);
   color: var(--text-primary);
@@ -1632,6 +1635,7 @@ tr.is-selected td:first-child {
   .filter-select {
     flex: 1 1 140px;
     min-width: 0;
+    max-width: none;
   }
 
   .view-toggle {
@@ -1972,26 +1976,36 @@ tr.is-selected td:first-child {
 
 .hub-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 0.88fr) minmax(0, 1.4fr);
+  gap: 8px;
   padding: 12px;
   background: var(--bg-canvas);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
 }
 
+.hub-metrics > div {
+  min-width: 0;
+}
+
 .hub-metric-label {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hub-metric-val {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: clamp(14px, 1.25vw, 17px);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hub-card-cta {
@@ -2170,12 +2184,6 @@ tr.is-selected td:first-child {
 /* ==========================================================================
    Sabun Üretimi & Reçete Hesaplayıcı Stilleri
    ========================================================================== */
-@media (min-width: 1180px) {
-  .home-hub-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 .hub-icon-soap {
   background: var(--status-lead-bg);
   color: var(--status-lead-text);
@@ -2413,6 +2421,535 @@ tr.is-selected td:first-child {
   .soap-scale-bar {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   Hiyerarşik Kategori Ağacı, Gezgin ve Kademeli Seçici
+   ========================================================================== */
+.cat-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cat-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cat-tree-toggle {
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.cat-tree-toggle:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.cat-tree-toggle svg {
+  transition: transform 140ms ease;
+}
+
+.cat-tree-toggle.is-expanded svg {
+  transform: rotate(90deg);
+}
+
+.cat-tree-toggle-spacer {
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.cat-tree-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.cat-tree-btn.depth-0 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 6px 8px;
+}
+
+.cat-tree-btn.depth-2 {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.cat-tree-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.cat-tree-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cat-tree-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cat-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cat-tree-children {
+  margin-left: 11px;
+  padding-left: 7px;
+  border-left: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Ana Grup & Alt Kategori Gezgini (Stok Ekranı) */
+.cat-explorer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cat-explorer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cat-root-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 9px;
+  padding: 3px;
+  flex-wrap: wrap;
+}
+
+.cat-root-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.cat-root-tab:hover {
+  color: var(--text-primary);
+}
+
+.cat-root-tab.active {
+  background: var(--bg-elevated);
+  color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.cat-root-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-root-tab.active .cat-root-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cat-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cat-crumb-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.cat-crumb-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.cat-crumb-btn.is-current {
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: default;
+}
+
+.cat-crumb-sep {
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.cat-subpills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.cat-subpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.cat-subpill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.cat-subpill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cat-cell-parent {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  line-height: 1.25;
+}
+
+/* Modal İçi 3 Seviyeli Kategori Seçici */
+.cat-picker-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin-bottom: 14px;
+}
+
+.cat-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.cat-picker-preview {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border-hairline);
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Kategori Yönetimi Ağaç Listesi */
+.cat-manage-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cat-manage-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  flex-wrap: wrap;
+}
+
+.cat-manage-item.depth-0 {
+  background: var(--bg-canvas);
+  border-color: var(--border-strong);
+}
+
+.cat-manage-item.depth-1 {
+  margin-left: 16px;
+}
+
+.cat-manage-item.depth-2 {
+  margin-left: 34px;
+  padding: 6px 10px;
+}
+
+.cat-manage-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .cat-root-tabs {
+    width: 100%;
+  }
+
+  .cat-root-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .cat-picker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cat-manage-item.depth-1 {
+    margin-left: 10px;
+  }
+
+  .cat-manage-item.depth-2 {
+    margin-left: 20px;
+  }
+
+  .cat-manage-item.depth-3 {
+    margin-left: 28px;
+  }
+}
+
+/* ==========================================================================
+   Satış Ürünleri (BOM Reçete, Maliyet Özeti & Ham Madde Stok Etkisi)
+   ========================================================================== */
+.hub-icon-products {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284c7;
+}
+
+[data-theme="dark"] .hub-icon-products {
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+}
+
+.cat-tree-btn.depth-3 {
+  font-size: 11.5px;
+  padding: 4px 7px;
+}
+
+.cat-manage-item.depth-3 {
+  margin-left: 48px;
+  padding: 5px 10px;
+}
+
+.prod-bom-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.prod-bom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.prod-bom-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) 92px 88px 82px auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+}
+
+.prod-bom-cost {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-cost-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+}
+
+.prod-cost-lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.prod-cost-val {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.prod-profit-pos {
+  color: var(--status-active-text);
+}
+
+.prod-profit-neg {
+  color: var(--danger);
+}
+
+.prod-impact-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prod-impact-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.prod-impact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  flex-wrap: wrap;
+}
+
+.prod-impact-row.is-short {
+  border-color: var(--danger);
+  background: rgba(220, 38, 38, 0.06);
+}
+
+.prod-impact-delta-out {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.prod-impact-delta-in {
+  color: var(--status-active-text);
+  font-weight: 600;
+}
+
+.prod-bom-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.prod-bom-table th,
+.prod-bom-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+}
+
+.prod-bom-table th {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .prod-bom-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .prod-bom-row > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .prod-cost-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

@@ -120,29 +120,63 @@ def main():
     code, _ = req("DELETE", f"/api/tags/{tag_id}", token=token)
     assert code == 200
 
-    # 13. Ham Madde Kategorileri (varsayılan tohum + CRUD + yeniden adlandırma kaskadı)
+    # 13. Ham Madde & Ambalaj Hiyerarşik Kategorileri (2 ana grup + 3 seviye + kaskad + filtre)
     code, cats = req("GET", "/api/material-categories", token=token)
-    assert code == 200 and len(cats) >= 6, f"Default material categories missing: {code} {cats}"
-    cat_names = {c["name"] for c in cats}
-    assert {"Yağlar", "Kostik / Alkali", "Esans & Uçucu Yağlar"}.issubset(cat_names), f"Unexpected categories: {cat_names}"
+    assert code == 200 and len(cats) == 39, f"Expected 39 default hierarchical categories, got {code} ({len(cats) if isinstance(cats, list) else cats})"
+    roots = [c for c in cats if c["parent_id"] is None]
+    assert [r["name"] for r in roots] == ["Ham Maddeler", "Ambalajlar"], f"Unexpected roots: {roots}"
+    paths = {c["full_path"]: c for c in cats}
+    required_paths = [
+        "Ham Maddeler > Yağlar > Sıvı Yağlar",
+        "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+        "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+        "Ham Maddeler > Renklendiriciler > Mikalar",
+        "Ham Maddeler > Renklendiriciler > Diğer",
+        "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Jelleri",
+        "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Kremalar",
+        "Ham Maddeler > Sentetik Aktifler > Mineraller",
+        "Ham Maddeler > Mineraller > Kristal Mineraller",
+        "Ham Maddeler > Mineraller > Diğer",
+        "Ham Maddeler > Diğer",
+        "Ambalajlar > Etiketler",
+        "Ambalajlar > Cam Ambalajlar",
+    ]
+    for rp in required_paths:
+        assert rp in paths, f"Missing category path: {rp}"
+
+    hm_root = paths["Ham Maddeler"]
+    ambalaj_root = paths["Ambalajlar"]
+    yaglar_cat = paths["Ham Maddeler > Yağlar"]
+
+    # RM_LIST.xlsx başlangıç kataloğu doğrulaması (314 Ham Madde + 24 Ambalaj = 338)
+    assert hm_root["material_count"] >= 314, f"Expected >=314 Ham Maddeler items, got {hm_root['material_count']}"
+    assert ambalaj_root["material_count"] >= 24, f"Expected >=24 Ambalajlar items, got {ambalaj_root['material_count']}"
+    code, sivi_yaglar = req("GET", f"/api/materials?category_id={paths['Ham Maddeler > Yağlar > Sıvı Yağlar']['id']}", token=token)
+    assert code == 200 and any(x["name"] == "Tatlı Badem yağı" for x in sivi_yaglar["items"]), "RM_LIST oil seed missing"
+    code, etiketler = req("GET", f"/api/materials?category_id={paths['Ambalajlar > Etiketler']['id']}", token=token)
+    assert code == 200 and any(x["sku"] == "PACK000" for x in etiketler["items"]), "RM_LIST packaging seed missing"
 
     code, custom_cat = req(
         "POST",
         "/api/material-categories",
-        {"name": "Test Botanik Özüt", "kind": "additive", "color": "#15803d"},
+        {"name": "Test Soğuk Sıkım Alt", "parent_id": yaglar_cat["id"], "kind": "oil", "color": "#d97706"},
         token=token,
     )
-    assert code == 201 and custom_cat["name"] == "Test Botanik Özüt", f"Category create failed: {code} {custom_cat}"
+    assert code == 201 and custom_cat["full_path"] == "Ham Maddeler > Yağlar > Test Soğuk Sıkım Alt", f"Category create failed: {code} {custom_cat}"
     custom_cat_id = custom_cat["id"]
 
-    # 14. Ham Madde Stok CRUD + Kategori Kaskadı + Stok Hareketleri + Overview testi
+    # Döngü koruması: kategori kendi üst kategorisi olamaz
+    code, _ = req("PATCH", f"/api/material-categories/{custom_cat_id}", {"parent_id": custom_cat_id}, token=token)
+    assert code == 400, f"Expected 400 for self-parent cycle, got {code}"
+
+    # 14. Ham Madde Stok CRUD + Hiyerarşik Filtre + Kategori Kaskadı + Stok Hareketleri
     code, mat = req(
         "POST",
         "/api/materials",
         {
             "name": "Soğuk Sıkım Zeytinyağı",
             "sku": "YAG-001",
-            "category": "Test Botanik Özüt",
+            "category_id": custom_cat_id,
             "unit": "kg",
             "quantity": 100,
             "min_stock": 25,
@@ -153,19 +187,27 @@ def main():
         },
         token=token,
     )
-    assert code == 201 and mat["quantity"] == 100 and mat["stock_status"] == "ok", f"Material create failed: {code} {mat}"
+    assert code == 201 and mat["quantity"] == 100 and mat["stock_status"] == "ok" and mat["category"] == "Ham Maddeler > Yağlar > Test Soğuk Sıkım Alt", f"Material create failed: {code} {mat}"
     mid = mat["id"]
 
-    # Kategori adını değiştir -> bağlı ham maddenin kategorisi de güncellenmeli
+    # Üst grup filtreleme (Ham Maddeler & Yağlar eşleşmeli, Ambalajlar eşleşmemeli)
+    code, hm_list = req("GET", f"/api/materials?category_id={hm_root['id']}", token=token)
+    assert code == 200 and any(x["id"] == mid for x in hm_list["items"]), f"Root ancestor filter failed: {hm_list}"
+    code, yag_list = req("GET", f"/api/materials?category_id={yaglar_cat['id']}", token=token)
+    assert code == 200 and any(x["id"] == mid for x in yag_list["items"]), f"Mid ancestor filter failed: {yag_list}"
+    code, amb_list = req("GET", f"/api/materials?category_id={ambalaj_root['id']}", token=token)
+    assert code == 200 and not any(x["id"] == mid for x in amb_list["items"]), f"Disjoint root filter failed: {amb_list}"
+
+    # Kategori adını değiştir -> bağlı ham maddenin tam yolu da güncellenmeli
     code, renamed_cat = req(
         "PATCH",
         f"/api/material-categories/{custom_cat_id}",
-        {"name": "Test Botanik Yenilendi", "kind": "oil"},
+        {"name": "Test Soğuk Sıkım Yenilendi", "kind": "oil"},
         token=token,
     )
-    assert code == 200 and renamed_cat["name"] == "Test Botanik Yenilendi", f"Category rename failed: {code} {renamed_cat}"
+    assert code == 200 and renamed_cat["full_path"] == "Ham Maddeler > Yağlar > Test Soğuk Sıkım Yenilendi", f"Category rename failed: {code} {renamed_cat}"
     code, mat_renamed = req("GET", f"/api/materials/{mid}", token=token)
-    assert code == 200 and mat_renamed["category"] == "Test Botanik Yenilendi", f"Category cascade failed: {mat_renamed}"
+    assert code == 200 and mat_renamed["category"] == "Ham Maddeler > Yağlar > Test Soğuk Sıkım Yenilendi", f"Category cascade failed: {mat_renamed}"
 
     # Stok çıkışı ile kritik eşiğe düşür (100 - 80 = 20 <= 25)
     code, moved = req(
@@ -245,9 +287,167 @@ def main():
     code, _ = req("DELETE", f"/api/material-categories/{custom_cat_id}", token=token)
     assert code == 200
 
-    # 16. Web arayüzü HTML doğrulama
+    # 16. Satış Ürünleri: 4 Seviyeli Kategori Ağacı + Reçete (BOM) Maliyeti + Ham Madde Stok Senkronizasyonu
+    code, pcats = req("GET", "/api/product-categories", token=token)
+    assert code == 200 and len(pcats) == 26, f"Expected 26 product categories, got {code} ({len(pcats) if isinstance(pcats, list) else pcats})"
+    proots = [c for c in pcats if c["parent_id"] is None]
+    assert [r["name"] for r in proots] == [
+        "Sabunlar",
+        "Şampuanlar",
+        "Yağlar, Balmlar",
+        "Renkli Doğal Kozmetik",
+        "Mistler ve Parfümler",
+    ], f"Unexpected product roots: {[r['name'] for r in proots]}"
+    ppaths = {c["full_path"]: c for c in pcats}
+    required_pcat_paths = [
+        "Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > 4 Mevsim Duş Sabunları",
+        "Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > İlkbahar Sabun Serisi",
+        "Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > Yaz Sabun Serisi",
+        "Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > Kış Sabun Serisi",
+        "Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > Sonbahar Sabun Serisi",
+        "Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > Özel Günler Sabun Serisi (Sevgililer, Anneler Günü, Yılbaşı)",
+        "Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > Gezegen (Küre) Sabun Serisi",
+        "Sabunlar > Sıvı Sabunlar",
+        "Şampuanlar > Katı Şampuanlar",
+        "Şampuanlar > Sıvı Şampuanlar",
+        "Yağlar, Balmlar > Vücut Yağları",
+        "Yağlar, Balmlar > Saç Bakım Yağları",
+        "Yağlar, Balmlar > Vücut Bakım Balmları",
+        "Yağlar, Balmlar > Vücut Bakım Butterları",
+        "Yağlar, Balmlar > Dudak Bakım Balmları",
+        "Renkli Doğal Kozmetik > Renkli Dudak Balmları",
+        "Renkli Doğal Kozmetik > Renkli Yanak, Dudak Balmları",
+        "Mistler ve Parfümler > Body Mist",
+        "Mistler ve Parfümler > Hair Mist",
+    ]
+    for rp in required_pcat_paths:
+        assert rp in ppaths, f"Missing product category path: {rp}"
+
+    # Seed edilmiş iki ham maddeyi bul (Tatlı Badem yağı [kg] ve PACK000 Etiket [adet])
+    oil_mat = next(x for x in sivi_yaglar["items"] if x["name"] == "Tatlı Badem yağı")
+    lbl_mat = next(x for x in etiketler["items"] if x["sku"] == "PACK000")
+    orig_oil_qty = float(oil_mat["quantity"])
+    orig_lbl_qty = float(lbl_mat["quantity"])
+    oil_unit_cost = float(oil_mat["unit_cost"])
+    lbl_unit_cost = float(lbl_mat["unit_cost"])
+
+    # 4. seviye kategori altında reçeteli satış ürünü oluştur (50 gr yağ + 1 adet etiket + 4.80 TL ek maliyet)
+    target_pcat = ppaths["Sabunlar > Katı Sabunlar > Vücut Bakım Sabunları > 4 Mevsim Duş Sabunları"]
+    expected_mat_cost = round(0.05 * oil_unit_cost + 1.0 * lbl_unit_cost, 2)
+    expected_unit_cost = round(expected_mat_cost + 4.8, 2)
+    code, prod = req(
+        "POST",
+        "/api/products",
+        {
+            "name": "Test 4 Mevsim Bademli Duş Sabunu",
+            "sku": "SBN-4M-TEST",
+            "category_id": target_pcat["id"],
+            "unit": "adet",
+            "stock_qty": 0,
+            "min_stock": 5,
+            "extra_cost": 4.8,
+            "sale_price": 120.0,
+            "ingredients": [
+                {"material_id": oil_mat["id"], "quantity": 50, "unit": "gr", "note": "Baz yağ"},
+                {"material_id": lbl_mat["id"], "quantity": 1, "unit": "adet", "note": "Ön etiket"},
+            ],
+            "notes": "API test ürünü",
+        },
+        token=token,
+    )
+    assert code == 201, f"Product create failed: {code} {prod}"
+    pid = prod["id"]
+    assert abs(prod["materials_cost"] - expected_mat_cost) < 0.02, f"Unexpected materials_cost: {prod}"
+    assert abs(prod["unit_cost"] - expected_unit_cost) < 0.02, f"Unexpected unit_cost: {prod}"
+    assert abs(prod["profit_per_unit"] - round(120.0 - expected_unit_cost, 2)) < 0.02, f"Unexpected profit: {prod}"
+    assert prod["category"] == target_pcat["full_path"], f"Unexpected category path: {prod['category']}"
+    assert len(prod["ingredients"]) == 2, f"Missing BOM ingredients: {prod}"
+
+    # Hiyerarşik üst kategori filtreleme (Sabunlar ve Katı Sabunlar eşleşmeli, Şampuanlar eşleşmemeli)
+    code, sabun_prods = req("GET", f"/api/products?category_id={ppaths['Sabunlar']['id']}", token=token)
+    assert code == 200 and any(p["id"] == pid for p in sabun_prods["items"]), f"Root product filter failed: {sabun_prods}"
+    code, kati_prods = req("GET", f"/api/products?category_id={ppaths['Sabunlar > Katı Sabunlar']['id']}", token=token)
+    assert code == 200 and any(p["id"] == pid for p in kati_prods["items"]), f"Mid product filter failed: {kati_prods}"
+    code, sampuan_prods = req("GET", f"/api/products?category_id={ppaths['Şampuanlar']['id']}", token=token)
+    assert code == 200 and not any(p["id"] == pid for p in sampuan_prods["items"]), f"Disjoint product filter failed: {sampuan_prods}"
+
+    # Üretim yap (4 adet) -> Tatlı Badem yağı -0.2 kg, Etiket -4 adet düşmeli
+    code, after_prod = req(
+        "POST",
+        f"/api/products/{pid}/stock-action",
+        {"action_type": "produce", "quantity": 4, "affect_raw_materials": True, "note": "Test parti üretimi"},
+        token=token,
+    )
+    assert code == 201 and after_prod["stock_qty"] == 4, f"Produce failed: {code} {after_prod}"
+    code, oil_now = req("GET", f"/api/materials/{oil_mat['id']}", token=token)
+    code2, lbl_now = req("GET", f"/api/materials/{lbl_mat['id']}", token=token)
+    assert code == 200 and abs(oil_now["quantity"] - round(orig_oil_qty - 0.2, 3)) < 0.002, f"Oil not deducted: {oil_now['quantity']} vs {orig_oil_qty - 0.2}"
+    assert code2 == 200 and abs(lbl_now["quantity"] - round(orig_lbl_qty - 4, 3)) < 0.002, f"Label not deducted: {lbl_now['quantity']} vs {orig_lbl_qty - 4}"
+
+    # Yetersiz ham madde koruması (10000 adet üretmeye çalış -> 400)
+    code, _ = req(
+        "POST",
+        f"/api/products/{pid}/stock-action",
+        {"action_type": "produce", "quantity": 10000, "affect_raw_materials": True},
+        token=token,
+    )
+    assert code == 400, f"Expected 400 for insufficient raw material, got {code}"
+
+    # İptal / Ham Madde İade (4 adet) -> Ürün 0'a, ham maddeler tam başlangıç değerine dönmeli
+    code, after_ret = req(
+        "POST",
+        f"/api/products/{pid}/stock-action",
+        {"action_type": "return_materials", "quantity": 4, "affect_raw_materials": True, "note": "Test iadesi"},
+        token=token,
+    )
+    assert code == 201 and after_ret["stock_qty"] == 0, f"Return materials failed: {code} {after_ret}"
+    code, oil_restored = req("GET", f"/api/materials/{oil_mat['id']}", token=token)
+    code2, lbl_restored = req("GET", f"/api/materials/{lbl_mat['id']}", token=token)
+    assert code == 200 and abs(oil_restored["quantity"] - orig_oil_qty) < 0.002, f"Oil not restored: {oil_restored['quantity']} vs {orig_oil_qty}"
+    assert code2 == 200 and abs(lbl_restored["quantity"] - orig_lbl_qty) < 0.002, f"Label not restored: {lbl_restored['quantity']} vs {orig_lbl_qty}"
+
+    # Manuel sayım (2 adet) -> Satış çıkışı (1 adet, ham maddeye dokunmadan) -> Ürün stoğu 1 adet
+    code, after_adj = req(
+        "POST",
+        f"/api/products/{pid}/stock-action",
+        {"action_type": "adjust", "quantity": 2, "affect_raw_materials": False, "note": "Sayım"},
+        token=token,
+    )
+    assert code == 201 and after_adj["stock_qty"] == 2, f"Adjust failed: {code} {after_adj}"
+    code, after_sale = req(
+        "POST",
+        f"/api/products/{pid}/stock-action",
+        {"action_type": "sale", "quantity": 1, "affect_raw_materials": False, "note": "Mağaza satışı"},
+        token=token,
+    )
+    assert code == 201 and after_sale["stock_qty"] == 1, f"Sale failed: {code} {after_sale}"
+
+    # Overview ve CSV dışa aktarma doğrulaması
+    code, ov2 = req("GET", "/api/overview", token=token)
+    assert code == 200 and ov2["products"]["counts"]["total_products"] >= 1, f"Overview products missing: {ov2}"
+    code, prod_csv = req("GET", "/api/products/export/csv", token=token)
+    assert code == 200 and "Test 4 Mevsim Bademli Duş Sabunu" in prod_csv and "Tatlı Badem yağı" in prod_csv, f"Product CSV failed: {code}"
+
+    # Özel ürün kategorisi ekleme + döngü koruması + silme
+    code, custom_pcat = req(
+        "POST",
+        "/api/product-categories",
+        {"name": "Test Özel Seri", "parent_id": ppaths["Mistler ve Parfümler"]["id"], "color": "#0284c7"},
+        token=token,
+    )
+    assert code == 201 and custom_pcat["full_path"] == "Mistler ve Parfümler > Test Özel Seri", f"Custom pcat failed: {code} {custom_pcat}"
+    code, _ = req("PATCH", f"/api/product-categories/{custom_pcat['id']}", {"parent_id": custom_pcat["id"]}, token=token)
+    assert code == 400, f"Expected 400 for product category cycle, got {code}"
+    code, _ = req("DELETE", f"/api/product-categories/{custom_pcat['id']}", token=token)
+    assert code == 200
+
+    # Test satış ürününü sil (ham madde stokları zaten tam başlangıç değerinde)
+    code, _ = req("DELETE", f"/api/products/{pid}", token=token)
+    assert code == 200
+
+    # 17. Web arayüzü HTML doğrulama
     code, html = req("GET", "/")
-    assert code == 200 and "Harbor" in html and "Sabun Üretimi" in html and "mat-category-modal" in html, f"Index page failed: {code}"
+    assert code == 200 and "Harbor" in html and "Sabun Üretimi" in html and "Satış Ürünleri" in html and "product-modal" in html, f"Index page failed: {code}"
 
     print("TÜM UÇTAN UCA POSTGRESQL API TESTLERİ BAŞARIYLA GEÇTİ!")
 

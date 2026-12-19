@@ -111,15 +111,31 @@ CREATE INDEX IF NOT EXISTS idx_raw_materials_trgm_search ON raw_materials USING 
 CREATE INDEX IF NOT EXISTS idx_stock_movements_material_id ON stock_movements (material_id, created_at DESC);
 
 -- ===========================================================================
--- Ham Madde Kategorileri (Yağlar, Kostik, Esans, Kil, Katkı, Ambalaj vb.)
+-- Ham Madde & Ambalaj Kategorileri (Çok Seviyeli Hiyerarşik Ağaç)
 -- ===========================================================================
 CREATE TABLE IF NOT EXISTS material_categories (
     id SERIAL PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE,
+    parent_id INTEGER REFERENCES material_categories(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
     kind TEXT NOT NULL DEFAULT 'general' CHECK (kind IN ('oil', 'lye', 'fragrance', 'additive', 'packaging', 'general')),
     color TEXT NOT NULL DEFAULT '#0f766e',
     sort_order INTEGER NOT NULL DEFAULT 100,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE material_categories ADD COLUMN IF NOT EXISTS parent_id INTEGER REFERENCES material_categories(id) ON DELETE CASCADE;
+ALTER TABLE material_categories DROP CONSTRAINT IF EXISTS material_categories_name_key;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_material_categories_parent_name
+    ON material_categories (COALESCE(parent_id, 0), LOWER(name));
+CREATE INDEX IF NOT EXISTS idx_material_categories_parent_id ON material_categories (parent_id);
+
+ALTER TABLE raw_materials ADD COLUMN IF NOT EXISTS category_id INTEGER REFERENCES material_categories(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_raw_materials_category_id ON raw_materials (category_id);
+
+-- Tek seferlik başlangıç veri aktarımları (tekrar çalışmayı önler)
+CREATE TABLE IF NOT EXISTS seed_history (
+    seed_key TEXT PRIMARY KEY,
+    applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ===========================================================================
@@ -155,6 +171,71 @@ ALTER TABLE soap_batches ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT
 CREATE INDEX IF NOT EXISTS idx_soap_batches_created_at ON soap_batches (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_soap_batches_category ON soap_batches (category);
 
+-- ===========================================================================
+-- Satış Ürünleri Modülü (4 Seviyeli Kategori Ağacı + Reçete / BOM + Stok Senkronizasyonu)
+-- ===========================================================================
+CREATE TABLE IF NOT EXISTS product_categories (
+    id SERIAL PRIMARY KEY,
+    parent_id INTEGER REFERENCES product_categories(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    color TEXT NOT NULL DEFAULT '#0f766e',
+    sort_order INTEGER NOT NULL DEFAULT 100,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_product_categories_parent_name
+    ON product_categories (COALESCE(parent_id, 0), LOWER(name));
+CREATE INDEX IF NOT EXISTS idx_product_categories_parent_id ON product_categories (parent_id);
+
+CREATE TABLE IF NOT EXISTS sales_products (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    sku TEXT NOT NULL DEFAULT '',
+    category_id INTEGER REFERENCES product_categories(id) ON DELETE SET NULL,
+    category TEXT NOT NULL DEFAULT '',
+    unit TEXT NOT NULL DEFAULT 'adet',
+    stock_qty NUMERIC(14, 3) NOT NULL DEFAULT 0,
+    min_stock NUMERIC(14, 3) NOT NULL DEFAULT 0,
+    extra_cost NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    sale_price NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT '',
+    custom_fields JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS product_ingredients (
+    id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES sales_products(id) ON DELETE CASCADE,
+    material_id INTEGER REFERENCES raw_materials(id) ON DELETE SET NULL,
+    material_name TEXT NOT NULL DEFAULT '',
+    quantity NUMERIC(14, 4) NOT NULL DEFAULT 0,
+    unit TEXT NOT NULL DEFAULT 'gr',
+    sort_order INTEGER NOT NULL DEFAULT 10
+);
+
+CREATE TABLE IF NOT EXISTS product_movements (
+    id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES sales_products(id) ON DELETE CASCADE,
+    action_type TEXT NOT NULL CHECK (action_type IN ('produce', 'sale', 'return_materials', 'adjust')),
+    quantity NUMERIC(14, 3) NOT NULL,
+    previous_qty NUMERIC(14, 3) NOT NULL,
+    new_qty NUMERIC(14, 3) NOT NULL,
+    affected_raw_materials BOOLEAN NOT NULL DEFAULT FALSE,
+    unit_cost_snapshot NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    sale_price_snapshot NUMERIC(14, 2) NOT NULL DEFAULT 0,
+    note TEXT NOT NULL DEFAULT '',
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sales_products_category_id ON sales_products (category_id);
+CREATE INDEX IF NOT EXISTS idx_sales_products_updated_at ON sales_products (updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_product_ingredients_product_id ON product_ingredients (product_id, sort_order ASC);
+CREATE INDEX IF NOT EXISTS idx_product_ingredients_material_id ON product_ingredients (material_id);
+CREATE INDEX IF NOT EXISTS idx_product_movements_product_id ON product_movements (product_id, created_at DESC);
+
 -- updated_at otomatik güncelleme tetikleyicisi
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
@@ -173,5 +254,11 @@ EXECUTE FUNCTION set_updated_at();
 DROP TRIGGER IF EXISTS trg_raw_materials_updated_at ON raw_materials;
 CREATE TRIGGER trg_raw_materials_updated_at
 BEFORE UPDATE ON raw_materials
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_sales_products_updated_at ON sales_products;
+CREATE TRIGGER trg_sales_products_updated_at
+BEFORE UPDATE ON sales_products
 FOR EACH ROW
 EXECUTE FUNCTION set_updated_at();

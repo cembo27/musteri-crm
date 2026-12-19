@@ -1,0 +1,4395 @@
+[
+  {
+    "sku": "1",
+    "name": "Tatlı Badem yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "2",
+    "name": "Sodyum Hidroksit (NaOH)",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 150.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "150.0"
+    }
+  },
+  {
+    "sku": "3",
+    "name": "Paçuli Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 8000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "400.0"
+    }
+  },
+  {
+    "sku": "4",
+    "name": "Terebentin Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 133.92,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "33.48"
+    }
+  },
+  {
+    "sku": "5",
+    "name": "Hint yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 295.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "295.0"
+    }
+  },
+  {
+    "sku": "6",
+    "name": "Makademya yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "7",
+    "name": "Kayısı çekirdeği yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 850.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "425.0"
+    }
+  },
+  {
+    "sku": "8",
+    "name": "Kakao Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 1082.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "1082.0"
+    }
+  },
+  {
+    "sku": "9",
+    "name": "Zeytin yağı riviera",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 5.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "5000",
+      "Paket Fiyatı (₺)": "1250.0"
+    }
+  },
+  {
+    "sku": "10",
+    "name": "Hindistan cevizi yağı",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 362.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "362.0"
+    }
+  },
+  {
+    "sku": "11",
+    "name": "Gül yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 2200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "550.0"
+    }
+  },
+  {
+    "sku": "12",
+    "name": "Ardıç yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "850.0"
+    }
+  },
+  {
+    "sku": "13",
+    "name": "Susam yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1120.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "280.0"
+    }
+  },
+  {
+    "sku": "14",
+    "name": "Sarı Kantaron yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "15",
+    "name": "Aynı safa yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 840.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "840.0"
+    }
+  },
+  {
+    "sku": "16",
+    "name": "Nane Yağı – Peppermint Oil",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "375.0"
+    }
+  },
+  {
+    "sku": "17",
+    "name": "Palm Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 5.0,
+    "min_stock": 0,
+    "unit_cost": 198.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "5000",
+      "Paket Fiyatı (₺)": "990.0"
+    }
+  },
+  {
+    "sku": "18",
+    "name": "Shea yağı",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 515.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "515.0"
+    }
+  },
+  {
+    "sku": "19",
+    "name": "At kestanesi yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 840.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "420.0"
+    }
+  },
+  {
+    "sku": "20",
+    "name": "Avokado yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 630.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "630.0"
+    }
+  },
+  {
+    "sku": "21",
+    "name": "Sandal ağacı yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 4100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "205.0"
+    }
+  },
+  {
+    "sku": "22",
+    "name": "Çilek yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 649.5,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "12.99"
+    }
+  },
+  {
+    "sku": "23",
+    "name": "Keratin Yağı",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "15.0"
+    }
+  },
+  {
+    "sku": "24",
+    "name": "Çay ağacı yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "850.0"
+    }
+  },
+  {
+    "sku": "25",
+    "name": "Tarçın yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 5200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "260.0"
+    }
+  },
+  {
+    "sku": "26",
+    "name": "Balmumu tane sarı",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 950.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "950.0"
+    }
+  },
+  {
+    "sku": "27",
+    "name": "Lady Cp Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "28",
+    "name": "Kaolin Clay",
+    "category_path": "Ham Maddeler > Mineraller > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 650.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "65.0"
+    }
+  },
+  {
+    "sku": "29",
+    "name": "Okaliptus yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "30",
+    "name": "Kekik yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "260.0"
+    }
+  },
+  {
+    "sku": "31",
+    "name": "Sedir ağacı yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 6500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "130.0"
+    }
+  },
+  {
+    "sku": "34",
+    "name": "Greyfurt yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 5400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "1350.0"
+    }
+  },
+  {
+    "sku": "38",
+    "name": "Lavanta uçucu Yağı Lavandula angustifolia",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.75,
+    "min_stock": 0,
+    "unit_cost": 1000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "750",
+      "Paket Fiyatı (₺)": "750.0"
+    }
+  },
+  {
+    "sku": "40",
+    "name": "İnci Tozu",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 765.31,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "38.27"
+    }
+  },
+  {
+    "sku": "41",
+    "name": "Spirulina tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "42",
+    "name": "Gül tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "43",
+    "name": "Zerdeçal",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.07,
+    "min_stock": 0,
+    "unit_cost": 1142.86,
+    "custom_fields": {
+      "Ambalaj (gr)": "70",
+      "Paket Fiyatı (₺)": "80.0"
+    }
+  },
+  {
+    "sku": "44",
+    "name": "Isırgan tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "300.0"
+    }
+  },
+  {
+    "sku": "45",
+    "name": "Dulavrat tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.025,
+    "min_stock": 0,
+    "unit_cost": 1200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "25",
+      "Paket Fiyatı (₺)": "30.0"
+    }
+  },
+  {
+    "sku": "46",
+    "name": "Karakafes tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "195.0"
+    }
+  },
+  {
+    "sku": "47",
+    "name": "Nane tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.15,
+    "min_stock": 0,
+    "unit_cost": 333.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "150",
+      "Paket Fiyatı (₺)": "50.0"
+    }
+  },
+  {
+    "sku": "48",
+    "name": "Çekilmiş kahve",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "700.0"
+    }
+  },
+  {
+    "sku": "49",
+    "name": "Jelatin",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Jeller",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 120.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "30.0"
+    }
+  },
+  {
+    "sku": "50",
+    "name": "Aloe vera jel konsantre",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Jelleri",
+    "unit": "kg",
+    "quantity": 5.0,
+    "min_stock": 0,
+    "unit_cost": 144.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "5000",
+      "Paket Fiyatı (₺)": "720.0"
+    }
+  },
+  {
+    "sku": "51",
+    "name": "Magnezyum hidroksit",
+    "category_path": "Ham Maddeler > Mineraller > Kristal Mineraller",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "70.0"
+    }
+  },
+  {
+    "sku": "52",
+    "name": "Portakal suyu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 42.8,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "10.7"
+    }
+  },
+  {
+    "sku": "53",
+    "name": "Nar suyu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 740.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "14.8"
+    }
+  },
+  {
+    "sku": "54",
+    "name": "Gül suyu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.225,
+    "min_stock": 0,
+    "unit_cost": 39.56,
+    "custom_fields": {
+      "Ambalaj (gr)": "225",
+      "Paket Fiyatı (₺)": "8.9"
+    }
+  },
+  {
+    "sku": "55",
+    "name": "Keçi sütü",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Sütler",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 12.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "12.0"
+    }
+  },
+  {
+    "sku": "56",
+    "name": "İnek kreması %35 yağlı",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Kremalar",
+    "unit": "kg",
+    "quantity": 0.2,
+    "min_stock": 0,
+    "unit_cost": 425.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "200",
+      "Paket Fiyatı (₺)": "85.0"
+    }
+  },
+  {
+    "sku": "57",
+    "name": "Lavanta uçucu Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 4500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "450.0"
+    }
+  },
+  {
+    "sku": "58",
+    "name": "Yulaf Unu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.3,
+    "min_stock": 0,
+    "unit_cost": 433.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "300",
+      "Paket Fiyatı (₺)": "130.0"
+    }
+  },
+  {
+    "sku": "59",
+    "name": "Kil",
+    "category_path": "Ham Maddeler > Mineraller > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "60.0"
+    }
+  },
+  {
+    "sku": "60",
+    "name": "kekik",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "30.0"
+    }
+  },
+  {
+    "sku": "61",
+    "name": "Portakal kabuğu yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 2000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "62",
+    "name": "Yağlı Hindistan Cevizi Kreması",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Sütleri",
+    "unit": "kg",
+    "quantity": 0.4,
+    "min_stock": 0,
+    "unit_cost": 700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "400",
+      "Paket Fiyatı (₺)": "280.0"
+    }
+  },
+  {
+    "sku": "63",
+    "name": "Sedir yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 8250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "165.0"
+    }
+  },
+  {
+    "sku": "64",
+    "name": "Argan yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 5000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "65",
+    "name": "Kurutulmuş portakal",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1150.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "115.0"
+    }
+  },
+  {
+    "sku": "72",
+    "name": "Vanilya esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "74",
+    "name": "Esans sabitleyici",
+    "category_path": "Ham Maddeler > Esanslar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "150.0"
+    }
+  },
+  {
+    "sku": "78",
+    "name": "Yeşil çay esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "79",
+    "name": "Deniz tuzu",
+    "category_path": "Ham Maddeler > Mineraller > Kristal Mineraller",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 350.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "80",
+    "name": "Süt Tozu",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Sütler",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 722.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "361.0"
+    }
+  },
+  {
+    "sku": "81",
+    "name": "Sodyum Laktat",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Mineraller",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 460.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "460.0"
+    }
+  },
+  {
+    "sku": "82",
+    "name": "Acı biber yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 4700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "1175.0"
+    }
+  },
+  {
+    "sku": "83",
+    "name": "Ayçiçek yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 2.0,
+    "min_stock": 0,
+    "unit_cost": 84.5,
+    "custom_fields": {
+      "Ambalaj (gr)": "2000",
+      "Paket Fiyatı (₺)": "169.0"
+    }
+  },
+  {
+    "sku": "84",
+    "name": "Yasemin yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 5000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "85",
+    "name": "Karanfil yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 8050.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "161.0"
+    }
+  },
+  {
+    "sku": "86",
+    "name": "Neem Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 2600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "650.0"
+    }
+  },
+  {
+    "sku": "87",
+    "name": "Fındık yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 2.0,
+    "min_stock": 0,
+    "unit_cost": 190.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "2000",
+      "Paket Fiyatı (₺)": "380.0"
+    }
+  },
+  {
+    "sku": "88",
+    "name": "Lavanta esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "89",
+    "name": "Ölmez otu yağı HM Maserasyon",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "90",
+    "name": "Ylang Ylang",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 16250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "91",
+    "name": "Jojoba Yağı soğuk sıkım",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 1617.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "1617.0"
+    }
+  },
+  {
+    "sku": "92",
+    "name": "Oleik Asit",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 42.55,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "42.55"
+    }
+  },
+  {
+    "sku": "94",
+    "name": "Altın tozu 24K",
+    "category_path": "Ham Maddeler > Renklendiriciler > Mikalar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 47.04,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "47.04"
+    }
+  },
+  {
+    "sku": "95",
+    "name": "Kristal mentol",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1820.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "455.0"
+    }
+  },
+  {
+    "sku": "100",
+    "name": "Sugared Vanilla",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "210.0"
+    }
+  },
+  {
+    "sku": "101",
+    "name": "Hodan Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 3200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "800.0"
+    }
+  },
+  {
+    "sku": "102",
+    "name": "İpek böceği kozası",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler",
+    "unit": "kg",
+    "quantity": 0.4,
+    "min_stock": 0,
+    "unit_cost": 750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "40",
+      "Paket Fiyatı (₺)": "300.0"
+    }
+  },
+  {
+    "sku": "103",
+    "name": "Avokado taze",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler",
+    "unit": "kg",
+    "quantity": 0.2,
+    "min_stock": 0,
+    "unit_cost": 50.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "200",
+      "Paket Fiyatı (₺)": "10.0"
+    }
+  },
+  {
+    "sku": "104",
+    "name": "Aktif karbon bambu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 7800.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "1950.0"
+    }
+  },
+  {
+    "sku": "105",
+    "name": "Hindistan cevizi kreması",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Sütleri",
+    "unit": "kg",
+    "quantity": 0.4,
+    "min_stock": 0,
+    "unit_cost": 625.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "400",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "108",
+    "name": "Limon esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "111",
+    "name": "E vitamin",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Vitaminler",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 5000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "112",
+    "name": "Mango Butter",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "114",
+    "name": "Meyan kökü",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 220.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "22.0"
+    }
+  },
+  {
+    "sku": "115",
+    "name": "Epsom Tuzu (İngiliz tuzu)",
+    "category_path": "Ham Maddeler > Mineraller > Kristal Mineraller",
+    "unit": "kg",
+    "quantity": 3.0,
+    "min_stock": 0,
+    "unit_cost": 88.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "3000",
+      "Paket Fiyatı (₺)": "265.0"
+    }
+  },
+  {
+    "sku": "116",
+    "name": "Bal",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Jeller",
+    "unit": "kg",
+    "quantity": 0.85,
+    "min_stock": 0,
+    "unit_cost": 987.06,
+    "custom_fields": {
+      "Ambalaj (gr)": "850",
+      "Paket Fiyatı (₺)": "839.0"
+    }
+  },
+  {
+    "sku": "117",
+    "name": "Balkabağı püresi",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler",
+    "unit": "kg",
+    "quantity": 0.47,
+    "min_stock": 0,
+    "unit_cost": 36.17,
+    "custom_fields": {
+      "Ambalaj (gr)": "470",
+      "Paket Fiyatı (₺)": "17.0"
+    }
+  },
+  {
+    "sku": "118",
+    "name": "Yulaf Sütü",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Sütleri",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 4.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "4.0"
+    }
+  },
+  {
+    "sku": "119",
+    "name": "Zencefil Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 5200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "260.0"
+    }
+  },
+  {
+    "sku": "120",
+    "name": "Sodium Cocoyl Isethionate (SCI) – TOZ",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 5.0,
+    "min_stock": 0,
+    "unit_cost": 1100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "5000",
+      "Paket Fiyatı (₺)": "5500.0"
+    }
+  },
+  {
+    "sku": "121",
+    "name": "Aloe vera gel içecek ballı",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Jelleri",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 105.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "105.0"
+    }
+  },
+  {
+    "sku": "122",
+    "name": "Itır (Sardunya) Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 11750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "235.0"
+    }
+  },
+  {
+    "sku": "123",
+    "name": "Sodyum Kokoil İzetionat SCI",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 1480.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "740.0"
+    }
+  },
+  {
+    "sku": "124",
+    "name": "İsabella Üzüm Suyu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "900.0"
+    }
+  },
+  {
+    "sku": "125",
+    "name": "Ipa izo Propil Alkol",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 350.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "126",
+    "name": "Buğday tanesi masere yağı (Evde)",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 2.0,
+    "min_stock": 0,
+    "unit_cost": 190.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "2000",
+      "Paket Fiyatı (₺)": "380.0"
+    }
+  },
+  {
+    "sku": "127",
+    "name": "SAP Ascorbic Acid",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 830.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "415.0"
+    }
+  },
+  {
+    "sku": "128",
+    "name": "Bitkisel giliserin",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Jelleri",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 180.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "180.0"
+    }
+  },
+  {
+    "sku": "129",
+    "name": "KOJIK ASIT DIPALMITAT",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 8540.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "854.0"
+    }
+  },
+  {
+    "sku": "131",
+    "name": "Sweet Berries",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "210.0"
+    }
+  },
+  {
+    "sku": "132",
+    "name": "Yeşil çay özü",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.01,
+    "min_stock": 0,
+    "unit_cost": 1250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "10",
+      "Paket Fiyatı (₺)": "12.5"
+    }
+  },
+  {
+    "sku": "133",
+    "name": "Buğday yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "225.0"
+    }
+  },
+  {
+    "sku": "134",
+    "name": "İç yağ Lard",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 90.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "90.0"
+    }
+  },
+  {
+    "sku": "135",
+    "name": "Limonotu yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 7500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "750.0"
+    }
+  },
+  {
+    "sku": "136",
+    "name": "Biberiye yağı uçucu",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 5000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "137",
+    "name": "Matrixyl 3000",
+    "category_path": "Ham Maddeler > Sentetik Aktifler",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 3600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "3600.0"
+    }
+  },
+  {
+    "sku": "138",
+    "name": "Şeker",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 5.0,
+    "min_stock": 0,
+    "unit_cost": 75.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "5000",
+      "Paket Fiyatı (₺)": "375.0"
+    }
+  },
+  {
+    "sku": "139",
+    "name": "Ceviz kabuğu toz",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 20.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "20.0"
+    }
+  },
+  {
+    "sku": "140",
+    "name": "Tarçın esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "210.0"
+    }
+  },
+  {
+    "sku": "141",
+    "name": "Kırmızı oksit",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 2000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "100.0"
+    }
+  },
+  {
+    "sku": "142",
+    "name": "Sade yağ",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 1238.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "1238.0"
+    }
+  },
+  {
+    "sku": "143",
+    "name": "Ihlamur Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "144",
+    "name": "Orman Büyüsü",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "145",
+    "name": "Aria esans",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "146",
+    "name": "Çakra Esans",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "147",
+    "name": "Jojoba Butter",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 2550.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "2550.0"
+    }
+  },
+  {
+    "sku": "148",
+    "name": "Portakal çiçeği neroli suyu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 1400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "70.0"
+    }
+  },
+  {
+    "sku": "149",
+    "name": "ÜZÜM çekirdeği yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1020.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "255.0"
+    }
+  },
+  {
+    "sku": "150",
+    "name": "Nar çekirdeği yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1088.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "272.0"
+    }
+  },
+  {
+    "sku": "151",
+    "name": "Kuşburnu çekirdeği yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 1800.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "900.0"
+    }
+  },
+  {
+    "sku": "152",
+    "name": "Pirinç kepeği yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "153",
+    "name": "Frankincense (Akgünlük yağı)",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 6500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "650.0"
+    }
+  },
+  {
+    "sku": "154",
+    "name": "Liftonin x-press",
+    "category_path": "Ham Maddeler > Sentetik Aktifler",
+    "unit": "kg",
+    "quantity": 0.01,
+    "min_stock": 0,
+    "unit_cost": 70733.1,
+    "custom_fields": {
+      "Ambalaj (gr)": "10",
+      "Paket Fiyatı (₺)": "707.33"
+    }
+  },
+  {
+    "sku": "155",
+    "name": "Kahve esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "156",
+    "name": "Gül esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "157",
+    "name": "Üzüm esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "158",
+    "name": "Kahve çekirdeği yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.03,
+    "min_stock": 0,
+    "unit_cost": 10833.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "30",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "159",
+    "name": "Sabunaria No:1 esansı",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "160",
+    "name": "Orkide Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "161",
+    "name": "Sweet Dreams",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "162",
+    "name": "Çikolata Portakal Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "163",
+    "name": "Afrodit Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "164",
+    "name": "Guccy Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "165",
+    "name": "Soft Esans",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "166",
+    "name": "Angel bomb",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "167",
+    "name": "Paçuli vanilya",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "168",
+    "name": "Nane Yağı (Sinem)",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "169",
+    "name": "Revant Kökü masere (Sinem)",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "170",
+    "name": "Kanauba wax",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 410.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "410.0"
+    }
+  },
+  {
+    "sku": "171",
+    "name": "Tarçın şeker esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "172",
+    "name": "Kafein",
+    "category_path": "Ham Maddeler > Sentetik Aktifler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2350.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "235.0"
+    }
+  },
+  {
+    "sku": "173",
+    "name": "Karamelli Bal Kabağı Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "174",
+    "name": "Café de Chocolaté Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "175",
+    "name": "Çörekotu yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 950.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "950.0"
+    }
+  },
+  {
+    "sku": "176",
+    "name": "Çuha Çiçeği yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 7500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "150.0"
+    }
+  },
+  {
+    "sku": "177",
+    "name": "Ardıç Katranı",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 520.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "130.0"
+    }
+  },
+  {
+    "sku": "178",
+    "name": "Pirinç Sütü",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Sütleri",
+    "unit": "kg",
+    "quantity": 2.5,
+    "min_stock": 0,
+    "unit_cost": 54.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "2500",
+      "Paket Fiyatı (₺)": "135.0"
+    }
+  },
+  {
+    "sku": "179",
+    "name": "Bakuchoil Babchi yağı soğuk sıkım",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.03,
+    "min_stock": 0,
+    "unit_cost": 13333.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "30",
+      "Paket Fiyatı (₺)": "400.0"
+    }
+  },
+  {
+    "sku": "180",
+    "name": "Earl Grey Çay Doğuş",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "100.0"
+    }
+  },
+  {
+    "sku": "181",
+    "name": "Channel Chance esansı",
+    "category_path": "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "182",
+    "name": "Man in Blaack esansı BVL",
+    "category_path": "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "183",
+    "name": "Bergamut yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "180.0"
+    }
+  },
+  {
+    "sku": "184",
+    "name": "Portakal esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1360.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "185",
+    "name": "Çilek çekirdeği tohum",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "300.0"
+    }
+  },
+  {
+    "sku": "186",
+    "name": "Armany Si Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "850.0"
+    }
+  },
+  {
+    "sku": "187",
+    "name": "La Vie Est Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "188",
+    "name": "Çöl Esintisi Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "189",
+    "name": "Ysl Libre Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 3600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "900.0"
+    }
+  },
+  {
+    "sku": "190",
+    "name": "Palmarosa Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "170.0"
+    }
+  },
+  {
+    "sku": "191",
+    "name": "Limon kabuğu Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.02,
+    "min_stock": 0,
+    "unit_cost": 7900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "20",
+      "Paket Fiyatı (₺)": "158.0"
+    }
+  },
+  {
+    "sku": "192",
+    "name": "Kurutulmuş Gül yaprağı",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 5600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "280.0"
+    }
+  },
+  {
+    "sku": "193",
+    "name": "Adaçayı yağı (Clary Sage)",
+    "category_path": "Ham Maddeler > Yağlar > Uçucu (Aromatik) Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "194",
+    "name": "Paçuli Lavanta",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "195",
+    "name": "Himalaya Tuzu",
+    "category_path": "Ham Maddeler > Mineraller > Kristal Mineraller",
+    "unit": "kg",
+    "quantity": 0.3,
+    "min_stock": 0,
+    "unit_cost": 116.67,
+    "custom_fields": {
+      "Ambalaj (gr)": "300",
+      "Paket Fiyatı (₺)": "35.0"
+    }
+  },
+  {
+    "sku": "196",
+    "name": "Caprylic Capric Triglycerides",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 960.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "240.0"
+    }
+  },
+  {
+    "sku": "197",
+    "name": "Isoamyl Cocoate - Bitkisel silikon",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1060.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "265.0"
+    }
+  },
+  {
+    "sku": "198",
+    "name": "Alkyl Benzoate",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "300.0"
+    }
+  },
+  {
+    "sku": "199",
+    "name": "Amla Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "200",
+    "name": "Avokado butter",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 1300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "650.0"
+    }
+  },
+  {
+    "sku": "201",
+    "name": "Hardal Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 330.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "330.0"
+    }
+  },
+  {
+    "sku": "202",
+    "name": "Niacinamide B3 vit",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Vitaminler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1850.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "185.0"
+    }
+  },
+  {
+    "sku": "203",
+    "name": "Meyan kökü ekstraktı Yağda",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1950.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "195.0"
+    }
+  },
+  {
+    "sku": "204",
+    "name": "Zencefil ekstraktı",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "175.0"
+    }
+  },
+  {
+    "sku": "205",
+    "name": "Biberiye yağı HM",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "125.0"
+    }
+  },
+  {
+    "sku": "206",
+    "name": "Aloe Vera Sıvı Ekstraktı",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "207",
+    "name": "Biberiye Hidrosolü",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "208",
+    "name": "Isırgan Otu Ekstraktı",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "209",
+    "name": "Tsubaki Yağı (Camellia Yağı)",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 13000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "650.0"
+    }
+  },
+  {
+    "sku": "210",
+    "name": "Hidrolize Buğday Proteini",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "110.0"
+    }
+  },
+  {
+    "sku": "211",
+    "name": "Tallow yağı, Don yağı",
+    "category_path": "Ham Maddeler > Yağlar > Katı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 920.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "920.0"
+    }
+  },
+  {
+    "sku": "212",
+    "name": "Kurutulmuş nar çiçeği",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3180.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "159.0"
+    }
+  },
+  {
+    "sku": "213",
+    "name": "Mica Toz boya YB 414 Kırmızı",
+    "category_path": "Ham Maddeler > Renklendiriciler > Mikalar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3800.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "380.0"
+    }
+  },
+  {
+    "sku": "214",
+    "name": "Mica Toz boya Kırmızı Limino",
+    "category_path": "Ham Maddeler > Renklendiriciler > Mikalar",
+    "unit": "kg",
+    "quantity": 0.06,
+    "min_stock": 0,
+    "unit_cost": 8333.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "60",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "215",
+    "name": "Kırmızı oksit make up RED 183",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2550.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "255.0"
+    }
+  },
+  {
+    "sku": "216",
+    "name": "LP Red kırmızı make up boya",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2550.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "255.0"
+    }
+  },
+  {
+    "sku": "217",
+    "name": "Turuncu Pigment FTP-1",
+    "category_path": "Ham Maddeler > Renklendiriciler > Neon Pigmentler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "100.0"
+    }
+  },
+  {
+    "sku": "218",
+    "name": "Kahverengi Oksit TD",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "100.0"
+    }
+  },
+  {
+    "sku": "219",
+    "name": "Kırmızı Oksit TD",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "100.0"
+    }
+  },
+  {
+    "sku": "220",
+    "name": "Dedream store 24-7 TEN rengi",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.06,
+    "min_stock": 0,
+    "unit_cost": 8333.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "60",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "221",
+    "name": "Make up Color Blend Naturel Kahve",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "275.0"
+    }
+  },
+  {
+    "sku": "222",
+    "name": "Make up Color Blend NAR",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 4356.43,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "435.64"
+    }
+  },
+  {
+    "sku": "223",
+    "name": "Make up Color Blend ŞEFTALİ",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 6002.67,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "600.27"
+    }
+  },
+  {
+    "sku": "224",
+    "name": "Beauty RM Flag RED",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.175,
+    "min_stock": 0,
+    "unit_cost": 5205.71,
+    "custom_fields": {
+      "Ambalaj (gr)": "175",
+      "Paket Fiyatı (₺)": "911.0"
+    }
+  },
+  {
+    "sku": "225",
+    "name": "Benzyl Alkol K705",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "226",
+    "name": "Lavanta Suyu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 150.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "75.0"
+    }
+  },
+  {
+    "sku": "227",
+    "name": "Polysorbate 20",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 280.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "140.0"
+    }
+  },
+  {
+    "sku": "228",
+    "name": "Papatya Ekstraktı (Alman)",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1280.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "320.0"
+    }
+  },
+  {
+    "sku": "229",
+    "name": "Propanediol",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Jeller",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "320.0"
+    }
+  },
+  {
+    "sku": "230",
+    "name": "KEM-EHG (Phenoxyethanol, Ethylhexylglycerin)",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 1050.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "525.0"
+    }
+  },
+  {
+    "sku": "231",
+    "name": "Alkol Etil 5 LT %96 Solüsyon",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 316.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "316.0"
+    }
+  },
+  {
+    "sku": "232",
+    "name": "HAYAT Damacana SU",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 19.0,
+    "min_stock": 0,
+    "unit_cost": 9.21,
+    "custom_fields": {
+      "Ambalaj (gr)": "19000",
+      "Paket Fiyatı (₺)": "175.0"
+    }
+  },
+  {
+    "sku": "233",
+    "name": "Coco-Caprylate/Caprate",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 1180.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "590.0"
+    }
+  },
+  {
+    "sku": "234",
+    "name": "Şampuan bazı",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 124.47,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "124.47"
+    }
+  },
+  {
+    "sku": "235",
+    "name": "Hamam esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1360.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "236",
+    "name": "Karanfil toz",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1450.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "145.0"
+    }
+  },
+  {
+    "sku": "237",
+    "name": "Papatya kurutulmuş",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "150.0"
+    }
+  },
+  {
+    "sku": "238",
+    "name": "Brtrkimya Saf Deiyonize Distile Su",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 5.0,
+    "min_stock": 0,
+    "unit_cost": 40.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "5000",
+      "Paket Fiyatı (₺)": "200.0"
+    }
+  },
+  {
+    "sku": "239",
+    "name": "Teksoll Etil Alkol %96 + %2 IPA",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 2.0,
+    "min_stock": 0,
+    "unit_cost": 540.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "2000",
+      "Paket Fiyatı (₺)": "1080.0"
+    }
+  },
+  {
+    "sku": "240",
+    "name": "Aloe vera yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 800.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "400.0"
+    }
+  },
+  {
+    "sku": "242",
+    "name": "Haşhaş",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 660.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "165.0"
+    }
+  },
+  {
+    "sku": "243",
+    "name": "Xrjoff More esansı",
+    "category_path": "Ham Maddeler > Esanslar > Lüks Sabun Parfümleri",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "244",
+    "name": "Gold Mica (Mineral Color)",
+    "category_path": "Ham Maddeler > Renklendiriciler > Mikalar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 1900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "95.0"
+    }
+  },
+  {
+    "sku": "245",
+    "name": "Kolajen Tip 1",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Jeller",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 6900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "690.0"
+    }
+  },
+  {
+    "sku": "246",
+    "name": "İzopropil Miristat",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1990.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "199.0"
+    }
+  },
+  {
+    "sku": "247",
+    "name": "Propılen Glıkol",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Jeller",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 270.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "270.0"
+    }
+  },
+  {
+    "sku": "248",
+    "name": "Synthalen W2000",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Jeller",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "300.0"
+    }
+  },
+  {
+    "sku": "249",
+    "name": "Isırgan Otu Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 2.0,
+    "min_stock": 0,
+    "unit_cost": 144.5,
+    "custom_fields": {
+      "Ambalaj (gr)": "2000",
+      "Paket Fiyatı (₺)": "289.0"
+    }
+  },
+  {
+    "sku": "250",
+    "name": "Wonderway Glitter - Yüz ve Vücut Için",
+    "category_path": "Ham Maddeler > Renklendiriciler > Mikalar",
+    "unit": "kg",
+    "quantity": 0.015,
+    "min_stock": 0,
+    "unit_cost": 16666.67,
+    "custom_fields": {
+      "Ambalaj (gr)": "15",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "251",
+    "name": "Disodium Laureth Sulfosuccinate",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 570.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "570.0"
+    }
+  },
+  {
+    "sku": "252",
+    "name": "D-Panthenol (B5 vitamini)",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Vitaminler",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "425.0"
+    }
+  },
+  {
+    "sku": "253",
+    "name": "Mısır özü yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 115.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "115.0"
+    }
+  },
+  {
+    "sku": "254",
+    "name": "Yer Fıstığı Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 18.0,
+    "min_stock": 0,
+    "unit_cost": 138.89,
+    "custom_fields": {
+      "Ambalaj (gr)": "18000",
+      "Paket Fiyatı (₺)": "2500.0"
+    }
+  },
+  {
+    "sku": "255",
+    "name": "Defne Yağı HM Maserasyon",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "256",
+    "name": "Poligliserol Polirisinolat Pgpr E476",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "325.0"
+    }
+  },
+  {
+    "sku": "257",
+    "name": "PEG-7 Glyceryl Cocoate",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 990.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "495.0"
+    }
+  },
+  {
+    "sku": "258",
+    "name": "Hibiskus Peeling Tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 4000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "400.0"
+    }
+  },
+  {
+    "sku": "259",
+    "name": "Çilek Çekirdeği Peeling Tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "190.0"
+    }
+  },
+  {
+    "sku": "260",
+    "name": "Sıvı Retinol A Vitamini",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Vitaminler",
+    "unit": "kg",
+    "quantity": 0.01,
+    "min_stock": 0,
+    "unit_cost": 25000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "10",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "261",
+    "name": "Alpha Arbutine",
+    "category_path": "Ham Maddeler > Sentetik Aktifler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 14370.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "1437.0"
+    }
+  },
+  {
+    "sku": "262",
+    "name": "K 705 Koruyucu – Ecocert Onaylı",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2050.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "205.0"
+    }
+  },
+  {
+    "sku": "263",
+    "name": "Ceviz suyu (Çayı)",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 0.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000"
+    }
+  },
+  {
+    "sku": "264",
+    "name": "HİDROKSİL ETİL SELÜLOZ - HEC",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Jeller",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "210.0"
+    }
+  },
+  {
+    "sku": "265",
+    "name": "Sabun bazı",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "300.0"
+    }
+  },
+  {
+    "sku": "266",
+    "name": "Fındık Zarı Tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "200.0"
+    }
+  },
+  {
+    "sku": "267",
+    "name": "Isırgan Otu Kurutulmuş Toz OB",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "200.0"
+    }
+  },
+  {
+    "sku": "268",
+    "name": "Tapyoka Nişastası",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 2.1,
+    "min_stock": 0,
+    "unit_cost": 333.33,
+    "custom_fields": {
+      "Ambalaj (gr)": "2100",
+      "Paket Fiyatı (₺)": "700.0"
+    }
+  },
+  {
+    "sku": "269",
+    "name": "Defne meyvesi Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 850.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "850.0"
+    }
+  },
+  {
+    "sku": "270",
+    "name": "Sodyum Bikarbonat",
+    "category_path": "Ham Maddeler > Mineraller > Kristal Mineraller",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 85.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "85.0"
+    }
+  },
+  {
+    "sku": "271",
+    "name": "Glyceryl Monostearate (Emülgatör)",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 225.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "225.0"
+    }
+  },
+  {
+    "sku": "272",
+    "name": "Coco Glucoside",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "273",
+    "name": "Cocomidopropyl Betaine",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 190.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "190.0"
+    }
+  },
+  {
+    "sku": "274",
+    "name": "Xanthan Gum",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Jelleri",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 850.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "850.0"
+    }
+  },
+  {
+    "sku": "275",
+    "name": "Microcare SB (Sodyum Benzoat – Potasyum Sorbat)",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "600.0"
+    }
+  },
+  {
+    "sku": "276",
+    "name": "Sitrik asit monohidrat",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 230.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "230.0"
+    }
+  },
+  {
+    "sku": "277",
+    "name": "PolySorbate 80",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 610.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "305.0"
+    }
+  },
+  {
+    "sku": "278",
+    "name": "Isırgan Otu, Tohumu Ve Yaprağı Ekstresi",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1776.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "444.0"
+    }
+  },
+  {
+    "sku": "279",
+    "name": "Hexanediol",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 2000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "500.0"
+    }
+  },
+  {
+    "sku": "280",
+    "name": "Cetyl Alkol",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "300.0"
+    }
+  },
+  {
+    "sku": "281",
+    "name": "Gotu Kola",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 1760.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "176.0"
+    }
+  },
+  {
+    "sku": "282",
+    "name": "Kolajen Tip 3",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Jeller",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "240.0"
+    }
+  },
+  {
+    "sku": "283",
+    "name": "Bisabolol (Alman Papatyası)",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 3000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "1500.0"
+    }
+  },
+  {
+    "sku": "284",
+    "name": "Lanolin Anhidrat (Lanoline)",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Kremalar",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 4000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "400.0"
+    }
+  },
+  {
+    "sku": "285",
+    "name": "Kara Mürver Ekstraktı Toz",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "260.0"
+    }
+  },
+  {
+    "sku": "286",
+    "name": "UNIPURE RED Kırmızı Kiremit",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.04,
+    "min_stock": 0,
+    "unit_cost": 14625.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "40",
+      "Paket Fiyatı (₺)": "585.0"
+    }
+  },
+  {
+    "sku": "287",
+    "name": "UNIPURE RED Kırmızı Bordo",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.04,
+    "min_stock": 0,
+    "unit_cost": 14625.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "40",
+      "Paket Fiyatı (₺)": "585.0"
+    }
+  },
+  {
+    "sku": "288",
+    "name": "Make up Color Blend Kızıl KAHVE",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3902.5,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "195.12"
+    }
+  },
+  {
+    "sku": "289",
+    "name": "Sorbitol sıvı",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Jeller",
+    "unit": "kg",
+    "quantity": 0.5,
+    "min_stock": 0,
+    "unit_cost": 624.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "500",
+      "Paket Fiyatı (₺)": "312.0"
+    }
+  },
+  {
+    "sku": "290",
+    "name": "CE Blend (BTMS 50)",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 6010.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "601.0"
+    }
+  },
+  {
+    "sku": "291",
+    "name": "Stearine (Stearik Asit) Kg",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 225.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "225.0"
+    }
+  },
+  {
+    "sku": "PACK000",
+    "name": "Etiket",
+    "category_path": "Ambalajlar > Etiketler",
+    "unit": "adet",
+    "quantity": 100,
+    "min_stock": 0,
+    "unit_cost": 10.2,
+    "custom_fields": {
+      "Paket Adedi": "100",
+      "Paket Fiyatı (₺)": "1020.0"
+    }
+  },
+  {
+    "sku": "PACK001",
+    "name": "250 CC ŞEFFAF SERT PLASTİK KAVANOZ - GÜMÜŞ METAL KAPAKLI",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 20,
+    "min_stock": 0,
+    "unit_cost": 40.73,
+    "custom_fields": {
+      "Paket Adedi": "20",
+      "Paket Fiyatı (₺)": "814.69"
+    }
+  },
+  {
+    "sku": "PACK002",
+    "name": "Sabun Kutusu 11x7x4",
+    "category_path": "Ambalajlar > Karton Ambalajlar",
+    "unit": "adet",
+    "quantity": 1,
+    "min_stock": 0,
+    "unit_cost": 6.0,
+    "custom_fields": {
+      "Paket Adedi": "1",
+      "Paket Fiyatı (₺)": "6.0"
+    }
+  },
+  {
+    "sku": "PACK003",
+    "name": "15 ml vidalı kapaklı alüminyum kavanoz",
+    "category_path": "Ambalajlar",
+    "unit": "adet",
+    "quantity": 10,
+    "min_stock": 0,
+    "unit_cost": 35.8,
+    "custom_fields": {
+      "Paket Adedi": "10",
+      "Paket Fiyatı (₺)": "358.0"
+    }
+  },
+  {
+    "sku": "PACK004",
+    "name": "100 CC SİLİNDİR OVAL MODEL ŞEFFAF SERT PET ŞİŞE KAPAKLI (24 AĞIZ)",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 6,
+    "min_stock": 0,
+    "unit_cost": 20.44,
+    "custom_fields": {
+      "Paket Adedi": "6",
+      "Paket Fiyatı (₺)": "122.65"
+    }
+  },
+  {
+    "sku": "PACK005",
+    "name": "Lip Gloss Şişesi 5 CC",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 1,
+    "min_stock": 0,
+    "unit_cost": 35.0,
+    "custom_fields": {
+      "Paket Adedi": "1",
+      "Paket Fiyatı (₺)": "35.0"
+    }
+  },
+  {
+    "sku": "PACK006",
+    "name": "15g Boş STICK DEO Kabı",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 39,
+    "min_stock": 0,
+    "unit_cost": 30.33,
+    "custom_fields": {
+      "Paket Adedi": "39",
+      "Paket Fiyatı (₺)": "1183.0"
+    }
+  },
+  {
+    "sku": "PACK007",
+    "name": "5*10 cm Küçük Plastik pembe poşet",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 100,
+    "min_stock": 0,
+    "unit_cost": 3.4,
+    "custom_fields": {
+      "Paket Adedi": "100",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "PACK008",
+    "name": "50 CC CAM KREM KAVANOZU - BRONZ SİYAH METAL KAPAKLI",
+    "category_path": "Ambalajlar > Cam Ambalajlar",
+    "unit": "adet",
+    "quantity": 10,
+    "min_stock": 0,
+    "unit_cost": 41.3,
+    "custom_fields": {
+      "Paket Adedi": "10",
+      "Paket Fiyatı (₺)": "413.0"
+    }
+  },
+  {
+    "sku": "PACK009",
+    "name": "50 CC CAM AMBER KREM KAVANOZU - GOLD KAPAKLI",
+    "category_path": "Ambalajlar > Cam Ambalajlar",
+    "unit": "adet",
+    "quantity": 10,
+    "min_stock": 0,
+    "unit_cost": 31.0,
+    "custom_fields": {
+      "Paket Adedi": "10",
+      "Paket Fiyatı (₺)": "310.0"
+    }
+  },
+  {
+    "sku": "PACK010",
+    "name": "Tekli Şişe Kutusu kolisi 12x12x29 cm",
+    "category_path": "Ambalajlar > Karton Ambalajlar",
+    "unit": "adet",
+    "quantity": 5,
+    "min_stock": 0,
+    "unit_cost": 45.0,
+    "custom_fields": {
+      "Paket Adedi": "5",
+      "Paket Fiyatı (₺)": "225.0"
+    }
+  },
+  {
+    "sku": "PACK011",
+    "name": "Kırpık pelur kağıt beyaz",
+    "category_path": "Ambalajlar > Karton Ambalajlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 240.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "240.0"
+    }
+  },
+  {
+    "sku": "PACK012",
+    "name": "Lip Balm tüpü bej 4ml",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 30,
+    "min_stock": 0,
+    "unit_cost": 31.0,
+    "custom_fields": {
+      "Paket Adedi": "30",
+      "Paket Fiyatı (₺)": "930.0"
+    }
+  },
+  {
+    "sku": "PACK013",
+    "name": "30 CC BUZLU CAM ŞİŞE POMPALI KAPAKLI",
+    "category_path": "Ambalajlar > Cam Ambalajlar",
+    "unit": "adet",
+    "quantity": 12,
+    "min_stock": 0,
+    "unit_cost": 23.33,
+    "custom_fields": {
+      "Paket Adedi": "12",
+      "Paket Fiyatı (₺)": "280.0"
+    }
+  },
+  {
+    "sku": "PACK014",
+    "name": "30X20X10-25 Adet Kalpli - Baskılı Hediye Karton Kutusu",
+    "category_path": "Ambalajlar > Karton Ambalajlar",
+    "unit": "adet",
+    "quantity": 25,
+    "min_stock": 0,
+    "unit_cost": 13.4,
+    "custom_fields": {
+      "Paket Adedi": "25",
+      "Paket Fiyatı (₺)": "335.0"
+    }
+  },
+  {
+    "sku": "PACK015",
+    "name": "E-Ticaret Kargo Kutusu 20x12x8cm",
+    "category_path": "Ambalajlar > Karton Ambalajlar",
+    "unit": "adet",
+    "quantity": 10,
+    "min_stock": 0,
+    "unit_cost": 17.0,
+    "custom_fields": {
+      "Paket Adedi": "10",
+      "Paket Fiyatı (₺)": "170.0"
+    }
+  },
+  {
+    "sku": "PACK016",
+    "name": "100 CC NATUREL PLASTİK KREM KAVANOZU KAPAKLI",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 10,
+    "min_stock": 0,
+    "unit_cost": 15.0,
+    "custom_fields": {
+      "Paket Adedi": "10",
+      "Paket Fiyatı (₺)": "150.0"
+    }
+  },
+  {
+    "sku": "PACK017",
+    "name": "30 CC ŞEFFAF CAM ŞİŞE - GÜMÜŞ VİDALI METAL KAPAKLI",
+    "category_path": "Ambalajlar > Cam Ambalajlar",
+    "unit": "adet",
+    "quantity": 20,
+    "min_stock": 0,
+    "unit_cost": 19.0,
+    "custom_fields": {
+      "Paket Adedi": "20",
+      "Paket Fiyatı (₺)": "380.0"
+    }
+  },
+  {
+    "sku": "PACK018",
+    "name": "Weisenberg Toledo Porselen Kase - 13 cm",
+    "category_path": "Ambalajlar",
+    "unit": "adet",
+    "quantity": 1,
+    "min_stock": 0,
+    "unit_cost": 130.0,
+    "custom_fields": {
+      "Paket Adedi": "1",
+      "Paket Fiyatı (₺)": "130.0"
+    }
+  },
+  {
+    "sku": "PACK019",
+    "name": "150 CC PLASTİK ŞİŞE GÜMÜŞ SPREYLİ TAKIM",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 20,
+    "min_stock": 0,
+    "unit_cost": 29.4,
+    "custom_fields": {
+      "Paket Adedi": "20",
+      "Paket Fiyatı (₺)": "588.0"
+    }
+  },
+  {
+    "sku": "PACK020",
+    "name": "Su bardağı düz 380 ml",
+    "category_path": "Ambalajlar > Cam Ambalajlar",
+    "unit": "adet",
+    "quantity": 4,
+    "min_stock": 0,
+    "unit_cost": 50.0,
+    "custom_fields": {
+      "Paket Adedi": "4",
+      "Paket Fiyatı (₺)": "200.0"
+    }
+  },
+  {
+    "sku": "PACK020",
+    "name": "15 CC METAL KAPAKLI CAM KAVANOZ",
+    "category_path": "Ambalajlar > Cam Ambalajlar",
+    "unit": "adet",
+    "quantity": 20,
+    "min_stock": 0,
+    "unit_cost": 15.79,
+    "custom_fields": {
+      "Paket Adedi": "20",
+      "Paket Fiyatı (₺)": "315.8"
+    }
+  },
+  {
+    "sku": "PACK021",
+    "name": "BOŞ KREM VE LOSYON ŞİŞESİ 50 ML BOŞ AİRLESS ŞİŞE",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 12,
+    "min_stock": 0,
+    "unit_cost": 67.92,
+    "custom_fields": {
+      "Paket Adedi": "12",
+      "Paket Fiyatı (₺)": "815.0"
+    }
+  },
+  {
+    "sku": "PACK022",
+    "name": "Katı Deodorant kutusu",
+    "category_path": "Ambalajlar > Plastik Ambalajlar",
+    "unit": "adet",
+    "quantity": 25,
+    "min_stock": 0,
+    "unit_cost": 42.2,
+    "custom_fields": {
+      "Paket Adedi": "25",
+      "Paket Fiyatı (₺)": "1055.0"
+    }
+  },
+  {
+    "sku": "318",
+    "name": "Balmumu (Tane) Sarı",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 950.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "950.0"
+    }
+  },
+  {
+    "sku": "319",
+    "name": "Beyaz Balmumu – White Beeswax",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 650.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "650.0"
+    }
+  },
+  {
+    "sku": "320",
+    "name": "Candelilla Wax (Eco) – Kandelila Mumu",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 1000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "1000.0"
+    }
+  },
+  {
+    "sku": "321",
+    "name": "Hindistancevizi Mumu (Coconut Wax)",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 190.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "190.0"
+    }
+  },
+  {
+    "sku": "322",
+    "name": "Karnauba Mumu – Carnauba Wax",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "750.0"
+    }
+  },
+  {
+    "sku": "323",
+    "name": "Parafin Wax %1.5 yağlı",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 190.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "190.0"
+    }
+  },
+  {
+    "sku": "324",
+    "name": "Palm Mumu – Palm Wax",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 180.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "180.0"
+    }
+  },
+  {
+    "sku": "325",
+    "name": "Soya Parafini (Rafine Soya)",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 388.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "388.0"
+    }
+  },
+  {
+    "sku": "326",
+    "name": "Soya Mumu (Eko)",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 320.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "320.0"
+    }
+  },
+  {
+    "sku": "327",
+    "name": "Beyaz Manolya Mum Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1360.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "328",
+    "name": "Casharella Mum Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1360.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "329",
+    "name": "Mum Boyası",
+    "category_path": "Ham Maddeler > Renklendiriciler > Diğer",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 2400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "120.0"
+    }
+  },
+  {
+    "sku": "330",
+    "name": "Mum Fitil Paketi 16 Numara",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "adet",
+    "quantity": 10,
+    "min_stock": 0,
+    "unit_cost": 3.0,
+    "custom_fields": {
+      "Paket Adedi": "10",
+      "Paket Fiyatı (₺)": "30.0"
+    }
+  },
+  {
+    "sku": "331",
+    "name": "Çiçek mumu Esnek mum",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 579.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "579.0"
+    }
+  },
+  {
+    "sku": "332",
+    "name": "Esnek Çiçek mumu OPAK",
+    "category_path": "Ham Maddeler > Yağlar > Mumlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 475.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "475.0"
+    }
+  },
+  {
+    "sku": "292",
+    "name": "Sodium Lauryl Sulfoacetate",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 440.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "440.0"
+    }
+  },
+  {
+    "sku": "293",
+    "name": "Hidrolize keratin",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Jeller",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "390.0"
+    }
+  },
+  {
+    "sku": "294",
+    "name": "Aqua Duş Jelii esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1360.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "295",
+    "name": "Gliserol Monostearat-GMS",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 320.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "320.0"
+    }
+  },
+  {
+    "sku": "296",
+    "name": "Pro Vitamin B5",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Vitaminler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 2250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "225.0"
+    }
+  },
+  {
+    "sku": "297",
+    "name": "Nane Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1360.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "340.0"
+    }
+  },
+  {
+    "sku": "298",
+    "name": "Homemade Sabun Esansı 1",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 3015.5,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "3015.5"
+    }
+  },
+  {
+    "sku": "299",
+    "name": "Dr.Healing Çörekotu Şurubu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Ekstraktları",
+    "unit": "kg",
+    "quantity": 0.2,
+    "min_stock": 0,
+    "unit_cost": 7250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "200",
+      "Paket Fiyatı (₺)": "1450.0"
+    }
+  },
+  {
+    "sku": "300",
+    "name": "Galenik Kükürt Çöktürülmüş",
+    "category_path": "Ham Maddeler > Mineraller > Kristal Mineraller",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 350.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "350.0"
+    }
+  },
+  {
+    "sku": "301",
+    "name": "PİROKTON OLAMİN",
+    "category_path": "Ham Maddeler > Sentetik Aktifler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 6780.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "678.0"
+    }
+  },
+  {
+    "sku": "302",
+    "name": "Çinko PCA",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Mineraller",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 1520.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "380.0"
+    }
+  },
+  {
+    "sku": "303",
+    "name": "Allantoin",
+    "category_path": "Ham Maddeler > Sentetik Aktifler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3750.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "375.0"
+    }
+  },
+  {
+    "sku": "304",
+    "name": "Papatya yağı HM Maserasyon",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "305",
+    "name": "Kantaron Yağı Maserasyon Naile",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "306",
+    "name": "Buğday yağı HM Maserasyon",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 250.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "250.0"
+    }
+  },
+  {
+    "sku": "307",
+    "name": "Sabun Esansı 1",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 3015.5,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "3015.5"
+    }
+  },
+  {
+    "sku": "308",
+    "name": "Sabun Esansı 2",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3131.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "313.1"
+    }
+  },
+  {
+    "sku": "309",
+    "name": "Plantain Muz kabuğu tozu",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 150.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "150.0"
+    }
+  },
+  {
+    "sku": "310",
+    "name": "Mavi Anemon Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 4800.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "240.0"
+    }
+  },
+  {
+    "sku": "311",
+    "name": "Salatalık Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 2600.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "130.0"
+    }
+  },
+  {
+    "sku": "312",
+    "name": "Kavun Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "185.0"
+    }
+  },
+  {
+    "sku": "313",
+    "name": "Yeşil Elma Esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3700.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "185.0"
+    }
+  },
+  {
+    "sku": "314",
+    "name": "Beyaz çay zencefil esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 3300.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "165.0"
+    }
+  },
+  {
+    "sku": "315",
+    "name": "Hyaluranik Asit",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 20000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "1000.0"
+    }
+  },
+  {
+    "sku": "316",
+    "name": "İpek peptid",
+    "category_path": "Ham Maddeler > Hayvansal Doğal Aktifler > Hayvansal Jeller",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 8000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "400.0"
+    }
+  },
+  {
+    "sku": "317",
+    "name": "Acetyl Hexapeptide",
+    "category_path": "Ham Maddeler > Sentetik Aktifler",
+    "unit": "kg",
+    "quantity": 0.01,
+    "min_stock": 0,
+    "unit_cost": 23200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "10",
+      "Paket Fiyatı (₺)": "232.0"
+    }
+  },
+  {
+    "sku": "333",
+    "name": "Nila Powder Moroccon",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.03,
+    "min_stock": 0,
+    "unit_cost": 20000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "30",
+      "Paket Fiyatı (₺)": "600.0"
+    }
+  },
+  {
+    "sku": "334",
+    "name": "Zinc Ricinoleate",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Mineraller",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 12000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "600.0"
+    }
+  },
+  {
+    "sku": "335",
+    "name": "Aronya masere Yağ Homemade",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 185.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "185.0"
+    }
+  },
+  {
+    "sku": "336",
+    "name": "Mor Aronya Tozu 100 gr",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler > Bitki Tozları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 4500.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "450.0"
+    }
+  },
+  {
+    "sku": "337",
+    "name": "Salisilik Asit",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 4000.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "400.0"
+    }
+  },
+  {
+    "sku": "338",
+    "name": "Potassium Azeloyl Diglycinate (PAD)",
+    "category_path": "Ham Maddeler > Sentetik Aktifler > Asitler",
+    "unit": "kg",
+    "quantity": 0.05,
+    "min_stock": 0,
+    "unit_cost": 14200.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "50",
+      "Paket Fiyatı (₺)": "710.0"
+    }
+  },
+  {
+    "sku": "339",
+    "name": "Bamya Tohumu Yağı",
+    "category_path": "Ham Maddeler > Yağlar > Sıvı Yağlar",
+    "unit": "kg",
+    "quantity": 0.25,
+    "min_stock": 0,
+    "unit_cost": 2400.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "250",
+      "Paket Fiyatı (₺)": "600.0"
+    }
+  },
+  {
+    "sku": "340",
+    "name": "Trabzon Hurması Tane adet",
+    "category_path": "Ham Maddeler > Bitkisel Doğal Aktifler",
+    "unit": "adet",
+    "quantity": 1,
+    "min_stock": 0,
+    "unit_cost": 25.0,
+    "custom_fields": {
+      "Paket Adedi": "1",
+      "Paket Fiyatı (₺)": "25.0"
+    }
+  },
+  {
+    "sku": "341",
+    "name": "Mandalina esansı",
+    "category_path": "Ham Maddeler > Esanslar > Doğal Sabun Esansları",
+    "unit": "kg",
+    "quantity": 0.1,
+    "min_stock": 0,
+    "unit_cost": 3100.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "100",
+      "Paket Fiyatı (₺)": "310.0"
+    }
+  },
+  {
+    "sku": "342",
+    "name": "Poligliserol Polirisinolat PGPR E476 Gıda Tipi",
+    "category_path": "Ham Maddeler > Diğer",
+    "unit": "kg",
+    "quantity": 1.0,
+    "min_stock": 0,
+    "unit_cost": 900.0,
+    "custom_fields": {
+      "Ambalaj (gr)": "1000",
+      "Paket Fiyatı (₺)": "900.0"
+    }
+  }
+]

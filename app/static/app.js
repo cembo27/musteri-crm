@@ -79,14 +79,31 @@
     dragCustomerId: null,
     // Ham Madde Stok durumu
     invQ: '',
-    invCategory: '',
+    invCategoryId: null,
     invStockState: '',
     invSort: 'updated_desc',
     invDisplayMode:
       localStorage.getItem('harbor_inv_mode') || (window.innerWidth < 768 ? 'cards' : 'table'),
     materials: [],
+    materialCategories: [],
+    invExpandedCatIds: new Set(),
+    invExpandedInitialized: false,
     invSummary: null,
     activeMaterial: null,
+    // Satış Ürünleri durumu
+    prodQ: '',
+    prodCategoryId: null,
+    prodStockState: '',
+    prodSort: 'updated_desc',
+    prodDisplayMode:
+      localStorage.getItem('harbor_prod_mode') || (window.innerWidth < 768 ? 'cards' : 'table'),
+    products: [],
+    productCategories: [],
+    prodExpandedCatIds: new Set(),
+    prodExpandedInitialized: false,
+    prodSummary: null,
+    activeProduct: null,
+    allMaterialsCache: [],
     // Ana Sayfa özeti
     overview: null,
   };
@@ -281,11 +298,13 @@
     $('sidebar-home-sub').classList.toggle('hidden', mod !== 'home');
     $('sidebar-customers-sub').classList.toggle('hidden', mod !== 'customers');
     $('sidebar-inventory-sub').classList.toggle('hidden', mod !== 'inventory');
+    $('sidebar-products-sub').classList.toggle('hidden', mod !== 'products');
     $('sidebar-soap-sub').classList.toggle('hidden', mod !== 'soap');
 
     // Mobil CSV blokları
     $('mobile-customers-csv').classList.toggle('hidden', mod !== 'customers');
     $('mobile-inventory-csv').classList.toggle('hidden', mod !== 'inventory');
+    $('mobile-products-csv').classList.toggle('hidden', mod !== 'products');
 
     // Üst bar aksiyon butonları
     $('csv-import-btn').classList.toggle('hidden', mod !== 'customers');
@@ -293,11 +312,14 @@
     $('new-customer-btn').classList.toggle('hidden', mod !== 'customers');
     $('inv-export-btn').classList.toggle('hidden', mod !== 'inventory');
     $('new-material-btn').classList.toggle('hidden', mod !== 'inventory');
+    $('prod-export-btn').classList.toggle('hidden', mod !== 'products');
+    $('new-product-btn').classList.toggle('hidden', mod !== 'products');
 
     // Ana görünüm bölümleri
     $('home-view').classList.toggle('hidden', mod !== 'home');
     $('customers-module-view').classList.toggle('hidden', mod !== 'customers');
     $('inventory-module-view').classList.toggle('hidden', mod !== 'inventory');
+    $('products-module-view').classList.toggle('hidden', mod !== 'products');
     $('soap-module-view').classList.toggle('hidden', mod !== 'soap');
 
     if (mod === 'home') {
@@ -308,6 +330,9 @@
       await refreshCustomersModule();
     } else if (mod === 'inventory') {
       await loadMaterials();
+    } else if (mod === 'products') {
+      updateProdDisplayToggleUI();
+      await loadProducts();
     } else if (mod === 'soap') {
       $('page-title').textContent = 'Sabun Üretimi & Hesaplayıcı';
       $('page-subtitle').textContent = 'Hammadde, Kostik (NaOH/KOH) ve Çıkan Sabun Miktarı';
@@ -326,9 +351,15 @@
       const cc = ov.customers.counts;
       const ic = ov.inventory.counts;
       const sc = (ov.soap && ov.soap.counts) || { total_batches: 0, total_bars: 0, total_cured_kg: 0 };
+      const pc = (ov.products && ov.products.counts) || {
+        total_products: 0,
+        total_stock_units: 0,
+        total_sale_value: 0,
+      };
 
       $('mod-count-customers').textContent = cc.total;
       $('mod-count-inventory').textContent = ic.total_materials;
+      $('mod-count-products').textContent = pc.total_products;
       $('mod-count-soap').textContent = sc.total_batches;
 
       $('home-cust-total').textContent = cc.total;
@@ -338,6 +369,10 @@
       $('home-inv-total').textContent = ic.total_materials;
       $('home-inv-critical').textContent = ic.critical_total;
       $('home-inv-value').textContent = formatCurrency(ic.total_value);
+
+      $('home-prod-total').textContent = pc.total_products;
+      $('home-prod-units').textContent = formatNumber(pc.total_stock_units, 0);
+      $('home-prod-value').textContent = formatCurrency(pc.total_sale_value);
 
       $('home-soap-batches').textContent = sc.total_batches;
       $('home-soap-bars').textContent = formatNumber(sc.total_bars, 0);
@@ -455,6 +490,8 @@
       await refreshCustomersModule();
     } else if (state.module === 'inventory') {
       await loadMaterials();
+    } else if (state.module === 'products') {
+      await loadProducts();
     }
   }
 
@@ -968,12 +1005,66 @@
   }
 
   // =========================================================================
-  // HAM MADDE STOK MODÜLÜ
+  // HAM MADDE STOK MODÜLÜ (Hiyerarşik Kategori Ağacı + Stok Takibi)
   // =========================================================================
+  function getCatById(id) {
+    if (id === null || id === undefined || id === '') return null;
+    const num = Number(id);
+    return (state.materialCategories || []).find((c) => c.id === num) || null;
+  }
+
+  function getCatChildren(parentId = null) {
+    const pid = parentId === null || parentId === undefined || parentId === '' ? null : Number(parentId);
+    return (state.materialCategories || []).filter((c) => (c.parent_id ?? null) === pid);
+  }
+
+  function getCatAncestors(catId) {
+    const chain = [];
+    let curr = getCatById(catId);
+    let guard = 0;
+    while (curr && guard < 10) {
+      chain.unshift(curr);
+      curr = curr.parent_id ? getCatById(curr.parent_id) : null;
+      guard += 1;
+    }
+    return chain;
+  }
+
+  function getCatDescendantIds(catId) {
+    const ids = new Set();
+    const queue = [Number(catId)];
+    while (queue.length) {
+      const curId = queue.shift();
+      if (ids.has(curId)) continue;
+      ids.add(curId);
+      getCatChildren(curId).forEach((ch) => queue.push(ch.id));
+    }
+    return ids;
+  }
+
+  function ensureDefaultExpandedCategories() {
+    if (state.invExpandedInitialized) return;
+    const roots = getCatChildren(null);
+    if (!roots.length) return;
+    roots.forEach((r) => state.invExpandedCatIds.add(r.id));
+    state.invExpandedInitialized = true;
+  }
+
+  function selectInvCategory(catId, { fromSidebar = false } = {}) {
+    const nextId = catId ? Number(catId) : null;
+    state.invCategoryId = nextId;
+    if (nextId) {
+      getCatAncestors(nextId).forEach((anc) => state.invExpandedCatIds.add(anc.id));
+      if (getCatChildren(nextId).length) state.invExpandedCatIds.add(nextId);
+    }
+    if (fromSidebar) closeMobileSidebar();
+    loadMaterials();
+  }
+
   function buildMaterialParams() {
     const params = new URLSearchParams();
     if (state.invQ.trim()) params.set('q', state.invQ.trim());
-    if (state.invCategory) params.set('category', state.invCategory);
+    if (state.invCategoryId) params.set('category_id', String(state.invCategoryId));
     if (state.invStockState) params.set('stock_state', state.invStockState);
     params.set('sort', state.invSort);
     return params;
@@ -997,20 +1088,15 @@
       $('inv-stat-out').textContent = s.out_of_stock_count;
       $('inv-stat-value').textContent = formatCurrency(s.total_value);
 
-      const catSelect = $('inv-category-filter');
-      const prevCat = state.invCategory;
       state.materialCategories = data.category_objects || [];
-      catSelect.innerHTML = '<option value="">Tüm Kategoriler</option>';
-      (data.categories || []).forEach((cat) => {
-        const opt = document.createElement('option');
-        opt.value = cat;
-        opt.textContent = cat;
-        catSelect.appendChild(opt);
-      });
-      catSelect.value = (data.categories || []).includes(prevCat) ? prevCat : '';
+      ensureDefaultExpandedCategories();
+      if (state.invCategoryId && !getCatById(state.invCategoryId)) {
+        state.invCategoryId = null;
+      }
 
+      populateInvCategoryFilterSelect();
       renderSidebarInvCategories();
-      populateMaterialCategorySelect();
+      renderInvCategoryExplorer();
       syncInventoryNavActive();
 
       if (state.module === 'inventory') {
@@ -1020,9 +1106,12 @@
           out: 'Tükenen Ham Maddeler',
           ok: 'Yeterli Stoktaki Ham Maddeler',
         };
+        const activeCat = getCatById(state.invCategoryId);
         const baseTitle = titles[state.invStockState] || 'Ham Madde Stok';
-        $('page-title').textContent = state.invCategory ? `Stok: ${state.invCategory}` : baseTitle;
-        $('page-subtitle').textContent = `Toplam ${data.total} kalem • ${formatCurrency(s.total_value)}`;
+        $('page-title').textContent = activeCat ? activeCat.name : baseTitle;
+        const pathLabel = activeCat ? `${activeCat.full_path.replace(/ > /g, ' › ')} • ` : '';
+        const filteredValue = (data.items || []).reduce((acc, item) => acc + Number(item.total_value || 0), 0);
+        $('page-subtitle').textContent = `${pathLabel}${data.total} kalem • ${formatCurrency(filteredValue)}`;
       }
 
       renderMaterials();
@@ -1031,68 +1120,302 @@
     }
   }
 
+  function populateInvCategoryFilterSelect() {
+    const catSelect = $('inv-category-filter');
+    if (!catSelect) return;
+    catSelect.innerHTML = '<option value="">Tüm Kategoriler</option>';
+    (state.materialCategories || []).forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = String(c.id);
+      const prefix = c.depth === 0 ? '' : c.depth === 1 ? '  ↳ ' : '      • ';
+      opt.textContent = `${prefix}${c.name} (${c.material_count ?? 0})`;
+      catSelect.appendChild(opt);
+    });
+    catSelect.value = state.invCategoryId ? String(state.invCategoryId) : '';
+  }
+
   function renderSidebarInvCategories() {
     const wrap = $('sidebar-inv-categories');
     if (!wrap) return;
-    const cats = state.materialCategories || [];
-    if (!cats.length) {
+    const roots = getCatChildren(null);
+    if (!roots.length) {
       wrap.innerHTML =
         '<div style="padding: 6px 10px; font-size: 12.5px; color: var(--text-muted);">Kategori yok</div>';
       return;
     }
-    wrap.innerHTML = cats
-      .map(
-        (cat) => `
-        <button class="nav-item ${state.invCategory === cat.name ? 'active' : ''}" data-inv-cat="${escapeHtml(cat.name)}">
-          <span class="nav-item-left">
-            <span class="tag-dot" style="background: ${escapeHtml(cat.color || '#0f766e')};"></span>
-            <span class="nav-item-label">${escapeHtml(cat.name)}</span>
-          </span>
-          <span class="nav-count">${cat.material_count ?? 0}</span>
-        </button>
-      `
-      )
-      .join('');
 
-    wrap.querySelectorAll('[data-inv-cat]').forEach((btn) => {
+    function renderNode(cat) {
+      const children = getCatChildren(cat.id);
+      const hasKids = children.length > 0;
+      const expanded = state.invExpandedCatIds.has(cat.id);
+      const isActive = state.invCategoryId === cat.id;
+      const dotSize = cat.depth >= 2 ? 'width:6px; height:6px;' : '';
+
+      return `
+        <div class="cat-tree-node">
+          <div class="cat-tree-row">
+            ${
+              hasKids
+                ? `<button type="button" class="cat-tree-toggle ${expanded ? 'is-expanded' : ''}" data-cat-toggle="${cat.id}" aria-label="${escapeHtml(cat.name)} alt kategorilerini aç/kapat" aria-expanded="${expanded}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>`
+                : '<span class="cat-tree-toggle-spacer" aria-hidden="true"></span>'
+            }
+            <button type="button" class="cat-tree-btn depth-${Math.min(cat.depth, 2)} ${isActive ? 'active' : ''}" data-inv-cat-id="${cat.id}" title="${escapeHtml(cat.full_path)}">
+              <span class="cat-tree-btn-left">
+                <span class="tag-dot" style="background:${escapeHtml(cat.color || '#0f766e')}; ${dotSize}"></span>
+                <span class="cat-tree-label">${escapeHtml(cat.name)}</span>
+              </span>
+              <span class="nav-count">${cat.material_count ?? 0}</span>
+            </button>
+          </div>
+          ${
+            hasKids && expanded
+              ? `<div class="cat-tree-children">${children.map(renderNode).join('')}</div>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    wrap.innerHTML = `<div class="cat-tree-list">${roots.map(renderNode).join('')}</div>`;
+
+    wrap.querySelectorAll('[data-cat-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(btn.dataset.catToggle);
+        if (state.invExpandedCatIds.has(id)) state.invExpandedCatIds.delete(id);
+        else state.invExpandedCatIds.add(id);
+        renderSidebarInvCategories();
+      });
+    });
+
+    wrap.querySelectorAll('[data-inv-cat-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const name = btn.dataset.invCat;
-        state.invCategory = state.invCategory === name ? '' : name;
-        closeMobileSidebar();
-        loadMaterials();
+        const id = Number(btn.dataset.invCatId);
+        if (state.invCategoryId === id) {
+          selectInvCategory(null, { fromSidebar: true });
+        } else {
+          selectInvCategory(id, { fromSidebar: true });
+        }
       });
     });
   }
 
-  function populateMaterialCategorySelect(selectedValue = null) {
-    const sel = $('mf-category');
-    if (!sel) return;
-    const target = selectedValue !== null ? selectedValue : sel.value;
-    const cats = state.materialCategories || [];
-    sel.innerHTML = '<option value="">Kategori seçin...</option>';
-    cats.forEach((c) => {
-      const opt = document.createElement('option');
-      opt.value = c.name;
-      opt.textContent = c.name;
-      sel.appendChild(opt);
-    });
-    if (target && !cats.some((c) => c.name.toLowerCase() === target.toLowerCase())) {
-      const customOpt = document.createElement('option');
-      customOpt.value = target;
-      customOpt.textContent = target;
-      sel.appendChild(customOpt);
+  function renderInvCategoryExplorer() {
+    const rootWrap = $('inv-root-tabs');
+    const crumbWrap = $('inv-cat-breadcrumb');
+    const pillsWrap = $('inv-subcat-pills');
+    if (!rootWrap || !crumbWrap || !pillsWrap) return;
+
+    const roots = getCatChildren(null);
+    const activeCat = getCatById(state.invCategoryId);
+    const activeAncestors = activeCat ? getCatAncestors(activeCat.id) : [];
+    const activeRootId = activeAncestors.length ? activeAncestors[0].id : null;
+    const totalAll = state.invSummary?.total_materials ?? 0;
+
+    rootWrap.innerHTML = `
+      <button type="button" class="cat-root-tab ${!state.invCategoryId ? 'active' : ''}" data-explorer-cat="">
+        <span>Tümü</span>
+        <span class="cat-root-count">${totalAll}</span>
+      </button>
+      ${roots
+        .map(
+          (r) => `
+          <button type="button" class="cat-root-tab ${activeRootId === r.id ? 'active' : ''}" data-explorer-cat="${r.id}">
+            <span class="tag-dot" style="background:${escapeHtml(r.color || '#0f766e')};"></span>
+            <span>${escapeHtml(r.name)}</span>
+            <span class="cat-root-count">${r.material_count ?? 0}</span>
+          </button>
+        `
+        )
+        .join('')}
+    `;
+
+    if (activeCat) {
+      crumbWrap.classList.remove('hidden');
+      crumbWrap.innerHTML = `
+        <button type="button" class="cat-crumb-btn" data-explorer-cat="">Tümü</button>
+        ${activeAncestors
+          .map((anc, idx) => {
+            const isLast = idx === activeAncestors.length - 1;
+            return `
+              <span class="cat-crumb-sep">›</span>
+              <button type="button" class="cat-crumb-btn ${isLast ? 'is-current' : ''}" ${isLast ? 'disabled' : `data-explorer-cat="${anc.id}"`}>${escapeHtml(anc.name)}</button>
+            `;
+          })
+          .join('')}
+      `;
+
+      const children = getCatChildren(activeCat.id);
+      let pillNodes = [];
+      let parentBackNode = null;
+      if (children.length) {
+        pillNodes = children;
+      } else if (activeCat.parent_id) {
+        parentBackNode = getCatById(activeCat.parent_id);
+        pillNodes = getCatChildren(activeCat.parent_id);
+      }
+
+      if (pillNodes.length) {
+        pillsWrap.classList.remove('hidden');
+        pillsWrap.innerHTML = `
+          ${
+            parentBackNode
+              ? `<button type="button" class="cat-subpill" data-explorer-cat="${parentBackNode.id}">
+                  <span>Tümü (${escapeHtml(parentBackNode.name)})</span>
+                </button>`
+              : ''
+          }
+          ${pillNodes
+            .map(
+              (n) => `
+              <button type="button" class="cat-subpill ${state.invCategoryId === n.id ? 'active' : ''}" data-explorer-cat="${n.id}">
+                <span class="tag-dot" style="background:${escapeHtml(n.color || '#0f766e')};"></span>
+                <span>${escapeHtml(n.name)}</span>
+                <span style="font-size:11px; opacity:0.75;" class="tabular">(${n.material_count ?? 0})</span>
+              </button>
+            `
+            )
+            .join('')}
+        `;
+      } else {
+        pillsWrap.classList.add('hidden');
+        pillsWrap.innerHTML = '';
+      }
+    } else {
+      crumbWrap.classList.add('hidden');
+      crumbWrap.innerHTML = '';
+      pillsWrap.classList.add('hidden');
+      pillsWrap.innerHTML = '';
     }
-    sel.value = target || '';
+
+    $('inv-category-explorer')
+      .querySelectorAll('[data-explorer-cat]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.explorerCat;
+          selectInvCategory(val ? Number(val) : null);
+        });
+      });
   }
 
-  function renderCategoryChip(categoryName, color) {
-    if (!categoryName) return '<span style="color:var(--text-muted)">—</span>';
-    return `<span class="tag-chip"><span class="tag-dot" style="background:${escapeHtml(color || '#0f766e')}"></span>${escapeHtml(categoryName)}</span>`;
+  // Modal İçi 3 Seviyeli Kategori Seçici
+  function syncMaterialCatPreview() {
+    const l1 = $('mf-cat-l1')?.value || '';
+    const l2 = $('mf-cat-l2')?.value || '';
+    const l3 = !$('mf-cat-l3-group')?.classList.contains('hidden') ? $('mf-cat-l3')?.value || '' : '';
+    const finalId = l3 || l2 || l1 || '';
+    if ($('mf-category-id')) $('mf-category-id').value = finalId;
+
+    const preview = $('mf-cat-preview');
+    if (!preview) return;
+    const cat = getCatById(finalId);
+    if (!cat) {
+      preview.classList.add('hidden');
+      preview.innerHTML = '';
+      return;
+    }
+    preview.classList.remove('hidden');
+    preview.innerHTML = `
+      <span class="tag-dot" style="background:${escapeHtml(cat.color || '#0f766e')}"></span>
+      <span>Seçili yol: <strong>${escapeHtml(cat.full_path.replace(/ > /g, ' › '))}</strong></span>
+    `;
+  }
+
+  function populateMaterialCatL2(l1Id, selectedL2Id = '') {
+    const l2Sel = $('mf-cat-l2');
+    const l3Group = $('mf-cat-l3-group');
+    const l3Sel = $('mf-cat-l3');
+    if (!l2Sel) return;
+
+    const children = l1Id ? getCatChildren(l1Id) : [];
+    if (!l1Id || !children.length) {
+      l2Sel.innerHTML = `<option value="">${l1Id ? 'Alt kategori yok' : 'Önce ana grup seçin...'}</option>`;
+      l2Sel.disabled = true;
+      l2Sel.value = '';
+      if (l3Group) l3Group.classList.add('hidden');
+      if (l3Sel) l3Sel.innerHTML = '<option value="">Alt kategori seçin...</option>';
+      syncMaterialCatPreview();
+      return;
+    }
+
+    l2Sel.disabled = false;
+    l2Sel.innerHTML =
+      '<option value="">Alt kategori seçin...</option>' +
+      children
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join('');
+    l2Sel.value = selectedL2Id && children.some((c) => String(c.id) === String(selectedL2Id)) ? String(selectedL2Id) : '';
+    populateMaterialCatL3(l2Sel.value, '');
+  }
+
+  function populateMaterialCatL3(l2Id, selectedL3Id = '') {
+    const l3Group = $('mf-cat-l3-group');
+    const l3Sel = $('mf-cat-l3');
+    if (!l3Group || !l3Sel) return;
+
+    const children = l2Id ? getCatChildren(l2Id) : [];
+    if (!l2Id || !children.length) {
+      l3Group.classList.add('hidden');
+      l3Sel.innerHTML = '<option value="">Detay kategori seçin...</option>';
+      l3Sel.value = '';
+      syncMaterialCatPreview();
+      return;
+    }
+
+    l3Group.classList.remove('hidden');
+    l3Sel.innerHTML =
+      '<option value="">Detay kategori seçin (opsiyonel)...</option>' +
+      children
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join('');
+    l3Sel.value = selectedL3Id && children.some((c) => String(c.id) === String(selectedL3Id)) ? String(selectedL3Id) : '';
+    syncMaterialCatPreview();
+  }
+
+  function populateMaterialCategoryPicker(selectedCatId = null) {
+    const l1Sel = $('mf-cat-l1');
+    if (!l1Sel) return;
+    const roots = getCatChildren(null);
+    l1Sel.innerHTML =
+      '<option value="">Ana grup seçin...</option>' +
+      roots.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+
+    const targetId = selectedCatId !== null && selectedCatId !== undefined ? selectedCatId : $('mf-category-id')?.value;
+    const chain = targetId ? getCatAncestors(targetId) : [];
+    const l1Val = chain[0] ? String(chain[0].id) : '';
+    const l2Val = chain[1] ? String(chain[1].id) : '';
+    const l3Val = chain[2] ? String(chain[2].id) : '';
+
+    l1Sel.value = l1Val;
+    populateMaterialCatL2(l1Val, l2Val);
+    if (l2Val) populateMaterialCatL3(l2Val, l3Val);
+    syncMaterialCatPreview();
+  }
+
+  function renderMaterialCategoryDisplay(m) {
+    if (!m.category && !m.category_name) return '<span style="color:var(--text-muted)">—</span>';
+    const leafName = m.category_name || m.category;
+    const parentTrail = [];
+    if (m.category_root_name && m.category_root_name !== leafName) parentTrail.push(m.category_root_name);
+    if (m.category_parent_name && m.category_parent_name !== m.category_root_name && m.category_parent_name !== leafName) {
+      parentTrail.push(m.category_parent_name);
+    }
+    const parentHtml = parentTrail.length
+      ? `<div class="cat-cell-parent">${parentTrail.map(escapeHtml).join(' › ')}</div>`
+      : '';
+    return `
+      <div title="${escapeHtml(m.category || leafName)}">
+        ${parentHtml}
+        <span class="tag-chip"><span class="tag-dot" style="background:${escapeHtml(m.category_color || '#0f766e')}"></span>${escapeHtml(leafName)}</span>
+      </div>
+    `;
   }
 
   function syncInventoryNavActive() {
     document.querySelectorAll('#inventory-nav .nav-item').forEach((btn) => {
-      btn.classList.toggle('active', !state.invCategory && btn.dataset.invFilter === state.invStockState);
+      btn.classList.toggle('active', !state.invCategoryId && btn.dataset.invFilter === state.invStockState);
     });
     document.querySelectorAll('#inventory-summary-strip [data-inv-summary]').forEach((tile) => {
       tile.classList.toggle('active', tile.dataset.invSummary === state.invStockState);
@@ -1113,14 +1436,14 @@
   function renderMaterials() {
     const container = $('inventory-container');
     if (!state.materials.length) {
-      const isFiltered = state.invQ || state.invCategory || state.invStockState;
+      const isFiltered = state.invQ || state.invCategoryId || state.invStockState;
       container.innerHTML = `
         <div class="empty-state">
-          <h2>${isFiltered ? 'Eşleşen ham madde bulunamadı' : 'Henüz ham madde kaydı yok'}</h2>
+          <h2>${isFiltered ? 'Eşleşen ham madde veya ambalaj bulunamadı' : 'Henüz ham madde / ambalaj kaydı yok'}</h2>
           <p>${
             isFiltered
-              ? 'Arama veya stok filtresini temizleyerek tüm kayıtları görebilirsiniz.'
-              : 'Depodaki ham maddelerinizi (yağlar, kostik, esanslar, killer vb.) ekleyerek stok seviyelerini takip edin.'
+              ? 'Arama veya kategori filtresini temizleyerek tüm kayıtları görebilirsiniz.'
+              : 'Depodaki ham maddelerinizi (yağlar, esanslar, renklendiriciler, aktifler, mineraller) ve ambalajlarınızı ekleyerek stok seviyelerini takip edin.'
           }</p>
           <button id="empty-new-material-btn" class="btn btn-primary">+ Yeni Ham Madde Ekle</button>
         </div>
@@ -1140,8 +1463,8 @@
                   <div class="card-head">
                     <div style="min-width:0;">
                       <div style="font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.name)}</div>
-                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
-                        ${m.category ? renderCategoryChip(m.category, m.category_color) : ''}
+                      <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                        ${m.category || m.category_name ? renderMaterialCategoryDisplay(m) : ''}
                         ${m.sku ? `<span class="cell-sub tabular">${escapeHtml(m.sku)}</span>` : ''}
                       </div>
                     </div>
@@ -1203,7 +1526,7 @@
                           <div class="cell-sub">${[m.sku, m.supplier].filter(Boolean).map(escapeHtml).join(' • ') || '—'}</div>
                         </td>
                         <td>
-                          <div>${renderCategoryChip(m.category, m.category_color)}</div>
+                          <div>${renderMaterialCategoryDisplay(m)}</div>
                           ${m.location ? `<div class="cell-sub" style="margin-top:3px;">${escapeHtml(m.location)}</div>` : ''}
                         </td>
                         <td class="tabular">
@@ -1254,7 +1577,8 @@
   function syncDrawerState() {
     const custOpen = !$('customer-drawer').classList.contains('hidden');
     const matOpen = !$('material-drawer').classList.contains('hidden');
-    document.body.classList.toggle('drawer-open', custOpen || matOpen);
+    const prodOpen = !$('product-drawer').classList.contains('hidden');
+    document.body.classList.toggle('drawer-open', custOpen || matOpen || prodOpen);
     syncSelectedHighlights();
   }
 
@@ -1270,13 +1594,20 @@
         .querySelectorAll(`[data-material-id="${state.activeMaterial.id}"], [data-home-material="${state.activeMaterial.id}"]`)
         .forEach((el) => el.classList.add('is-selected'));
     }
+    if (state.activeProduct) {
+      document
+        .querySelectorAll(`[data-product-id="${state.activeProduct.id}"]`)
+        .forEach((el) => el.classList.add('is-selected'));
+    }
   }
 
   function closeAllDrawers() {
     $('customer-drawer').classList.add('hidden');
     $('material-drawer').classList.add('hidden');
+    $('product-drawer').classList.add('hidden');
     state.activeCustomer = null;
     state.activeMaterial = null;
+    state.activeProduct = null;
     syncDrawerState();
   }
 
@@ -1287,7 +1618,9 @@
     try {
       const m = await api(`/api/materials/${materialId}`);
       $('customer-drawer').classList.add('hidden');
+      $('product-drawer').classList.add('hidden');
       state.activeCustomer = null;
+      state.activeProduct = null;
       state.activeMaterial = m;
       renderMaterialDrawer(m);
       $('material-drawer').classList.remove('hidden');
@@ -1299,7 +1632,8 @@
 
   function renderMaterialDrawer(m) {
     $('drawer-material-name').textContent = m.name;
-    $('drawer-material-sub').textContent = [m.sku, m.category, m.location].filter(Boolean).join(' • ') || 'Ham Madde';
+    const catPretty = m.category ? m.category.replace(/ > /g, ' › ') : '';
+    $('drawer-material-sub').textContent = [m.sku, catPretty, m.location].filter(Boolean).join(' • ') || 'Ham Madde';
 
     const customEntries = Object.entries(m.custom_fields || {});
     const body = $('material-drawer-body');
@@ -1330,7 +1664,13 @@
           </div>
           <div>
             <div class="info-item-label">Kategori</div>
-            <div class="info-item-value">${escapeHtml(m.category || '—')}</div>
+            <div class="info-item-value">
+              ${
+                catPretty
+                  ? `<span style="display:inline-flex; align-items:center; gap:6px;"><span class="tag-dot" style="background:${escapeHtml(m.category_color || '#0f766e')};"></span><span>${escapeHtml(catPretty)}</span></span>`
+                  : '—'
+              }
+            </div>
           </div>
           <div>
             <div class="info-item-label">Tedarikçi</div>
@@ -1434,13 +1774,14 @@
     if (!state.materialCategories || !state.materialCategories.length) {
       try {
         state.materialCategories = await api('/api/material-categories');
+        ensureDefaultExpandedCategories();
       } catch {}
     }
     $('material-modal-title').textContent = material ? 'Ham Maddeyi Düzenle' : 'Yeni Ham Madde';
     $('mf-id').value = material ? material.id : '';
     $('mf-name').value = material ? material.name : '';
     $('mf-sku').value = material ? material.sku : '';
-    populateMaterialCategorySelect(material ? material.category : state.invCategory || '');
+    populateMaterialCategoryPicker(material ? material.category_id : state.invCategoryId || '');
     $('mf-unit').value = material ? material.unit : 'kg';
     $('mf-quantity').value = material ? material.quantity : '0';
     $('mf-qty-group').classList.toggle('hidden', Boolean(material));
@@ -1513,7 +1854,9 @@
     try {
       const customer = await api(`/api/customers/${customerId}`);
       $('material-drawer').classList.add('hidden');
+      $('product-drawer').classList.add('hidden');
       state.activeMaterial = null;
+      state.activeProduct = null;
       state.activeCustomer = customer;
       renderDrawer(customer);
       $('customer-drawer').classList.remove('hidden');
@@ -1946,6 +2289,9 @@
     $('material-modal').classList.add('hidden');
     $('movement-modal').classList.add('hidden');
     $('mat-category-modal').classList.add('hidden');
+    $('product-modal').classList.add('hidden');
+    $('product-stock-modal').classList.add('hidden');
+    $('prod-category-modal').classList.add('hidden');
     $('tag-modal').classList.add('hidden');
     $('settings-modal').classList.add('hidden');
     closeMobileSidebar();
@@ -2002,14 +2348,17 @@
 
   $('launch-customers-card').addEventListener('click', () => switchModule('customers'));
   $('launch-inventory-card').addEventListener('click', () => switchModule('inventory'));
+  $('launch-products-card').addEventListener('click', () => switchModule('products'));
   $('launch-soap-card').addEventListener('click', () => switchModule('soap'));
   $('home-goto-cust-btn').addEventListener('click', () => switchModule('customers'));
   $('home-goto-inv-btn').addEventListener('click', () => switchModule('inventory'));
 
   $('home-add-customer-btn').addEventListener('click', () => openCustomerModal());
   $('home-add-material-btn').addEventListener('click', () => openMaterialModal());
+  $('home-add-product-btn').addEventListener('click', () => openProductModal());
   $('sidebar-quick-customer-btn').addEventListener('click', () => openCustomerModal());
   $('sidebar-quick-material-btn').addEventListener('click', () => openMaterialModal());
+  $('sidebar-quick-product-btn').addEventListener('click', () => openProductModal());
   $('sidebar-quick-soap-btn').addEventListener('click', () => switchModule('soap'));
 
   // Müşteriler navigasyonu
@@ -2024,7 +2373,7 @@
   document.querySelectorAll('#inventory-nav .nav-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.invStockState = btn.dataset.invFilter;
-      state.invCategory = '';
+      state.invCategoryId = null;
       closeMobileSidebar();
       loadMaterials();
     });
@@ -2098,8 +2447,7 @@
     invSearchTimer = setTimeout(() => loadMaterials(), 220);
   });
   $('inv-category-filter').addEventListener('change', (e) => {
-    state.invCategory = e.target.value;
-    loadMaterials();
+    selectInvCategory(e.target.value ? Number(e.target.value) : null);
   });
   $('inv-sort-select').addEventListener('change', (e) => {
     state.invSort = e.target.value;
@@ -2174,7 +2522,17 @@
     if (e.target === $('customer-drawer')) closeDrawer();
   });
 
-  // Ham madde form, hareket & çekmece
+  // Ham madde form, kademeli kategori seçici, hareket & çekmece
+  $('mf-cat-l1').addEventListener('change', (e) => {
+    populateMaterialCatL2(e.target.value, '');
+  });
+  $('mf-cat-l2').addEventListener('change', (e) => {
+    populateMaterialCatL3(e.target.value, '');
+  });
+  $('mf-cat-l3').addEventListener('change', () => {
+    syncMaterialCatPreview();
+  });
+
   $('new-material-btn').addEventListener('click', () => openMaterialModal());
   $('drawer-material-edit-btn').addEventListener('click', () => {
     if (state.activeMaterial) openMaterialModal(state.activeMaterial);
@@ -2190,10 +2548,13 @@
   $('material-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = $('mf-id').value;
+    const rawCatId = $('mf-category-id').value;
+    const chosenCat = rawCatId ? getCatById(rawCatId) : null;
     const payload = {
       name: $('mf-name').value.trim(),
       sku: $('mf-sku').value.trim(),
-      category: $('mf-category').value.trim(),
+      category_id: chosenCat ? chosenCat.id : null,
+      category: chosenCat ? chosenCat.full_path : '',
       unit: $('mf-unit').value,
       min_stock: Number($('mf-min-stock').value || 0),
       unit_cost: Number($('mf-unit-cost').value || 0),
@@ -2385,6 +2746,8 @@
       e.preventDefault();
       if (state.module === 'inventory') {
         $('inv-search-input').focus();
+      } else if (state.module === 'products') {
+        $('prod-search-input').focus();
       } else {
         if (state.module === 'home') switchModule('customers');
         else if (state.view === 'reminders') navigateToView('all');
@@ -2415,38 +2778,65 @@
   ];
 
   const MATERIAL_KIND_LABELS = {
-    oil: 'Yağ',
+    oil: 'Yağ / Mum',
     lye: 'Kostik / Alkali',
     fragrance: 'Esans & Uçucu Yağ',
-    additive: 'Kil / Katkı',
-    packaging: 'Ambalaj',
+    additive: 'Renklendirici / Aktif / Mineral',
+    packaging: 'Ambalaj & Etiket',
     general: 'Genel',
   };
 
   const ADDITIVE_CATEGORY_OPTIONS = [
-    'Esans & Uçucu Yağlar',
-    'Killer & Renklendiriciler',
-    'Bitkisel Katkılar',
-    'Diğer Katkı',
+    'Uçucu (Aromatik) Yağlar',
+    'Doğal Sabun Esansları',
+    'Sabun Parfümleri',
+    'Lüks Sabun Parfümleri',
+    'Mikalar',
+    'Neon Pigmentler',
+    'Bitki Tozları',
+    'Bitki Ekstraktları',
+    'Hayvansal Sütler',
+    'Vitaminler',
+    'Jel Mineraller',
+    'Kristal Mineraller',
   ];
 
   // =========================================================================
-  // Ham Madde Kategori Yönetimi Modalı
+  // Ham Madde & Ambalaj Kategori Yönetimi Modalı (Hiyerarşik)
   // =========================================================================
-  function resetMatCatForm() {
+  function populateMatCatParentSelect(excludeCatId = null, selectedParentId = '') {
+    const sel = $('mat-cat-parent-select');
+    if (!sel) return;
+    const excluded = excludeCatId ? getCatDescendantIds(excludeCatId) : new Set();
+    sel.innerHTML = '<option value="">— Ana Grup (En Üst Seviye) —</option>';
+    (state.materialCategories || []).forEach((c) => {
+      if (excluded.has(c.id)) return;
+      if (c.depth >= 2) return; // En fazla 3 seviye (Ana Grup > Alt Kategori > Detay Kategori)
+      const opt = document.createElement('option');
+      opt.value = String(c.id);
+      opt.textContent = c.depth === 0 ? c.name : `  ↳ ${c.full_path.replace(/ > /g, ' › ')}`;
+      sel.appendChild(opt);
+    });
+    sel.value = selectedParentId ? String(selectedParentId) : '';
+  }
+
+  function resetMatCatForm(presetParentId = '') {
     $('mat-cat-edit-id').value = '';
     $('mat-cat-name-input').value = '';
-    $('mat-cat-kind-select').value = 'oil';
-    $('mat-cat-color-input').value = '#d97706';
-    $('save-mat-cat-btn').textContent = '+ Kategori Ekle';
+    populateMatCatParentSelect(null, presetParentId);
+    const parent = presetParentId ? getCatById(presetParentId) : null;
+    $('mat-cat-kind-select').value = parent ? parent.kind : 'general';
+    $('mat-cat-color-input').value = parent ? parent.color || '#0f766e' : '#0f766e';
+    $('save-mat-cat-btn').textContent = '+ Ekle';
     $('cancel-mat-cat-edit-btn').classList.add('hidden');
   }
 
   async function openMatCategoryModal() {
     closeMobileSidebar();
-    resetMatCatForm();
     try {
       state.materialCategories = await api('/api/material-categories');
+      ensureDefaultExpandedCategories();
+      resetMatCatForm();
       renderMatCategoryManageList();
       $('mat-category-modal').classList.remove('hidden');
       setTimeout(() => $('mat-cat-name-input').focus(), 40);
@@ -2464,30 +2854,50 @@
     }
 
     wrap.innerHTML = cats
-      .map(
-        (c) => `
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border:1px solid var(--border-hairline); border-radius:8px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <span class="tag-dot" style="background:${escapeHtml(c.color)}"></span>
-            <div>
-              <div style="font-weight:600; font-size:13.5px;">${escapeHtml(c.name)} <span style="font-size:12px; color:var(--text-muted);">(${c.material_count ?? 0})</span></div>
-              <div class="cell-sub">${escapeHtml(MATERIAL_KIND_LABELS[c.kind] || c.kind)}</div>
+      .map((c) => {
+        const depthCls = `depth-${Math.min(c.depth || 0, 2)}`;
+        const canAddSub = (c.depth || 0) < 2;
+        const parentHint = c.depth >= 2 && c.parent_name ? `${c.parent_name} • ` : '';
+        return `
+          <div class="cat-manage-item ${depthCls}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+              <span class="tag-dot" style="background:${escapeHtml(c.color)}"></span>
+              <div style="min-width:0;">
+                <div style="font-weight:${c.depth === 0 ? '700' : '600'}; font-size:${c.depth === 0 ? '13.5px' : '13px'};">
+                  ${escapeHtml(c.name)}
+                  <span style="font-size:11.5px; color:var(--text-muted); font-weight:500;">(${c.material_count ?? 0})</span>
+                </div>
+                <div class="cell-sub">${escapeHtml(parentHint)}${escapeHtml(MATERIAL_KIND_LABELS[c.kind] || c.kind)}</div>
+              </div>
+            </div>
+            <div class="cat-manage-actions">
+              ${
+                canAddSub
+                  ? `<button type="button" class="btn btn-ghost btn-sm" data-add-sub-cat="${c.id}" title="Bu kategoriye alt kategori ekle">+ Alt</button>`
+                  : ''
+              }
+              <button type="button" class="btn btn-ghost btn-sm" data-edit-mat-cat="${c.id}">Düzenle</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" data-del-mat-cat="${c.id}">Sil</button>
             </div>
           </div>
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="btn btn-ghost btn-sm" data-edit-mat-cat="${c.id}">Düzenle</button>
-            <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" data-del-mat-cat="${c.id}">Sil</button>
-          </div>
-        </div>
-      `
-      )
+        `;
+      })
       .join('');
+
+    wrap.querySelectorAll('[data-add-sub-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parentId = Number(btn.dataset.addSubCat);
+        resetMatCatForm(parentId);
+        $('mat-cat-name-input').focus();
+      });
+    });
 
     wrap.querySelectorAll('[data-edit-mat-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const cat = (state.materialCategories || []).find((x) => x.id === Number(btn.dataset.editMatCat));
+        const cat = getCatById(btn.dataset.editMatCat);
         if (!cat) return;
         $('mat-cat-edit-id').value = String(cat.id);
+        populateMatCatParentSelect(cat.id, cat.parent_id || '');
         $('mat-cat-name-input').value = cat.name;
         $('mat-cat-kind-select').value = cat.kind;
         $('mat-cat-color-input').value = cat.color || '#0f766e';
@@ -2499,14 +2909,23 @@
 
     wrap.querySelectorAll('[data-del-mat-cat]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Bu kategoriyi silmek istiyor musunuz? (Mevcut ham maddeler silinmez.)')) return;
+        const cat = getCatById(btn.dataset.delMatCat);
+        const childCount = cat ? getCatChildren(cat.id).length : 0;
+        const msg = childCount
+          ? `"${cat.name}" kategorisini ve altındaki ${childCount} alt kategoriyi silmek istiyor musunuz? (Mevcut ham madde kayıtları silinmez.)`
+          : `"${cat ? cat.name : 'Bu'}" kategorisini silmek istiyor musunuz? (Mevcut ham madde kayıtları silinmez.)`;
+        if (!confirm(msg)) return;
         try {
           await api(`/api/material-categories/${btn.dataset.delMatCat}`, { method: 'DELETE' });
           toast('Kategori silindi.');
           state.materialCategories = await api('/api/material-categories');
+          if (state.invCategoryId && !getCatById(state.invCategoryId)) state.invCategoryId = null;
+          resetMatCatForm();
           renderMatCategoryManageList();
           renderSidebarInvCategories();
-          populateMaterialCategorySelect();
+          renderInvCategoryExplorer();
+          populateInvCategoryFilterSelect();
+          populateMaterialCategoryPicker();
           if (state.module === 'inventory') await loadMaterials();
           if (state.module === 'soap') await initSoapModule();
         } catch (err) {
@@ -2516,35 +2935,52 @@
     });
   }
 
+  $('mat-cat-parent-select').addEventListener('change', (e) => {
+    if ($('mat-cat-edit-id').value) return;
+    const parent = getCatById(e.target.value);
+    if (parent) {
+      $('mat-cat-kind-select').value = parent.kind;
+      $('mat-cat-color-input').value = parent.color || '#0f766e';
+    }
+  });
+
   $('open-mat-cat-modal-btn').addEventListener('click', openMatCategoryModal);
   $('soap-open-mat-cat-btn').addEventListener('click', openMatCategoryModal);
   $('mf-open-cat-btn').addEventListener('click', openMatCategoryModal);
   $('close-mat-cat-modal-btn').addEventListener('click', () => $('mat-category-modal').classList.add('hidden'));
-  $('cancel-mat-cat-edit-btn').addEventListener('click', resetMatCatForm);
+  $('cancel-mat-cat-edit-btn').addEventListener('click', () => resetMatCatForm());
 
   $('mat-cat-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const editId = $('mat-cat-edit-id').value;
+    const rawParent = $('mat-cat-parent-select').value;
     const payload = {
       name: $('mat-cat-name-input').value.trim(),
+      parent_id: rawParent ? Number(rawParent) : null,
       kind: $('mat-cat-kind-select').value,
       color: $('mat-cat-color-input').value,
     };
     if (!payload.name) return;
 
     try {
+      let savedCat;
       if (editId) {
-        await api(`/api/material-categories/${editId}`, { method: 'PATCH', body: payload });
+        savedCat = await api(`/api/material-categories/${editId}`, { method: 'PATCH', body: payload });
         toast('Kategori güncellendi.');
       } else {
-        await api('/api/material-categories', { method: 'POST', body: payload });
+        savedCat = await api('/api/material-categories', { method: 'POST', body: payload });
         toast('Yeni kategori eklendi.');
       }
-      resetMatCatForm();
       state.materialCategories = await api('/api/material-categories');
+      if (savedCat && savedCat.parent_id) {
+        state.invExpandedCatIds.add(savedCat.parent_id);
+      }
+      resetMatCatForm();
       renderMatCategoryManageList();
       renderSidebarInvCategories();
-      populateMaterialCategorySelect(payload.name);
+      renderInvCategoryExplorer();
+      populateInvCategoryFilterSelect();
+      populateMaterialCategoryPicker(savedCat ? savedCat.id : null);
       if (state.module === 'inventory') await loadMaterials();
       if (state.module === 'soap') await initSoapModule();
     } catch (err) {
@@ -2588,12 +3024,12 @@
     $('soap-deduct-stock').checked = false;
 
     soapState.oils = [
-      { name: 'Zeytinyağı', category: 'Yağlar', grams: 700, sap_naoh: 0.135, material_id: null, unit_cost_per_kg: 0 },
-      { name: 'Hindistan Cevizi Yağı', category: 'Yağlar', grams: 200, sap_naoh: 0.183, material_id: null, unit_cost_per_kg: 0 },
-      { name: 'Hint Yağı', category: 'Yağlar', grams: 100, sap_naoh: 0.128, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Zeytinyağı', category: 'Sıvı Yağlar', grams: 700, sap_naoh: 0.135, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Hindistan Cevizi Yağı', category: 'Katı Yağlar', grams: 200, sap_naoh: 0.183, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Hint Yağı', category: 'Sıvı Yağlar', grams: 100, sap_naoh: 0.128, material_id: null, unit_cost_per_kg: 0 },
     ];
     soapState.additives = [
-      { name: 'Lavanta Uçucu Yağı', category: 'Esans & Uçucu Yağlar', grams: 30, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Lavanta Uçucu Yağı', category: 'Uçucu (Aromatik) Yağlar', grams: 30, material_id: null, unit_cost_per_kg: 0 },
     ];
     renderSoapInputs();
     recalcSoap();
@@ -2610,6 +3046,7 @@
       ]);
       soapState.materialsCache = matRes.items || [];
       state.materialCategories = matRes.category_objects || [];
+      ensureDefaultExpandedCategories();
       soapState.batches = batchRes.items || [];
       $('mod-count-soap').textContent = soapState.batches.length;
 
@@ -2640,32 +3077,87 @@
 
   function buildCategorizedStockOptionsHtml(selectedId, preferredKinds = [], emptyLabel = 'Stok bağlantısı yok') {
     const preferred = [];
-    const others = [];
-    soapState.materialsCache.forEach((m) => {
+    const otherRaw = [];
+    const packaging = [];
+    const wantsLye = preferredKinds.includes('lye');
+    const sorted = [...soapState.materialsCache].sort((a, b) =>
+      String(a.name || '').localeCompare(String(b.name || ''), 'tr')
+    );
+    sorted.forEach((m) => {
       const kind = m.category_kind || 'general';
-      if (preferredKinds.includes(kind)) preferred.push(m);
-      else others.push(m);
+      const isLyeByName = wantsLye && /\b(naoh|koh)\b|hidroksit|kostik/i.test(m.name || '');
+      if (preferredKinds.includes(kind) || isLyeByName) preferred.push(m);
+      else if (kind === 'packaging') packaging.push(m);
+      else otherRaw.push(m);
     });
 
     const optHtml = (m) => {
       const sel = selectedId && Number(selectedId) === m.id ? 'selected' : '';
-      const catTag = m.category ? ` [${escapeHtml(m.category)}]` : '';
+      const shortCat = m.category_name || m.category || '';
+      const catTag = shortCat ? ` [${escapeHtml(shortCat)}]` : '';
       return `<option value="${m.id}" ${sel}>${escapeHtml(m.name)}${catTag} (${formatNumber(m.quantity, 3)} ${escapeHtml(m.unit)})</option>`;
     };
 
     const parts = [`<option value="">${escapeHtml(emptyLabel)}</option>`];
     if (preferred.length) {
       const groupTitle = preferredKinds.includes('oil')
-        ? 'Önerilen: Yağlar'
+        ? 'Önerilen: Yağlar & Mumlar'
         : preferredKinds.includes('lye')
           ? 'Önerilen: Kostik / Alkali'
-          : 'Önerilen: Esans, Kil ve Katkılar';
+          : 'Önerilen: Esans, Renklendirici & Aktifler';
       parts.push(`<optgroup label="${groupTitle}">${preferred.map(optHtml).join('')}</optgroup>`);
     }
-    if (others.length) {
+    if (otherRaw.length) {
       parts.push(
-        `<optgroup label="${preferred.length ? 'Diğer Hammaddeler' : 'Tüm Hammaddeler'}">${others.map(optHtml).join('')}</optgroup>`
+        `<optgroup label="${preferred.length ? 'Diğer Hammaddeler' : 'Tüm Hammaddeler'}">${otherRaw.map(optHtml).join('')}</optgroup>`
       );
+    }
+    if (packaging.length) {
+      parts.push(`<optgroup label="Ambalajlar">${packaging.map(optHtml).join('')}</optgroup>`);
+    }
+    return parts.join('');
+  }
+
+  function buildAdditiveCategoryOptionsHtml(selectedVal) {
+    const cats = state.materialCategories || [];
+    const groups = new Map();
+
+    // Sadece Esans, Uçucu Yağ, Renklendirici, Aktif ve Mineral yapraklarını grupla
+    cats
+      .filter((c) => ['fragrance', 'additive'].includes(c.kind))
+      .forEach((c) => {
+        const hasKids = getCatChildren(c.id).length > 0;
+        if (hasKids) return; // Yaprak kategorileri göster
+        const groupLabel = c.parent_name || c.root_name || 'Esans & Katkılar';
+        const optionValue =
+          c.depth >= 2 && (c.name === 'Diğer' || c.name === 'Mineraller')
+            ? `${c.parent_name} - ${c.name}`
+            : c.name;
+        if (!groups.has(groupLabel)) groups.set(groupLabel, []);
+        groups.get(groupLabel).push({ value: optionValue, label: c.name });
+      });
+
+    if (!groups.size) {
+      return ADDITIVE_CATEGORY_OPTIONS.map(
+        (cat) => `<option value="${escapeHtml(cat)}" ${selectedVal === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
+      ).join('');
+    }
+
+    const parts = [];
+    let matched = false;
+    groups.forEach((items, groupLabel) => {
+      const opts = items
+        .map((it) => {
+          const isSel = selectedVal === it.value || selectedVal === it.label;
+          if (isSel) matched = true;
+          return `<option value="${escapeHtml(it.value)}" ${isSel ? 'selected' : ''}>${escapeHtml(it.label)}</option>`;
+        })
+        .join('');
+      parts.push(`<optgroup label="${escapeHtml(groupLabel)}">${opts}</optgroup>`);
+    });
+
+    if (selectedVal && !matched) {
+      parts.unshift(`<option value="${escapeHtml(selectedVal)}" selected>${escapeHtml(selectedVal)}</option>`);
     }
     return parts.join('');
   }
@@ -2767,18 +3259,10 @@
     });
 
     const addWrap = $('soap-additives-list');
-    const additiveCats = [
-      ...new Set([
-        ...(state.materialCategories || [])
-          .filter((c) => ['fragrance', 'additive'].includes(c.kind))
-          .map((c) => c.name),
-        ...ADDITIVE_CATEGORY_OPTIONS,
-      ]),
-    ];
 
     if (!soapState.additives.length) {
       addWrap.innerHTML =
-        '<div style="font-size:13px; color:var(--text-muted); padding: 4px 0;">İsteğe bağlı olarak esans, uçucu yağ, kil veya bitkisel katkı ekleyebilirsiniz.</div>';
+        '<div style="font-size:13px; color:var(--text-muted); padding: 4px 0;">İsteğe bağlı olarak esans, uçucu yağ, renklendirici, aktif veya mineral ekleyebilirsiniz.</div>';
     } else {
       addWrap.innerHTML = soapState.additives
         .map(
@@ -2786,17 +3270,12 @@
           <div class="soap-add-row" data-add-idx="${idx}">
             <div class="field-group">
               <label class="field-label">Esans / Katkı Adı</label>
-              <input type="text" class="input soap-add-name" placeholder="Örn. Lavanta Esansı, Yeşil Kil" value="${escapeHtml(a.name)}" />
+              <input type="text" class="input soap-add-name" placeholder="Örn. Lavanta Esansı, Yeşil Mika" value="${escapeHtml(a.name)}" />
             </div>
             <div class="field-group">
               <label class="field-label">Kategori</label>
               <select class="select soap-add-cat">
-                ${additiveCats
-                  .map(
-                    (cat) =>
-                      `<option value="${escapeHtml(cat)}" ${(a.category || additiveCats[0]) === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
-                  )
-                  .join('')}
+                ${buildAdditiveCategoryOptionsHtml(a.category || 'Uçucu (Aromatik) Yağlar')}
               </select>
             </div>
             <div class="field-group">
@@ -2841,9 +3320,14 @@
                 soapState.additives[idx].name = mat.name;
                 row.querySelector('.soap-add-name').value = mat.name;
               }
-              if (mat.category && additiveCats.includes(mat.category)) {
-                soapState.additives[idx].category = mat.category;
-                row.querySelector('.soap-add-cat').value = mat.category;
+              const catVal =
+                mat.category_depth >= 2 && (mat.category_name === 'Diğer' || mat.category_name === 'Mineraller')
+                  ? `${mat.category_parent_name} - ${mat.category_name}`
+                  : mat.category_name || mat.category;
+              const catSel = row.querySelector('.soap-add-cat');
+              if (catVal && Array.from(catSel.options).some((opt) => opt.value === catVal)) {
+                soapState.additives[idx].category = catVal;
+                catSel.value = catVal;
               }
               if (mat.unit_cost > 0) {
                 const perKg = unitCostToPerKg(mat);
@@ -3077,7 +3561,7 @@
           .filter((i) => i.role === 'additive')
           .map((i) => ({
             name: i.name,
-            category: i.category || 'Esans & Uçucu Yağlar',
+            category: i.category || 'Doğal Sabun Esansları',
             grams: Number(i.grams || 0),
             material_id: i.material_id || null,
             unit_cost_per_kg: Number(i.unit_cost_per_kg || 0),
@@ -3143,7 +3627,7 @@
   });
 
   $('soap-add-additive-btn').addEventListener('click', () => {
-    soapState.additives.push({ name: '', category: 'Esans & Uçucu Yağlar', grams: 15, material_id: null, unit_cost_per_kg: 0 });
+    soapState.additives.push({ name: '', category: 'Doğal Sabun Esansları', grams: 15, material_id: null, unit_cost_per_kg: 0 });
     renderSoapInputs();
     recalcSoap();
   });
@@ -3180,7 +3664,7 @@
       .filter((a) => Number(a.grams) > 0 && (a.name || '').trim())
       .map((a) => ({
         role: 'additive',
-        category: a.category || 'Esans & Uçucu Yağlar',
+        category: a.category || 'Doğal Sabun Esansları',
         name: a.name.trim(),
         grams: Number(a.grams),
         sap_naoh: 0,
@@ -3218,6 +3702,1435 @@
       toast(err.message, true);
     } finally {
       btn.disabled = false;
+    }
+  });
+
+  // =========================================================================
+  // SATIŞ ÜRÜNLERİ MODÜLÜ (4 Seviyeli Kategori + Reçete/BOM + Ham Madde Stok Senkronizasyonu)
+  // =========================================================================
+  const PROD_ACTION_LABELS = {
+    produce: 'Üretim (+)',
+    sale: 'Satış (-)',
+    return_materials: 'İptal / İade',
+    adjust: 'Sayım Düzeltme',
+  };
+
+  function getProdCatById(id) {
+    if (id === null || id === undefined || id === '') return null;
+    const num = Number(id);
+    return (state.productCategories || []).find((c) => c.id === num) || null;
+  }
+
+  function getProdCatChildren(parentId = null) {
+    const pid = parentId === null || parentId === undefined || parentId === '' ? null : Number(parentId);
+    return (state.productCategories || []).filter((c) => (c.parent_id ?? null) === pid);
+  }
+
+  function getProdCatAncestors(catId) {
+    const chain = [];
+    let curr = getProdCatById(catId);
+    let guard = 0;
+    while (curr && guard < 12) {
+      chain.unshift(curr);
+      curr = curr.parent_id ? getProdCatById(curr.parent_id) : null;
+      guard += 1;
+    }
+    return chain;
+  }
+
+  function getProdCatDescendantIds(catId) {
+    const ids = new Set();
+    const queue = [Number(catId)];
+    while (queue.length) {
+      const curId = queue.shift();
+      if (ids.has(curId)) continue;
+      ids.add(curId);
+      getProdCatChildren(curId).forEach((ch) => queue.push(ch.id));
+    }
+    return ids;
+  }
+
+  function ensureDefaultExpandedProdCategories() {
+    if (state.prodExpandedInitialized) return;
+    const roots = getProdCatChildren(null);
+    if (!roots.length) return;
+    roots.forEach((r) => state.prodExpandedCatIds.add(r.id));
+    state.prodExpandedInitialized = true;
+  }
+
+  function selectProdCategory(catId, { fromSidebar = false } = {}) {
+    const nextId = catId ? Number(catId) : null;
+    state.prodCategoryId = nextId;
+    if (nextId) {
+      getProdCatAncestors(nextId).forEach((anc) => state.prodExpandedCatIds.add(anc.id));
+      if (getProdCatChildren(nextId).length) state.prodExpandedCatIds.add(nextId);
+    }
+    if (fromSidebar) closeMobileSidebar();
+    loadProducts();
+  }
+
+  function buildProductParams() {
+    const params = new URLSearchParams();
+    if (state.prodQ.trim()) params.set('q', state.prodQ.trim());
+    if (state.prodCategoryId) params.set('category_id', String(state.prodCategoryId));
+    if (state.prodStockState) params.set('stock_state', state.prodStockState);
+    params.set('sort', state.prodSort);
+    return params;
+  }
+
+  function convertIngQtyJs(qty, ingUnit, matUnit) {
+    const uIn = String(ingUnit || '').trim().toLowerCase();
+    const uMat = String(matUnit || '').trim().toLowerCase();
+    if (uIn === uMat) return Number(qty || 0);
+    const toGrams = {
+      gr: 1,
+      g: 1,
+      kg: 1000,
+      ton: 1000000,
+      ml: 1,
+      litre: 1000,
+      lt: 1000,
+      l: 1000,
+    };
+    if (uIn in toGrams && uMat in toGrams) {
+      return (Number(qty || 0) * toGrams[uIn]) / toGrams[uMat];
+    }
+    return null;
+  }
+
+  async function ensureMaterialsCacheForBom() {
+    const data = await api('/api/materials');
+    state.allMaterialsCache = data.items || [];
+    if (data.summary) {
+      $('mod-count-inventory').textContent = data.summary.total_materials;
+    }
+    return state.allMaterialsCache;
+  }
+
+  function buildBomMaterialOptionsHtml(selectedId) {
+    const groups = {
+      oil: { label: 'Yağlar & Mumlar', items: [] },
+      fragrance: { label: 'Esanslar & Uçucu Yağlar', items: [] },
+      additive: { label: 'Renklendirici, Aktif & Mineraller', items: [] },
+      general: { label: 'Diğer Hammaddeler', items: [] },
+      packaging: { label: 'Ambalajlar', items: [] },
+    };
+    const sorted = [...(state.allMaterialsCache || [])].sort((a, b) =>
+      String(a.name || '').localeCompare(String(b.name || ''), 'tr')
+    );
+    sorted.forEach((m) => {
+      const k = m.category_kind === 'lye' ? 'general' : m.category_kind || 'general';
+      (groups[k] || groups.general).items.push(m);
+    });
+
+    const optHtml = (m) => {
+      const sel = selectedId && Number(selectedId) === m.id ? 'selected' : '';
+      const shortCat = m.category_name || m.category || '';
+      const catTag = shortCat ? ` [${escapeHtml(shortCat)}]` : '';
+      return `<option value="${m.id}" ${sel}>${escapeHtml(m.name)}${catTag} (${formatNumber(m.quantity, 3)} ${escapeHtml(m.unit)} • ${formatCurrency(m.unit_cost)}/${escapeHtml(m.unit)})</option>`;
+    };
+
+    const parts = ['<option value="">Ham madde veya ambalaj seçin...</option>'];
+    ['oil', 'fragrance', 'additive', 'general', 'packaging'].forEach((key) => {
+      const grp = groups[key];
+      if (grp.items.length) {
+        parts.push(`<optgroup label="${grp.label}">${grp.items.map(optHtml).join('')}</optgroup>`);
+      }
+    });
+    return parts.join('');
+  }
+
+  async function loadProducts() {
+    try {
+      const params = buildProductParams();
+      const data = await api(`/api/products?${params.toString()}`);
+      state.products = data.items || [];
+      state.prodSummary = data.summary;
+      state.productCategories = data.category_objects || [];
+      ensureDefaultExpandedProdCategories();
+
+      if (state.prodCategoryId && !getProdCatById(state.prodCategoryId)) {
+        state.prodCategoryId = null;
+      }
+
+      const s = data.summary;
+      $('mod-count-products').textContent = s.total_products;
+      $('prod-count-all').textContent = s.total_products;
+      $('prod-count-low').textContent = s.critical_total;
+      $('prod-count-out').textContent = s.out_of_stock_count;
+
+      $('prod-stat-total').textContent = s.total_products;
+      $('prod-stat-units').textContent = formatNumber(s.total_stock_units, 0);
+      $('prod-stat-cost-value').textContent = formatCurrency(s.total_cost_value);
+      $('prod-stat-sale-value').textContent = formatCurrency(s.total_sale_value);
+
+      populateProdCategoryFilterSelect();
+      renderSidebarProdCategories();
+      renderProdCategoryExplorer();
+      syncProductsNavActive();
+
+      if (state.module === 'products') {
+        const titles = {
+          '': 'Satış Ürünleri',
+          ok: 'Stokta Olan Ürünler',
+          low: 'Kritik / Azalan Ürünler',
+          out: 'Stokta Olmayan Ürünler',
+        };
+        const activeCat = getProdCatById(state.prodCategoryId);
+        const baseTitle = titles[state.prodStockState] || 'Satış Ürünleri';
+        $('page-title').textContent = activeCat ? activeCat.name : baseTitle;
+        const pathLabel = activeCat ? `${activeCat.full_path.replace(/ > /g, ' › ')} • ` : '';
+        const filteredSaleVal = state.products.reduce((acc, p) => acc + Number(p.stock_sale_value || 0), 0);
+        $('page-subtitle').textContent = `${pathLabel}${data.total} ürün • Satış değeri ${formatCurrency(filteredSaleVal)}`;
+      }
+
+      renderProducts();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  function populateProdCategoryFilterSelect() {
+    const sel = $('prod-category-filter');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Tüm Ürün Kategorileri</option>';
+    (state.productCategories || []).forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = String(c.id);
+      const prefix =
+        c.depth === 0 ? '' : c.depth === 1 ? '  ↳ ' : c.depth === 2 ? '      ↳ ' : '          • ';
+      opt.textContent = `${prefix}${c.name} (${c.product_count ?? 0})`;
+      sel.appendChild(opt);
+    });
+    sel.value = state.prodCategoryId ? String(state.prodCategoryId) : '';
+  }
+
+  function renderSidebarProdCategories() {
+    const wrap = $('sidebar-prod-categories');
+    if (!wrap) return;
+    const roots = getProdCatChildren(null);
+    if (!roots.length) {
+      wrap.innerHTML =
+        '<div style="padding: 6px 10px; font-size: 12.5px; color: var(--text-muted);">Kategori yok</div>';
+      return;
+    }
+
+    function renderNode(cat) {
+      const children = getProdCatChildren(cat.id);
+      const hasKids = children.length > 0;
+      const expanded = state.prodExpandedCatIds.has(cat.id);
+      const isActive = state.prodCategoryId === cat.id;
+      const dotSize = cat.depth >= 2 ? 'width:6px; height:6px;' : '';
+
+      return `
+        <div class="cat-tree-node">
+          <div class="cat-tree-row">
+            ${
+              hasKids
+                ? `<button type="button" class="cat-tree-toggle ${expanded ? 'is-expanded' : ''}" data-pcat-toggle="${cat.id}" aria-label="${escapeHtml(cat.name)} alt kategorilerini aç/kapat" aria-expanded="${expanded}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>`
+                : '<span class="cat-tree-toggle-spacer" aria-hidden="true"></span>'
+            }
+            <button type="button" class="cat-tree-btn depth-${Math.min(cat.depth, 3)} ${isActive ? 'active' : ''}" data-prod-cat-id="${cat.id}" title="${escapeHtml(cat.full_path)}">
+              <span class="cat-tree-btn-left">
+                <span class="tag-dot" style="background:${escapeHtml(cat.color || '#0f766e')}; ${dotSize}"></span>
+                <span class="cat-tree-label">${escapeHtml(cat.name)}</span>
+              </span>
+              <span class="nav-count">${cat.product_count ?? 0}</span>
+            </button>
+          </div>
+          ${
+            hasKids && expanded
+              ? `<div class="cat-tree-children">${children.map(renderNode).join('')}</div>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    wrap.innerHTML = `<div class="cat-tree-list">${roots.map(renderNode).join('')}</div>`;
+
+    wrap.querySelectorAll('[data-pcat-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(btn.dataset.pcatToggle);
+        if (state.prodExpandedCatIds.has(id)) state.prodExpandedCatIds.delete(id);
+        else state.prodExpandedCatIds.add(id);
+        renderSidebarProdCategories();
+      });
+    });
+
+    wrap.querySelectorAll('[data-prod-cat-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.prodCatId);
+        if (state.prodCategoryId === id) {
+          selectProdCategory(null, { fromSidebar: true });
+        } else {
+          selectProdCategory(id, { fromSidebar: true });
+        }
+      });
+    });
+  }
+
+  function renderProdCategoryExplorer() {
+    const rootWrap = $('prod-root-tabs');
+    const crumbWrap = $('prod-cat-breadcrumb');
+    const pillsWrap = $('prod-subcat-pills');
+    if (!rootWrap || !crumbWrap || !pillsWrap) return;
+
+    const roots = getProdCatChildren(null);
+    const activeCat = getProdCatById(state.prodCategoryId);
+    const activeAncestors = activeCat ? getProdCatAncestors(activeCat.id) : [];
+    const activeRootId = activeAncestors.length ? activeAncestors[0].id : null;
+    const totalAll = state.prodSummary?.total_products ?? 0;
+
+    rootWrap.innerHTML = `
+      <button type="button" class="cat-root-tab ${!state.prodCategoryId ? 'active' : ''}" data-pexplorer-cat="">
+        <span>Tümü</span>
+        <span class="cat-root-count">${totalAll}</span>
+      </button>
+      ${roots
+        .map(
+          (r) => `
+          <button type="button" class="cat-root-tab ${activeRootId === r.id ? 'active' : ''}" data-pexplorer-cat="${r.id}">
+            <span class="tag-dot" style="background:${escapeHtml(r.color || '#0f766e')};"></span>
+            <span>${escapeHtml(r.name)}</span>
+            <span class="cat-root-count">${r.product_count ?? 0}</span>
+          </button>
+        `
+        )
+        .join('')}
+    `;
+
+    if (activeCat) {
+      crumbWrap.classList.remove('hidden');
+      crumbWrap.innerHTML = `
+        <button type="button" class="cat-crumb-btn" data-pexplorer-cat="">Tümü</button>
+        ${activeAncestors
+          .map((anc, idx) => {
+            const isLast = idx === activeAncestors.length - 1;
+            return `
+              <span class="cat-crumb-sep">›</span>
+              <button type="button" class="cat-crumb-btn ${isLast ? 'is-current' : ''}" ${isLast ? 'disabled' : `data-pexplorer-cat="${anc.id}"`}>${escapeHtml(anc.name)}</button>
+            `;
+          })
+          .join('')}
+      `;
+
+      const children = getProdCatChildren(activeCat.id);
+      let pillNodes = [];
+      let parentBackNode = null;
+      if (children.length) {
+        pillNodes = children;
+      } else if (activeCat.parent_id) {
+        parentBackNode = getProdCatById(activeCat.parent_id);
+        pillNodes = getProdCatChildren(activeCat.parent_id);
+      }
+
+      if (pillNodes.length) {
+        pillsWrap.classList.remove('hidden');
+        pillsWrap.innerHTML = `
+          ${
+            parentBackNode
+              ? `<button type="button" class="cat-subpill" data-pexplorer-cat="${parentBackNode.id}">
+                  <span>Tümü (${escapeHtml(parentBackNode.name)})</span>
+                </button>`
+              : ''
+          }
+          ${pillNodes
+            .map(
+              (n) => `
+              <button type="button" class="cat-subpill ${state.prodCategoryId === n.id ? 'active' : ''}" data-pexplorer-cat="${n.id}">
+                <span class="tag-dot" style="background:${escapeHtml(n.color || '#0f766e')};"></span>
+                <span>${escapeHtml(n.name)}</span>
+                <span style="font-size:11px; opacity:0.75;" class="tabular">(${n.product_count ?? 0})</span>
+              </button>
+            `
+            )
+            .join('')}
+        `;
+      } else {
+        pillsWrap.classList.add('hidden');
+        pillsWrap.innerHTML = '';
+      }
+    } else {
+      crumbWrap.classList.add('hidden');
+      crumbWrap.innerHTML = '';
+      pillsWrap.classList.add('hidden');
+      pillsWrap.innerHTML = '';
+    }
+
+    $('prod-category-explorer')
+      .querySelectorAll('[data-pexplorer-cat]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.pexplorerCat;
+          selectProdCategory(val ? Number(val) : null);
+        });
+      });
+  }
+
+  function syncProductsNavActive() {
+    document.querySelectorAll('#products-nav .nav-item').forEach((btn) => {
+      btn.classList.toggle('active', !state.prodCategoryId && btn.dataset.prodFilter === state.prodStockState);
+    });
+    document.querySelectorAll('#products-summary-strip [data-prod-summary]').forEach((tile) => {
+      tile.classList.toggle('active', tile.dataset.prodSummary === state.prodStockState);
+    });
+  }
+
+  function updateProdDisplayToggleUI() {
+    if (!$('prod-view-table-btn')) return;
+    $('prod-view-table-btn').classList.toggle('active', state.prodDisplayMode === 'table');
+    $('prod-view-cards-btn').classList.toggle('active', state.prodDisplayMode === 'cards');
+  }
+
+  function renderProductCategoryDisplay(p) {
+    if (!p.category && !p.category_name) return '<span style="color:var(--text-muted)">—</span>';
+    const leafName = p.category_name || p.category;
+    const parts = p.category ? p.category.split(' > ') : [];
+    const parentTrail = parts.length > 1 ? parts.slice(0, -1).join(' › ') : '';
+    return `
+      <div title="${escapeHtml(p.category || leafName)}">
+        ${parentTrail ? `<div class="cat-cell-parent">${escapeHtml(parentTrail)}</div>` : ''}
+        <span class="tag-chip"><span class="tag-dot" style="background:${escapeHtml(p.category_color || '#0f766e')}"></span>${escapeHtml(leafName)}</span>
+      </div>
+    `;
+  }
+
+  function renderProducts() {
+    const container = $('products-container');
+    if (!container) return;
+
+    if (!state.products.length) {
+      const isFiltered = state.prodQ || state.prodCategoryId || state.prodStockState;
+      container.innerHTML = `
+        <div class="empty-state">
+          <h2>${isFiltered ? 'Eşleşen satış ürünü bulunamadı' : 'Henüz satış ürünü eklenmedi'}</h2>
+          <p>${
+            isFiltered
+              ? 'Arama veya kategori filtresini temizleyerek diğer ürünleri görebilirsiniz.'
+              : 'Sabun, şampuan, yağ/balm, renkli kozmetik veya mist ürünlerinizi ekleyin; kullandığı ham maddeleri bağlayarak maliyetini ve ham madde stok düşümlerini otomatik yönetin.'
+          }</p>
+          <button id="empty-new-product-btn" class="btn btn-primary">+ Yeni Satış Ürünü Ekle</button>
+        </div>
+      `;
+      $('empty-new-product-btn').addEventListener('click', () => openProductModal());
+      return;
+    }
+
+    if (state.prodDisplayMode === 'cards') {
+      container.innerHTML = `
+        <div class="cards-grid">
+          ${state.products
+            .map((p) => {
+              const profitCls = p.profit_per_unit >= 0 ? 'prod-profit-pos' : 'prod-profit-neg';
+              const ingSummary = p.ingredients.length
+                ? `${p.ingredients.length} malzeme (${p.ingredients
+                    .slice(0, 2)
+                    .map((i) => escapeHtml(i.material_name))
+                    .join(', ')}${p.ingredients.length > 2 ? '…' : ''})`
+                : 'Reçete eklenmedi';
+              return `
+                <article class="customer-card" data-product-id="${p.id}">
+                  <div class="card-head">
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</div>
+                      <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                        ${renderProductCategoryDisplay(p)}
+                        ${p.sku ? `<span class="cell-sub tabular">${escapeHtml(p.sku)}</span>` : ''}
+                      </div>
+                    </div>
+                    <span class="status-badge stock-badge-${p.stock_status}">${STOCK_STATUS_LABELS[p.stock_status]}</span>
+                  </div>
+
+                  <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; padding:10px; background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:8px;">
+                    <div>
+                      <div class="cell-sub">Maliyet</div>
+                      <strong class="tabular">${formatCurrency(p.unit_cost)}</strong>
+                    </div>
+                    <div>
+                      <div class="cell-sub">Satış Fiyatı</div>
+                      <strong class="tabular">${formatCurrency(p.sale_price)}</strong>
+                    </div>
+                    <div>
+                      <div class="cell-sub">Kâr</div>
+                      <strong class="tabular ${profitCls}">${formatCurrency(p.profit_per_unit)}</strong>
+                    </div>
+                  </div>
+
+                  <div class="card-contact">
+                    <div class="tabular">Hazır Stok: <strong>${formatNumber(p.stock_qty, 3)} ${escapeHtml(p.unit)}</strong>${p.max_producible_qty !== null ? ` • Üretilebilir: <strong>${p.max_producible_qty}</strong>` : ''}</div>
+                    <div class="cell-sub">${ingSummary}</div>
+                  </div>
+
+                  <div class="card-footer">
+                    <div class="stock-qty-actions">
+                      <button type="button" class="btn btn-primary btn-sm" data-quick-prod-act="${p.id}" data-prod-act="produce">+ Üret</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-quick-prod-act="${p.id}" data-prod-act="sale">Satış</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-quick-prod-act="${p.id}" data-prod-act="return_materials">İade</button>
+                    </div>
+                    <span class="tabular ${profitCls}" style="font-weight:600;">%${formatNumber(p.profit_margin_pct, 1)}</span>
+                  </div>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="surface-panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Satış Ürünü</th>
+                  <th>Kategori</th>
+                  <th>Kullanılan Malzemeler</th>
+                  <th>Hazır Stok</th>
+                  <th>Maliyet / Fiyat</th>
+                  <th>Stok &amp; Üretim</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.products
+                  .map((p) => {
+                    const profitCls = p.profit_per_unit >= 0 ? 'prod-profit-pos' : 'prod-profit-neg';
+                    const ingPreview = p.ingredients.length
+                      ? `<strong>${p.ingredients.length} malzeme</strong><div class="cell-sub">${p.ingredients
+                          .slice(0, 2)
+                          .map((i) => `${escapeHtml(i.material_name)} (${formatNumber(i.quantity, 2)} ${escapeHtml(i.unit)})`)
+                          .join(', ')}${p.ingredients.length > 2 ? ` +${p.ingredients.length - 2}` : ''}</div>`
+                      : '<span class="cell-sub">Reçete yok</span>';
+                    return `
+                      <tr data-product-id="${p.id}">
+                        <td>
+                          <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+                          <div class="cell-sub">${escapeHtml(p.sku || '—')}</div>
+                        </td>
+                        <td>${renderProductCategoryDisplay(p)}</td>
+                        <td>${ingPreview}</td>
+                        <td class="tabular">
+                          <div><strong>${formatNumber(p.stock_qty, 3)}</strong> ${escapeHtml(p.unit)}</div>
+                          ${
+                            p.max_producible_qty !== null
+                              ? `<div class="cell-sub">Ham maddeden maks: ${p.max_producible_qty}</div>`
+                              : ''
+                          }
+                        </td>
+                        <td class="tabular">
+                          <div><strong>${formatCurrency(p.sale_price)}</strong> <span class="cell-sub">satış</span></div>
+                          <div class="cell-sub">Maliyet: ${formatCurrency(p.unit_cost)} • <span class="${profitCls}" style="font-weight:600;">${formatCurrency(p.profit_per_unit)} (%${formatNumber(p.profit_margin_pct, 0)})</span></div>
+                        </td>
+                        <td>
+                          <div class="stock-qty-actions">
+                            <button type="button" class="btn btn-primary btn-sm" data-quick-prod-act="${p.id}" data-prod-act="produce" title="Üretim yap ve ham maddeleri stoktan düş">+ Üret</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-quick-prod-act="${p.id}" data-prod-act="sale" title="Satış kaydet">Satış</button>
+                            <button type="button" class="btn btn-ghost btn-sm" data-quick-prod-act="${p.id}" data-prod-act="return_materials" title="Üretimi iptal et / ham maddeleri stoğa geri ekle">İade</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    container.querySelectorAll('[data-product-id]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        openProductDrawer(Number(el.dataset.productId));
+      });
+    });
+
+    container.querySelectorAll('[data-quick-prod-act]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const prod = state.products.find((x) => x.id === Number(btn.dataset.quickProdAct));
+        if (prod) openProductStockModal(prod, btn.dataset.prodAct);
+      });
+    });
+
+    syncSelectedHighlights();
+  }
+
+  // Satış Ürünü Sağ Split-Pane Detay Paneli
+  async function openProductDrawer(productId) {
+    try {
+      const p = await api(`/api/products/${productId}`);
+      $('customer-drawer').classList.add('hidden');
+      $('material-drawer').classList.add('hidden');
+      state.activeCustomer = null;
+      state.activeMaterial = null;
+      state.activeProduct = p;
+      renderProductDrawer(p);
+      $('product-drawer').classList.remove('hidden');
+      syncDrawerState();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  function renderProductDrawer(p) {
+    $('drawer-product-name').textContent = p.name;
+    const catPretty = p.category ? p.category.replace(/ > /g, ' › ') : '';
+    $('drawer-product-sub').textContent = [p.sku, catPretty].filter(Boolean).join(' • ') || 'Satış Ürünü';
+
+    const profitCls = p.profit_per_unit >= 0 ? 'prod-profit-pos' : 'prod-profit-neg';
+    const body = $('product-drawer-body');
+    body.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-family:var(--font-display); font-size:26px; font-weight:700; line-height:1.1;" class="tabular">
+            ${formatNumber(p.stock_qty, 3)} <span style="font-size:15px; font-weight:600; color:var(--text-secondary);">${escapeHtml(p.unit)}</span>
+          </div>
+          <div class="cell-sub tabular">
+            Satış Fiyatı: <strong>${formatCurrency(p.sale_price)}</strong> • Maliyet: <strong>${formatCurrency(p.unit_cost)}</strong> • Kâr: <strong class="${profitCls}">${formatCurrency(p.profit_per_unit)} (%${formatNumber(p.profit_margin_pct, 1)})</strong>
+          </div>
+        </div>
+        <span class="status-badge stock-badge-${p.stock_status}">${STOCK_STATUS_LABELS[p.stock_status]}</span>
+      </div>
+
+      <div class="quick-actions-row">
+        <button id="drawer-prod-produce-btn" class="btn btn-primary btn-sm">+ Üretim Yap</button>
+        <button id="drawer-prod-sale-btn" class="btn btn-secondary btn-sm">₺ Satış Yap</button>
+        <button id="drawer-prod-return-btn" class="btn btn-secondary btn-sm">↩ İptal / Ham Madde İade</button>
+        <button id="drawer-prod-adjust-btn" class="btn btn-ghost btn-sm">Sayım</button>
+        <button id="drawer-prod-delete-btn" class="btn btn-danger-soft btn-sm">Sil</button>
+      </div>
+
+      <div>
+        <h3 class="drawer-section-title">Fiyat &amp; Maliyet Özeti</h3>
+        <div class="info-grid">
+          <div>
+            <div class="info-item-label">Kategori</div>
+            <div class="info-item-value">${escapeHtml(catPretty || '—')}</div>
+          </div>
+          <div>
+            <div class="info-item-label">SKU</div>
+            <div class="info-item-value tabular">${escapeHtml(p.sku || '—')}</div>
+          </div>
+          <div>
+            <div class="info-item-label">Malzeme + Ek Maliyet</div>
+            <div class="info-item-value tabular">${formatCurrency(p.materials_cost)} + ${formatCurrency(p.extra_cost)} = <strong>${formatCurrency(p.unit_cost)}</strong></div>
+          </div>
+          <div>
+            <div class="info-item-label">Ham Maddeden Üretilebilir</div>
+            <div class="info-item-value tabular">${p.max_producible_qty !== null ? `${p.max_producible_qty} ${escapeHtml(p.unit)}` : 'Reçete eklenmedi'}</div>
+          </div>
+          <div>
+            <div class="info-item-label">Hazır Stok Maliyeti</div>
+            <div class="info-item-value tabular">${formatCurrency(p.stock_cost_value)}</div>
+          </div>
+          <div>
+            <div class="info-item-label">Hazır Stok Satış Değeri</div>
+            <div class="info-item-value tabular"><strong>${formatCurrency(p.stock_sale_value)}</strong></div>
+          </div>
+          ${
+            p.notes
+              ? `<div class="info-item-full"><div class="info-item-label">Açıklama</div><div class="info-item-value">${escapeHtml(p.notes)}</div></div>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div>
+        <h3 class="drawer-section-title">Kullanılan Malzemeler / Reçete (${p.ingredients.length})</h3>
+        ${
+          p.ingredients.length
+            ? `
+          <div style="overflow-x:auto;">
+            <table class="prod-bom-table">
+              <thead>
+                <tr>
+                  <th>Ham Madde / Ambalaj</th>
+                  <th>1 Birim İçin</th>
+                  <th>Depo Stoku</th>
+                  <th style="text-align:right;">Maliyet</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${p.ingredients
+                  .map(
+                    (i) => `
+                    <tr>
+                      <td>
+                        <div style="font-weight:600;">${escapeHtml(i.material_name)}</div>
+                        ${i.material_sku ? `<div class="cell-sub tabular">Kod: ${escapeHtml(i.material_sku)}</div>` : ''}
+                      </td>
+                      <td class="tabular">${formatNumber(i.quantity, 3)} ${escapeHtml(i.unit)}</td>
+                      <td class="tabular">${formatNumber(i.material_stock_qty, 3)} ${escapeHtml(i.material_unit)}</td>
+                      <td class="tabular" style="text-align:right; font-weight:600;">${formatCurrency(i.ingredient_cost)}</td>
+                    </tr>
+                  `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `
+            : '<div style="font-size:13px; color:var(--text-muted);">Bu ürüne henüz ham madde/ambalaj reçetesi bağlanmadı. Düzenle butonundan malzeme ekleyebilirsiniz.</div>'
+        }
+      </div>
+
+      <div>
+        <h3 class="drawer-section-title">Üretim &amp; Satış Hareketleri (${(p.movements || []).length})</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${
+            p.movements && p.movements.length
+              ? p.movements
+                  .map((mv) => {
+                    const pillCls =
+                      mv.action_type === 'produce'
+                        ? 'movement-pill-in'
+                        : mv.action_type === 'sale' || mv.action_type === 'return_materials'
+                          ? 'movement-pill-out'
+                          : 'movement-pill-adjust';
+                    const sign = mv.action_type === 'produce' ? '+' : mv.action_type === 'adjust' ? '=' : '-';
+                    return `
+                      <div class="note-card">
+                        <div class="note-meta">
+                          <span class="tag-chip ${pillCls}">${PROD_ACTION_LABELS[mv.action_type] || mv.action_type}</span>
+                          <span class="tabular">${escapeHtml(mv.author_name)} • ${formatDateTime(mv.created_at)}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                          <strong class="tabular">${sign}${formatNumber(mv.quantity, 3)} ${escapeHtml(p.unit)}</strong>
+                          <span class="cell-sub tabular">${formatNumber(mv.previous_qty, 3)} → <strong>${formatNumber(mv.new_qty, 3)} ${escapeHtml(p.unit)}</strong></span>
+                        </div>
+                        ${
+                          mv.affected_raw_materials
+                            ? `<div class="cell-sub" style="color:var(--accent-text); margin-top:2px;">${
+                                mv.action_type === 'return_materials'
+                                  ? 'Ham madde stoklarına geri eklendi'
+                                  : 'Ham madde stoklarından otomatik düşüldü'
+                              }</div>`
+                            : ''
+                        }
+                        ${mv.note ? `<div class="note-content" style="color:var(--text-secondary);">${escapeHtml(mv.note)}</div>` : ''}
+                      </div>
+                    `;
+                  })
+                  .join('')
+              : '<div style="font-size:13px; color:var(--text-muted);">Henüz üretim veya satış hareketi yok.</div>'
+          }
+        </div>
+      </div>
+    `;
+
+    $('drawer-prod-produce-btn').addEventListener('click', () => openProductStockModal(p, 'produce'));
+    $('drawer-prod-sale-btn').addEventListener('click', () => openProductStockModal(p, 'sale'));
+    $('drawer-prod-return-btn').addEventListener('click', () => openProductStockModal(p, 'return_materials'));
+    $('drawer-prod-adjust-btn').addEventListener('click', () => openProductStockModal(p, 'adjust'));
+    $('drawer-prod-delete-btn').addEventListener('click', async () => {
+      if (!confirm(`"${p.name}" satış ürününü kalıcı olarak silmek istiyor musunuz?`)) return;
+      try {
+        await api(`/api/products/${p.id}`, { method: 'DELETE' });
+        toast('Satış ürünü silindi.');
+        closeProductDrawer();
+        await refreshCurrentContext();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+  }
+
+  function closeProductDrawer() {
+    $('product-drawer').classList.add('hidden');
+    state.activeProduct = null;
+    syncDrawerState();
+  }
+
+  // 4 Seviyeli Ürün Kategori Seçici (#product-modal içi)
+  function syncProdCatPreview() {
+    const l1 = $('pf-cat-l1')?.value || '';
+    const l2 = $('pf-cat-l2')?.value || '';
+    const l3 = !$('pf-cat-l3-group')?.classList.contains('hidden') ? $('pf-cat-l3')?.value || '' : '';
+    const l4 = !$('pf-cat-l4-group')?.classList.contains('hidden') ? $('pf-cat-l4')?.value || '' : '';
+    const finalId = l4 || l3 || l2 || l1 || '';
+    if ($('pf-category-id')) $('pf-category-id').value = finalId;
+
+    const preview = $('pf-cat-preview');
+    if (!preview) return;
+    const cat = getProdCatById(finalId);
+    if (!cat) {
+      preview.classList.add('hidden');
+      preview.innerHTML = '';
+      return;
+    }
+    preview.classList.remove('hidden');
+    preview.innerHTML = `
+      <span class="tag-dot" style="background:${escapeHtml(cat.color || '#0f766e')}"></span>
+      <span>Seçili kategori: <strong>${escapeHtml(cat.full_path.replace(/ > /g, ' › '))}</strong></span>
+    `;
+  }
+
+  function populateProdCatLevel(level, parentId, selectedVal = '') {
+    const sel = $(`pf-cat-l${level}`);
+    const grp = $(`pf-cat-l${level}-group`);
+    if (!sel) return;
+
+    const children = parentId ? getProdCatChildren(parentId) : [];
+    if (!parentId || !children.length) {
+      if (level === 2) {
+        sel.innerHTML = `<option value="">${parentId ? 'Alt kategori yok' : 'Önce ana kategori seçin...'}</option>`;
+        sel.disabled = true;
+        sel.value = '';
+      } else if (grp) {
+        grp.classList.add('hidden');
+        sel.innerHTML = '<option value="">Seçiniz...</option>';
+        sel.value = '';
+      }
+      if (level < 4) populateProdCatLevel(level + 1, '', '');
+      syncProdCatPreview();
+      return;
+    }
+
+    if (level === 2) sel.disabled = false;
+    else if (grp) grp.classList.remove('hidden');
+
+    const placeholder =
+      level === 2 ? 'Alt kategori seçin...' : level === 3 ? 'Grup seçin (opsiyonel)...' : 'Seri seçin (opsiyonel)...';
+    sel.innerHTML =
+      `<option value="">${placeholder}</option>` +
+      children.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+    sel.value = selectedVal && children.some((c) => String(c.id) === String(selectedVal)) ? String(selectedVal) : '';
+
+    if (level < 4) populateProdCatLevel(level + 1, sel.value, '');
+    syncProdCatPreview();
+  }
+
+  function populateProductCategoryPicker(selectedCatId = null) {
+    const l1Sel = $('pf-cat-l1');
+    if (!l1Sel) return;
+    const roots = getProdCatChildren(null);
+    l1Sel.innerHTML =
+      '<option value="">Ana kategori seçin...</option>' +
+      roots.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+
+    const targetId = selectedCatId !== null && selectedCatId !== undefined ? selectedCatId : $('pf-category-id')?.value;
+    const chain = targetId ? getProdCatAncestors(targetId) : [];
+    const l1Val = chain[0] ? String(chain[0].id) : '';
+    const l2Val = chain[1] ? String(chain[1].id) : '';
+    const l3Val = chain[2] ? String(chain[2].id) : '';
+    const l4Val = chain[3] ? String(chain[3].id) : '';
+
+    l1Sel.value = l1Val;
+    populateProdCatLevel(2, l1Val, l2Val);
+    if (l2Val) populateProdCatLevel(3, l2Val, l3Val);
+    if (l3Val) populateProdCatLevel(4, l3Val, l4Val);
+    syncProdCatPreview();
+  }
+
+  // Ürün Modalı BOM Reçete Satırları & Canlı Maliyet Hesabı
+  function addProductIngredientRow(ing = null) {
+    const list = $('pf-ingredients-list');
+    const row = document.createElement('div');
+    row.className = 'prod-bom-row';
+    const selMatId = ing ? ing.material_id : '';
+    const qtyVal = ing ? ing.quantity : '';
+    const unitVal = ing ? ing.unit : 'gr';
+
+    row.innerHTML = `
+      <select class="select pf-ing-mat" aria-label="Ham madde seçin">${buildBomMaterialOptionsHtml(selMatId)}</select>
+      <input type="number" step="any" min="0" class="input pf-ing-qty" placeholder="Miktar" value="${qtyVal}" aria-label="Miktar" />
+      <select class="select pf-ing-unit" aria-label="Birim">
+        <option value="gr" ${unitVal === 'gr' ? 'selected' : ''}>gr</option>
+        <option value="kg" ${unitVal === 'kg' ? 'selected' : ''}>kg</option>
+        <option value="ml" ${unitVal === 'ml' ? 'selected' : ''}>ml</option>
+        <option value="litre" ${unitVal === 'litre' ? 'selected' : ''}>litre</option>
+        <option value="adet" ${unitVal === 'adet' ? 'selected' : ''}>adet</option>
+        <option value="kutu" ${unitVal === 'kutu' ? 'selected' : ''}>kutu</option>
+        <option value="metre" ${unitVal === 'metre' ? 'selected' : ''}>metre</option>
+      </select>
+      <div class="prod-bom-cost pf-ing-cost">₺0,00</div>
+      <button type="button" class="btn btn-ghost btn-icon pf-ing-del" title="Malzemeyi kaldır" aria-label="Malzemeyi kaldır">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    `;
+
+    const matSel = row.querySelector('.pf-ing-mat');
+    const qtyInput = row.querySelector('.pf-ing-qty');
+    const unitSel = row.querySelector('.pf-ing-unit');
+
+    matSel.addEventListener('change', () => {
+      const mat = (state.allMaterialsCache || []).find((m) => m.id === Number(matSel.value));
+      if (mat) {
+        const u = String(mat.unit || 'kg').toLowerCase();
+        if (u === 'kg') unitSel.value = 'gr';
+        else if (u === 'litre') unitSel.value = 'ml';
+        else if (Array.from(unitSel.options).some((o) => o.value === u)) unitSel.value = u;
+        if (!qtyInput.value) {
+          qtyInput.value = u === 'adet' || u === 'kutu' ? '1' : '50';
+        }
+      }
+      recalcProductModalCosts();
+    });
+    qtyInput.addEventListener('input', recalcProductModalCosts);
+    unitSel.addEventListener('change', recalcProductModalCosts);
+    row.querySelector('.pf-ing-del').addEventListener('click', () => {
+      row.remove();
+      recalcProductModalCosts();
+    });
+
+    list.appendChild(row);
+    recalcProductModalCosts();
+  }
+
+  function recalcProductModalCosts() {
+    let matCostTotal = 0;
+    document.querySelectorAll('#pf-ingredients-list .prod-bom-row').forEach((row) => {
+      const matId = Number(row.querySelector('.pf-ing-mat').value || 0);
+      const qty = Number(row.querySelector('.pf-ing-qty').value || 0);
+      const unit = row.querySelector('.pf-ing-unit').value;
+      const costEl = row.querySelector('.pf-ing-cost');
+
+      const mat = (state.allMaterialsCache || []).find((m) => m.id === matId);
+      if (!mat || qty <= 0) {
+        costEl.textContent = '₺0,00';
+        costEl.style.color = '';
+        return;
+      }
+      const inMatUnit = convertIngQtyJs(qty, unit, mat.unit);
+      if (inMatUnit === null) {
+        costEl.textContent = 'Birim uyumsuz';
+        costEl.style.color = 'var(--danger)';
+        return;
+      }
+      const rowCost = inMatUnit * Number(mat.unit_cost || 0);
+      matCostTotal += rowCost;
+      costEl.textContent = formatCurrency(rowCost);
+      costEl.style.color = '';
+    });
+
+    const extraCost = Number($('pf-extra-cost').value || 0);
+    const salePrice = Number($('pf-sale-price').value || 0);
+    const totalUnitCost = matCostTotal + extraCost;
+    const profit = salePrice - totalUnitCost;
+    const margin = salePrice > 0 ? (profit / salePrice) * 100 : 0;
+
+    $('pf-live-mat-cost').textContent = formatCurrency(matCostTotal);
+    $('pf-live-unit-cost').textContent = formatCurrency(totalUnitCost);
+    $('pf-live-profit').textContent = formatCurrency(profit);
+    $('pf-live-profit').className = `prod-cost-val tabular ${profit >= 0 ? 'prod-profit-pos' : 'prod-profit-neg'}`;
+    $('pf-live-margin').textContent = `%${formatNumber(margin, 1)}`;
+    $('pf-live-margin').className = `prod-cost-val tabular ${profit >= 0 ? 'prod-profit-pos' : 'prod-profit-neg'}`;
+  }
+
+  function collectProductIngredients() {
+    const out = [];
+    document.querySelectorAll('#pf-ingredients-list .prod-bom-row').forEach((row) => {
+      const mid = Number(row.querySelector('.pf-ing-mat').value || 0);
+      const qty = Number(row.querySelector('.pf-ing-qty').value || 0);
+      const unit = row.querySelector('.pf-ing-unit').value;
+      if (mid > 0 && qty > 0) {
+        out.push({ material_id: mid, quantity: qty, unit });
+      }
+    });
+    return out;
+  }
+
+  async function openProductModal(product = null) {
+    closeMobileSidebar();
+    try {
+      const tasks = [ensureMaterialsCacheForBom()];
+      if (!state.productCategories || !state.productCategories.length) {
+        tasks.push(
+          api('/api/product-categories').then((cats) => {
+            state.productCategories = cats;
+            ensureDefaultExpandedProdCategories();
+          })
+        );
+      }
+      await Promise.all(tasks);
+    } catch (err) {
+      toast(err.message, true);
+      return;
+    }
+
+    $('product-modal-title').textContent = product ? 'Satış Ürününü Düzenle' : 'Yeni Satış Ürünü';
+    $('pf-id').value = product ? product.id : '';
+    $('pf-name').value = product ? product.name : '';
+    $('pf-sku').value = product ? product.sku : '';
+    populateProductCategoryPicker(product ? product.category_id : state.prodCategoryId || '');
+    $('pf-sale-price').value = product ? product.sale_price : '0';
+    $('pf-extra-cost').value = product ? product.extra_cost : '0';
+    $('pf-unit').value = product ? product.unit : 'adet';
+    $('pf-min-stock').value = product ? product.min_stock : '0';
+    $('pf-stock-qty').value = product ? product.stock_qty : '0';
+    $('pf-deduct-rm').checked = false;
+    $('pf-qty-section').classList.toggle('hidden', Boolean(product));
+    $('pf-notes').value = product ? product.notes : '';
+
+    const list = $('pf-ingredients-list');
+    list.innerHTML = '';
+    if (product && product.ingredients && product.ingredients.length) {
+      product.ingredients.forEach((ing) => addProductIngredientRow(ing));
+    } else {
+      addProductIngredientRow();
+    }
+    recalcProductModalCosts();
+
+    $('product-modal').classList.remove('hidden');
+    setTimeout(() => $('pf-name').focus(), 40);
+  }
+
+  // Üretim / Satış / İade & Canlı Ham Madde Stok Etkisi Modalı
+  let activeStockActionProduct = null;
+
+  async function openProductStockModal(product, defaultAction = 'produce') {
+    try {
+      const fresh = await api(`/api/products/${product.id}`);
+      activeStockActionProduct = fresh;
+    } catch {
+      activeStockActionProduct = product;
+    }
+    const p = activeStockActionProduct;
+    $('ps-product-id').value = String(p.id);
+    $('ps-product-banner').innerHTML = `
+      <strong>${escapeHtml(p.name)}</strong>
+      <div class="cell-sub tabular" style="margin-top:2px;">
+        Mevcut Ürün Stoğu: <strong>${formatNumber(p.stock_qty, 3)} ${escapeHtml(p.unit)}</strong> • Birim Maliyet: ${formatCurrency(p.unit_cost)} • Satış: ${formatCurrency(p.sale_price)}
+      </div>
+    `;
+    $('ps-action-type').value = defaultAction;
+    $('ps-quantity').value = defaultAction === 'adjust' ? String(p.stock_qty) : '1';
+    $('ps-note').value = '';
+    syncProductStockActionUI();
+    $('product-stock-modal').classList.remove('hidden');
+    setTimeout(() => $('ps-quantity').focus(), 40);
+  }
+
+  function syncProductStockActionUI() {
+    const action = $('ps-action-type').value;
+    const p = activeStockActionProduct;
+    const affectWrap = $('ps-affect-rm-wrap');
+    const affectChk = $('ps-affect-rm');
+    const affectLbl = $('ps-affect-rm-label');
+    const qtyLbl = $('ps-qty-label');
+    const hasBom = Boolean(p && p.ingredients && p.ingredients.length);
+
+    if (action === 'produce') {
+      qtyLbl.textContent = `Üretilen Miktar (${p ? p.unit : 'adet'})`;
+      affectWrap.classList.toggle('hidden', !hasBom);
+      affectChk.checked = hasBom;
+      affectLbl.textContent = 'Reçetedeki ham maddeleri ve ambalajları Ham Madde Stoktan otomatik düş';
+    } else if (action === 'return_materials') {
+      qtyLbl.textContent = `İptal / İade Miktarı (${p ? p.unit : 'adet'})`;
+      affectWrap.classList.toggle('hidden', !hasBom);
+      affectChk.checked = hasBom;
+      affectLbl.textContent = 'Reçetedeki ham maddeleri ve ambalajları Ham Madde Stoğuna geri ekle (+)';
+    } else if (action === 'sale') {
+      qtyLbl.textContent = `Satılan Miktar (${p ? p.unit : 'adet'})`;
+      affectWrap.classList.toggle('hidden', !hasBom);
+      affectChk.checked = false;
+      affectLbl.textContent = 'Ham maddelerden direkt düş (sipariş üzerine üretim/satış)';
+    } else {
+      qtyLbl.textContent = `Yeni Toplam Ürün Stoğu (${p ? p.unit : 'adet'})`;
+      affectWrap.classList.add('hidden');
+      affectChk.checked = false;
+    }
+    renderProductStockImpactPreview();
+  }
+
+  function renderProductStockImpactPreview() {
+    const box = $('ps-impact-preview');
+    const p = activeStockActionProduct;
+    const action = $('ps-action-type').value;
+    const qty = Number($('ps-quantity').value || 0);
+    const affect = $('ps-affect-rm').checked;
+
+    if (!p || !p.ingredients || !p.ingredients.length || !affect || action === 'adjust' || qty <= 0) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+
+    const isRestore = action === 'return_materials';
+    // Aynı ham madde birden fazla satırda varsa topla
+    const agg = new Map();
+    p.ingredients.forEach((ing) => {
+      const needMat = Number(ing.qty_in_material_unit || 0) * qty;
+      const key = ing.material_id || ing.material_name;
+      if (!agg.has(key)) {
+        agg.set(key, {
+          name: ing.material_name,
+          unit: ing.material_unit,
+          stock: Number(ing.material_stock_qty || 0),
+          delta: 0,
+        });
+      }
+      agg.get(key).delta += needMat;
+    });
+
+    const rowsHtml = Array.from(agg.values())
+      .map((item) => {
+        const deltaR = Math.round(item.delta * 1000) / 1000;
+        const after = isRestore
+          ? Math.round((item.stock + deltaR) * 1000) / 1000
+          : Math.round((item.stock - deltaR) * 1000) / 1000;
+        const isShort = !isRestore && item.stock + 1e-6 < deltaR;
+        return `
+          <div class="prod-impact-row ${isShort ? 'is-short' : ''}">
+            <span style="font-weight:600;">${escapeHtml(item.name)}</span>
+            <span class="tabular">
+              ${formatNumber(item.stock, 3)} → <strong>${formatNumber(Math.max(0, after), 3)} ${escapeHtml(item.unit)}</strong>
+              <span class="${isRestore ? 'prod-impact-delta-in' : 'prod-impact-delta-out'}">
+                (${isRestore ? '+' : '-'}${formatNumber(deltaR, 3)} ${escapeHtml(item.unit)})
+              </span>
+              ${isShort ? '<span style="color:var(--danger); font-weight:700;"> • Yetersiz!</span>' : ''}
+            </span>
+          </div>
+        `;
+      })
+      .join('');
+
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <div class="prod-impact-title">
+        ${isRestore ? 'Ham Madde Stoğuna Geri Eklenecek Malzemeler (+)' : 'Ham Madde Stoktan Düşülecek Malzemeler (-)'}
+      </div>
+      ${rowsHtml}
+    `;
+  }
+
+  // Satış Ürünleri Kategori Yönetimi Modalı (4 Seviye Destekli)
+  function populateProdCatParentSelect(excludeCatId = null, selectedParentId = '') {
+    const sel = $('prod-cat-parent-select');
+    if (!sel) return;
+    const excluded = excludeCatId ? getProdCatDescendantIds(excludeCatId) : new Set();
+    sel.innerHTML = '<option value="">— Ana Kategori (En Üst Seviye) —</option>';
+    (state.productCategories || []).forEach((c) => {
+      if (excluded.has(c.id)) return;
+      if (c.depth >= 3) return; // En fazla 4 seviye
+      const opt = document.createElement('option');
+      opt.value = String(c.id);
+      const indent = c.depth === 0 ? '' : c.depth === 1 ? '  ↳ ' : '      ↳ ';
+      opt.textContent = `${indent}${c.full_path.replace(/ > /g, ' › ')}`;
+      sel.appendChild(opt);
+    });
+    sel.value = selectedParentId ? String(selectedParentId) : '';
+  }
+
+  function resetProdCatForm(presetParentId = '') {
+    $('prod-cat-edit-id').value = '';
+    $('prod-cat-name-input').value = '';
+    populateProdCatParentSelect(null, presetParentId);
+    const parent = presetParentId ? getProdCatById(presetParentId) : null;
+    $('prod-cat-color-input').value = parent ? parent.color || '#0f766e' : '#0f766e';
+    $('save-prod-cat-btn').textContent = '+ Ekle';
+    $('cancel-prod-cat-edit-btn').classList.add('hidden');
+  }
+
+  async function openProdCategoryModal() {
+    closeMobileSidebar();
+    try {
+      state.productCategories = await api('/api/product-categories');
+      ensureDefaultExpandedProdCategories();
+      resetProdCatForm();
+      renderProdCategoryManageList();
+      $('prod-category-modal').classList.remove('hidden');
+      setTimeout(() => $('prod-cat-name-input').focus(), 40);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  function renderProdCategoryManageList() {
+    const wrap = $('prod-cat-manage-list');
+    const cats = state.productCategories || [];
+    if (!cats.length) {
+      wrap.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Henüz ürün kategorisi yok.</div>';
+      return;
+    }
+
+    wrap.innerHTML = cats
+      .map((c) => {
+        const depthCls = `depth-${Math.min(c.depth || 0, 3)}`;
+        const canAddSub = (c.depth || 0) < 3;
+        return `
+          <div class="cat-manage-item ${depthCls}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+              <span class="tag-dot" style="background:${escapeHtml(c.color)}"></span>
+              <div style="min-width:0;">
+                <div style="font-weight:${c.depth === 0 ? '700' : '600'}; font-size:${c.depth === 0 ? '13.5px' : '12.5px'};">
+                  ${escapeHtml(c.name)}
+                  <span style="font-size:11.5px; color:var(--text-muted); font-weight:500;">(${c.product_count ?? 0})</span>
+                </div>
+                ${c.depth >= 2 && c.parent_name ? `<div class="cell-sub">${escapeHtml(c.parent_name)}</div>` : ''}
+              </div>
+            </div>
+            <div class="cat-manage-actions">
+              ${
+                canAddSub
+                  ? `<button type="button" class="btn btn-ghost btn-sm" data-add-sub-pcat="${c.id}" title="Alt kategori ekle">+ Alt</button>`
+                  : ''
+              }
+              <button type="button" class="btn btn-ghost btn-sm" data-edit-prod-cat="${c.id}">Düzenle</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" data-del-prod-cat="${c.id}">Sil</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    wrap.querySelectorAll('[data-add-sub-pcat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        resetProdCatForm(Number(btn.dataset.addSubPcat));
+        $('prod-cat-name-input').focus();
+      });
+    });
+
+    wrap.querySelectorAll('[data-edit-prod-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = getProdCatById(btn.dataset.editProdCat);
+        if (!cat) return;
+        $('prod-cat-edit-id').value = String(cat.id);
+        populateProdCatParentSelect(cat.id, cat.parent_id || '');
+        $('prod-cat-name-input').value = cat.name;
+        $('prod-cat-color-input').value = cat.color || '#0f766e';
+        $('save-prod-cat-btn').textContent = 'Güncelle';
+        $('cancel-prod-cat-edit-btn').classList.remove('hidden');
+        $('prod-cat-name-input').focus();
+      });
+    });
+
+    wrap.querySelectorAll('[data-del-prod-cat]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const cat = getProdCatById(btn.dataset.delProdCat);
+        const childCount = cat ? getProdCatChildren(cat.id).length : 0;
+        const msg = childCount
+          ? `"${cat.name}" kategorisini ve altındaki ${childCount} alt kategoriyi silmek istiyor musunuz? (Mevcut satış ürünleri silinmez.)`
+          : `"${cat ? cat.name : 'Bu'}" ürün kategorisini silmek istiyor musunuz?`;
+        if (!confirm(msg)) return;
+        try {
+          await api(`/api/product-categories/${btn.dataset.delProdCat}`, { method: 'DELETE' });
+          toast('Ürün kategorisi silindi.');
+          state.productCategories = await api('/api/product-categories');
+          if (state.prodCategoryId && !getProdCatById(state.prodCategoryId)) state.prodCategoryId = null;
+          resetProdCatForm();
+          renderProdCategoryManageList();
+          renderSidebarProdCategories();
+          renderProdCategoryExplorer();
+          populateProdCategoryFilterSelect();
+          populateProductCategoryPicker();
+          if (state.module === 'products') await loadProducts();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    });
+  }
+
+  // Satış Ürünleri Olay Dinleyicileri
+  document.querySelectorAll('#products-nav .nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.prodStockState = btn.dataset.prodFilter;
+      state.prodCategoryId = null;
+      closeMobileSidebar();
+      loadProducts();
+    });
+  });
+
+  document.querySelectorAll('#products-summary-strip [data-prod-summary]').forEach((tile) => {
+    tile.addEventListener('click', () => {
+      state.prodStockState = tile.dataset.prodSummary;
+      loadProducts();
+    });
+  });
+
+  let prodSearchTimer = null;
+  $('prod-search-input').addEventListener('input', (e) => {
+    state.prodQ = e.target.value;
+    clearTimeout(prodSearchTimer);
+    prodSearchTimer = setTimeout(() => loadProducts(), 220);
+  });
+  $('prod-category-filter').addEventListener('change', (e) => {
+    selectProdCategory(e.target.value ? Number(e.target.value) : null);
+  });
+  $('prod-sort-select').addEventListener('change', (e) => {
+    state.prodSort = e.target.value;
+    loadProducts();
+  });
+
+  function setProdDisplayMode(mode) {
+    state.prodDisplayMode = mode;
+    try {
+      localStorage.setItem('harbor_prod_mode', mode);
+    } catch {}
+    updateProdDisplayToggleUI();
+    renderProducts();
+  }
+  $('prod-view-table-btn').addEventListener('click', () => setProdDisplayMode('table'));
+  $('prod-view-cards-btn').addEventListener('click', () => setProdDisplayMode('cards'));
+
+  function triggerProductsCsvExport() {
+    const params = buildProductParams();
+    window.location.href = `/api/products/export/csv?${params.toString()}`;
+  }
+  $('prod-export-btn').addEventListener('click', triggerProductsCsvExport);
+  $('mobile-prod-export-btn').addEventListener('click', () => {
+    closeMobileSidebar();
+    triggerProductsCsvExport();
+  });
+
+  $('new-product-btn').addEventListener('click', () => openProductModal());
+  $('drawer-product-edit-btn').addEventListener('click', () => {
+    if (state.activeProduct) openProductModal(state.activeProduct);
+  });
+  $('drawer-product-close-btn').addEventListener('click', closeProductDrawer);
+  $('product-drawer').addEventListener('click', (e) => {
+    if (e.target === $('product-drawer')) closeProductDrawer();
+  });
+
+  $('close-product-modal-btn').addEventListener('click', () => $('product-modal').classList.add('hidden'));
+  $('cancel-product-modal-btn').addEventListener('click', () => $('product-modal').classList.add('hidden'));
+  $('pf-add-ing-btn').addEventListener('click', () => addProductIngredientRow());
+  $('pf-sale-price').addEventListener('input', recalcProductModalCosts);
+  $('pf-extra-cost').addEventListener('input', recalcProductModalCosts);
+
+  $('pf-cat-l1').addEventListener('change', (e) => populateProdCatLevel(2, e.target.value, ''));
+  $('pf-cat-l2').addEventListener('change', (e) => populateProdCatLevel(3, e.target.value, ''));
+  $('pf-cat-l3').addEventListener('change', (e) => populateProdCatLevel(4, e.target.value, ''));
+  $('pf-cat-l4').addEventListener('change', syncProdCatPreview);
+
+  $('product-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = $('pf-id').value;
+    const rawCatId = $('pf-category-id').value;
+    const chosenCat = rawCatId ? getProdCatById(rawCatId) : null;
+    const payload = {
+      name: $('pf-name').value.trim(),
+      sku: $('pf-sku').value.trim(),
+      category_id: chosenCat ? chosenCat.id : null,
+      category: chosenCat ? chosenCat.full_path : '',
+      unit: $('pf-unit').value,
+      min_stock: Number($('pf-min-stock').value || 0),
+      extra_cost: Number($('pf-extra-cost').value || 0),
+      sale_price: Number($('pf-sale-price').value || 0),
+      notes: $('pf-notes').value.trim(),
+      ingredients: collectProductIngredients(),
+    };
+    if (!id) {
+      payload.stock_qty = Number($('pf-stock-qty').value || 0);
+      payload.deduct_raw_materials = $('pf-deduct-rm').checked;
+    }
+    if (!payload.name) {
+      toast('Ürün adı zorunludur.', true);
+      return;
+    }
+
+    const btn = $('save-product-btn');
+    btn.disabled = true;
+    try {
+      let saved;
+      if (id) {
+        saved = await api(`/api/products/${id}`, { method: 'PUT', body: payload });
+        toast('Satış ürünü güncellendi.');
+      } else {
+        saved = await api('/api/products', { method: 'POST', body: payload });
+        toast(
+          payload.deduct_raw_materials && payload.stock_qty > 0
+            ? 'Satış ürünü eklendi ve açılış stoğu ham maddelerden düşüldü!'
+            : 'Yeni satış ürünü kaydedildi.'
+        );
+      }
+      $('product-modal').classList.add('hidden');
+      if (state.activeProduct && saved && state.activeProduct.id === saved.id) {
+        state.activeProduct = saved;
+        renderProductDrawer(saved);
+      }
+      await refreshCurrentContext();
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('close-prod-stock-modal-btn').addEventListener('click', () => $('product-stock-modal').classList.add('hidden'));
+  $('cancel-prod-stock-modal-btn').addEventListener('click', () => $('product-stock-modal').classList.add('hidden'));
+  $('ps-action-type').addEventListener('change', syncProductStockActionUI);
+  $('ps-quantity').addEventListener('input', renderProductStockImpactPreview);
+  $('ps-affect-rm').addEventListener('change', renderProductStockImpactPreview);
+
+  $('product-stock-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pid = $('ps-product-id').value;
+    const actionType = $('ps-action-type').value;
+    const payload = {
+      action_type: actionType,
+      quantity: Number($('ps-quantity').value || 0),
+      affect_raw_materials: $('ps-affect-rm').checked,
+      note: $('ps-note').value.trim(),
+    };
+    const btn = $('save-prod-stock-btn');
+    btn.disabled = true;
+    try {
+      const updated = await api(`/api/products/${pid}/stock-action`, { method: 'POST', body: payload });
+      const msg =
+        actionType === 'produce' && payload.affect_raw_materials
+          ? 'Üretim kaydedildi ve ham maddeler stoktan düşüldü!'
+          : actionType === 'return_materials' && payload.affect_raw_materials
+            ? 'İptal/iade işlendi ve ham maddeler stoğa geri eklendi!'
+            : actionType === 'sale' && payload.affect_raw_materials
+              ? 'Satış kaydedildi ve ham maddeler stoktan düşüldü!'
+              : 'Ürün stoğu güncellendi.';
+      toast(msg);
+      $('product-stock-modal').classList.add('hidden');
+      if (state.activeProduct && state.activeProduct.id === updated.id) {
+        state.activeProduct = updated;
+        renderProductDrawer(updated);
+      }
+      await refreshCurrentContext();
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('open-prod-cat-modal-btn').addEventListener('click', openProdCategoryModal);
+  $('pf-open-cat-btn').addEventListener('click', openProdCategoryModal);
+  $('close-prod-cat-modal-btn').addEventListener('click', () => $('prod-category-modal').classList.add('hidden'));
+  $('cancel-prod-cat-edit-btn').addEventListener('click', () => resetProdCatForm());
+
+  $('prod-cat-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = $('prod-cat-edit-id').value;
+    const rawParent = $('prod-cat-parent-select').value;
+    const payload = {
+      name: $('prod-cat-name-input').value.trim(),
+      parent_id: rawParent ? Number(rawParent) : null,
+      color: $('prod-cat-color-input').value,
+    };
+    if (!payload.name) return;
+
+    try {
+      let savedCat;
+      if (editId) {
+        savedCat = await api(`/api/product-categories/${editId}`, { method: 'PATCH', body: payload });
+        toast('Ürün kategorisi güncellendi.');
+      } else {
+        savedCat = await api('/api/product-categories', { method: 'POST', body: payload });
+        toast('Yeni ürün kategorisi eklendi.');
+      }
+      state.productCategories = await api('/api/product-categories');
+      if (savedCat && savedCat.parent_id) state.prodExpandedCatIds.add(savedCat.parent_id);
+      resetProdCatForm();
+      renderProdCategoryManageList();
+      renderSidebarProdCategories();
+      renderProdCategoryExplorer();
+      populateProdCategoryFilterSelect();
+      populateProductCategoryPicker(savedCat ? savedCat.id : null);
+      if (state.module === 'products') await loadProducts();
+    } catch (err) {
+      toast(err.message, true);
     }
   });
 
