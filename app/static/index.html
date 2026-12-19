@@ -23,11 +23,8 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
     rel="stylesheet"
   />
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23197b68'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='18'%3EH%3C/text%3E%3C/svg%3E"
-  />
+  <link rel="icon" type="image/png" href="/static/harbor-logo.png" />
+  <link rel="apple-touch-icon" href="/static/harbor-logo.png" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -42,10 +39,12 @@
 
     <div class="auth-card">
       <div class="auth-brand">
-        <div class="brand-mark" aria-hidden="true">H</div>
+        <div class="brand-mark brand-mark-lg">
+          <img src="/static/harbor-logo.png" alt="Harbor Soaps Logosu" class="brand-mark-img" />
+        </div>
         <div>
           <div class="brand-title">Harbor</div>
-          <div class="brand-sub">Müşteri &amp; Ham Madde Stok Yönetimi</div>
+          <div class="brand-sub">Müşteri, Ham Madde &amp; Sabun Üretimi</div>
         </div>
       </div>
 
@@ -94,7 +93,9 @@
     <aside id="sidebar" class="sidebar" aria-label="Ana menü">
       <div class="sidebar-header">
         <div class="auth-brand" style="margin-bottom: 0;">
-          <div class="brand-mark" aria-hidden="true">H</div>
+          <div class="brand-mark">
+            <img src="/static/harbor-logo.png" alt="Harbor Soaps Logosu" class="brand-mark-img" />
+          </div>
           <div>
             <div class="brand-title">Harbor</div>
             <div class="brand-sub">Operasyon Paneli</div>
@@ -244,6 +245,49 @@
               <span class="nav-item-left">
                 <span class="status-dot" style="background: var(--status-active-dot);"></span>
                 <span class="nav-item-label">Yeterli Stok</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="nav-section-label" style="margin-top: 10px;">
+            <span>Kategoriler</span>
+            <button id="open-mat-cat-modal-btn" class="btn btn-ghost btn-sm" style="padding: 2px 6px;" title="Ham madde kategorilerini yönet">
+              + Yönet
+            </button>
+          </div>
+          <div class="nav-list" id="sidebar-inv-categories"></div>
+        </div>
+
+        <!-- Sabun Üretimi Alt Menüsü -->
+        <div id="sidebar-soap-sub" class="hidden">
+          <div class="nav-section-label">Sabun Kategorileri</div>
+          <div class="nav-list" id="sidebar-soap-categories">
+            <button class="nav-item active" data-soap-cat="" type="button">
+              <span class="nav-item-left"><span class="nav-item-label">Tüm Reçeteler</span></span>
+            </button>
+            <button class="nav-item" data-soap-cat="Zeytinyağlı / Doğal" type="button">
+              <span class="nav-item-left"><span class="status-dot" style="background: #d97706;"></span><span class="nav-item-label">Zeytinyağlı / Doğal</span></span>
+            </button>
+            <button class="nav-item" data-soap-cat="Esanslı / Aromaterapi" type="button">
+              <span class="nav-item-left"><span class="status-dot" style="background: #0284c7;"></span><span class="nav-item-label">Esanslı / Aromaterapi</span></span>
+            </button>
+            <button class="nav-item" data-soap-cat="Killi / Peeling" type="button">
+              <span class="nav-item-left"><span class="status-dot" style="background: #16a34a;"></span><span class="nav-item-label">Killi / Peeling</span></span>
+            </button>
+            <button class="nav-item" data-soap-cat="Sıvı / Arap Sabunu" type="button">
+              <span class="nav-item-left"><span class="status-dot" style="background: #0f766e;"></span><span class="nav-item-label">Sıvı / Arap Sabunu</span></span>
+            </button>
+            <button class="nav-item" data-soap-cat="Özel Seri" type="button">
+              <span class="nav-item-left"><span class="status-dot" style="background: #64748b;"></span><span class="nav-item-label">Özel Seri</span></span>
+            </button>
+          </div>
+
+          <div class="nav-section-label" style="margin-top: 10px;">Hammadde Grupları</div>
+          <div class="nav-list">
+            <button id="soap-open-mat-cat-btn" class="nav-item" type="button">
+              <span class="nav-item-left">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+                <span class="nav-item-label">Kategorileri Düzenle</span>
               </span>
             </button>
           </div>
@@ -667,12 +711,24 @@
                       <input id="soap-batch-name" type="text" class="input" value="Zeytinyağlı Doğal Sabun" placeholder="Örn. Lavanta Zeytinyağlı #12" />
                     </div>
                     <div class="field-group">
-                      <label class="field-label" for="soap-lye-type">Kostik (Alkali) Tipi</label>
-                      <select id="soap-lye-type" class="select">
-                        <option value="NaOH">NaOH — Katı Sabun (Sodyum Hidroksit)</option>
-                        <option value="KOH">KOH — Sıvı / Arap Sabunu (Potasyum Hidroksit)</option>
+                      <label class="field-label" for="soap-category">Sabun Kategorisi</label>
+                      <select id="soap-category" class="select">
+                        <option value="Zeytinyağlı / Doğal">Zeytinyağlı / Doğal</option>
+                        <option value="Esanslı / Aromaterapi">Esanslı / Aromaterapi</option>
+                        <option value="Killi / Peeling">Killi / Peeling</option>
+                        <option value="Sıvı / Arap Sabunu">Sıvı / Arap Sabunu</option>
+                        <option value="Bebek / Hassas">Bebek / Hassas</option>
+                        <option value="Özel Seri">Özel Seri</option>
                       </select>
                     </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="soap-lye-type">Kostik (Alkali) Tipi</label>
+                    <select id="soap-lye-type" class="select">
+                      <option value="NaOH">NaOH — Katı Sabun (Sodyum Hidroksit)</option>
+                      <option value="KOH">KOH — Sıvı / Arap Sabunu (Potasyum Hidroksit)</option>
+                    </select>
                   </div>
 
                   <div class="soap-params-grid">
@@ -820,8 +876,19 @@
           <!-- Kayıtlı Üretim Geçmişi -->
           <div class="soap-card">
             <div class="soap-card-header">
-              <h2 class="soap-card-title">Kayıtlı Sabun Üretimleri &amp; Reçeteler</h2>
-              <span id="soap-batches-count" class="cell-sub tabular">0 kayıt</span>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h2 class="soap-card-title">Kayıtlı Sabun Üretimleri &amp; Reçeteler</h2>
+                <span id="soap-batches-count" class="cell-sub tabular">0 kayıt</span>
+              </div>
+              <select id="soap-batches-cat-filter" class="select" style="width:auto; min-width:165px; padding:6px 10px; font-size:12.5px;" aria-label="Sabun kategorisine göre filtrele">
+                <option value="">Tüm Sabun Kategorileri</option>
+                <option value="Zeytinyağlı / Doğal">Zeytinyağlı / Doğal</option>
+                <option value="Esanslı / Aromaterapi">Esanslı / Aromaterapi</option>
+                <option value="Killi / Peeling">Killi / Peeling</option>
+                <option value="Sıvı / Arap Sabunu">Sıvı / Arap Sabunu</option>
+                <option value="Bebek / Hassas">Bebek / Hassas</option>
+                <option value="Özel Seri">Özel Seri</option>
+              </select>
             </div>
             <div id="soap-batches-container"></div>
           </div>
@@ -962,18 +1029,23 @@
           <div class="form-grid-2">
             <div class="field-group">
               <label class="field-label" for="mf-name">Ham Madde Adı *</label>
-              <input id="mf-name" type="text" class="input" placeholder="Örn. Paslanmaz Çelik Sac 2mm" required />
+              <input id="mf-name" type="text" class="input" placeholder="Örn. Soğuk Sıkım Zeytinyağı" required />
             </div>
             <div class="field-group">
               <label class="field-label" for="mf-sku">Stok Kodu (SKU)</label>
-              <input id="mf-sku" type="text" class="input" placeholder="Örn. HM-001" />
+              <input id="mf-sku" type="text" class="input" placeholder="Örn. YAG-001" />
             </div>
           </div>
 
           <div class="form-grid-2">
             <div class="field-group">
-              <label class="field-label" for="mf-category">Kategori</label>
-              <input id="mf-category" type="text" class="input" placeholder="Örn. Metal, Plastik, Ambalaj" />
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <label class="field-label" for="mf-category">Kategori</label>
+                <button type="button" id="mf-open-cat-btn" class="btn btn-ghost btn-sm" style="padding:1px 6px; font-size:11.5px;">+ Yönet</button>
+              </div>
+              <select id="mf-category" class="select">
+                <option value="">Kategori seçin...</option>
+              </select>
             </div>
             <div class="field-group">
               <label class="field-label" for="mf-unit">Birim *</label>
@@ -1078,6 +1150,51 @@
           <button type="submit" id="save-movement-btn" class="btn btn-primary">İşlemi Kaydet</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Ham Madde Kategori Yönetimi Modalı -->
+  <div id="mat-category-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mat-cat-modal-title">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 id="mat-cat-modal-title" class="modal-title">Ham Madde Kategorileri</h2>
+        <button id="close-mat-cat-modal-btn" class="btn btn-ghost btn-icon" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="mat-cat-form" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: 10px; padding: 12px; margin-bottom: 16px;">
+          <input type="hidden" id="mat-cat-edit-id" />
+          <div class="form-grid-2">
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label class="field-label" for="mat-cat-name-input">Kategori Adı *</label>
+              <input id="mat-cat-name-input" type="text" class="input" placeholder="Örn. Sabit Yağlar, Esanslar" required />
+            </div>
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label class="field-label" for="mat-cat-kind-select">Sabun Üretim Rolü</label>
+              <select id="mat-cat-kind-select" class="select">
+                <option value="oil">Yağ (Sabunlaşan Yağlar)</option>
+                <option value="lye">Kostik / Alkali (NaOH / KOH)</option>
+                <option value="fragrance">Esans &amp; Uçucu Yağ</option>
+                <option value="additive">Kil / Renklendirici / Katkı</option>
+                <option value="packaging">Ambalaj &amp; Etiket</option>
+                <option value="general">Genel Hammadde</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label class="field-label" for="mat-cat-color-input" style="margin:0;">Renk:</label>
+              <input id="mat-cat-color-input" type="color" value="#d97706" style="width: 42px; height: 34px; padding: 2px; border: 1px solid var(--border-hairline); border-radius: 6px; background: var(--bg-elevated);" />
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="cancel-mat-cat-edit-btn" class="btn btn-secondary btn-sm hidden">İptal</button>
+              <button type="submit" id="save-mat-cat-btn" class="btn btn-primary btn-sm">+ Kategori Ekle</button>
+            </div>
+          </div>
+        </form>
+        <div id="mat-cat-manage-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
     </div>
   </div>
 

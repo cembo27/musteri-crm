@@ -270,6 +270,7 @@
   async function switchModule(mod) {
     state.module = mod;
     closeMobileSidebar();
+    closeAllDrawers();
 
     // Sol menü aktif modül
     document.querySelectorAll('#module-nav .module-nav-item').forEach((btn) => {
@@ -280,6 +281,7 @@
     $('sidebar-home-sub').classList.toggle('hidden', mod !== 'home');
     $('sidebar-customers-sub').classList.toggle('hidden', mod !== 'customers');
     $('sidebar-inventory-sub').classList.toggle('hidden', mod !== 'inventory');
+    $('sidebar-soap-sub').classList.toggle('hidden', mod !== 'soap');
 
     // Mobil CSV blokları
     $('mobile-customers-csv').classList.toggle('hidden', mod !== 'customers');
@@ -772,6 +774,7 @@
     container.querySelectorAll('[data-customer-id]').forEach((el) => {
       el.addEventListener('click', () => openCustomerDrawer(Number(el.dataset.customerId)));
     });
+    syncSelectedHighlights();
   }
 
   function renderKanbanBoard(container) {
@@ -996,6 +999,7 @@
 
       const catSelect = $('inv-category-filter');
       const prevCat = state.invCategory;
+      state.materialCategories = data.category_objects || [];
       catSelect.innerHTML = '<option value="">Tüm Kategoriler</option>';
       (data.categories || []).forEach((cat) => {
         const opt = document.createElement('option');
@@ -1005,6 +1009,8 @@
       });
       catSelect.value = (data.categories || []).includes(prevCat) ? prevCat : '';
 
+      renderSidebarInvCategories();
+      populateMaterialCategorySelect();
       syncInventoryNavActive();
 
       if (state.module === 'inventory') {
@@ -1014,7 +1020,8 @@
           out: 'Tükenen Ham Maddeler',
           ok: 'Yeterli Stoktaki Ham Maddeler',
         };
-        $('page-title').textContent = titles[state.invStockState] || 'Ham Madde Stok';
+        const baseTitle = titles[state.invStockState] || 'Ham Madde Stok';
+        $('page-title').textContent = state.invCategory ? `Stok: ${state.invCategory}` : baseTitle;
         $('page-subtitle').textContent = `Toplam ${data.total} kalem • ${formatCurrency(s.total_value)}`;
       }
 
@@ -1024,9 +1031,68 @@
     }
   }
 
+  function renderSidebarInvCategories() {
+    const wrap = $('sidebar-inv-categories');
+    if (!wrap) return;
+    const cats = state.materialCategories || [];
+    if (!cats.length) {
+      wrap.innerHTML =
+        '<div style="padding: 6px 10px; font-size: 12.5px; color: var(--text-muted);">Kategori yok</div>';
+      return;
+    }
+    wrap.innerHTML = cats
+      .map(
+        (cat) => `
+        <button class="nav-item ${state.invCategory === cat.name ? 'active' : ''}" data-inv-cat="${escapeHtml(cat.name)}">
+          <span class="nav-item-left">
+            <span class="tag-dot" style="background: ${escapeHtml(cat.color || '#0f766e')};"></span>
+            <span class="nav-item-label">${escapeHtml(cat.name)}</span>
+          </span>
+          <span class="nav-count">${cat.material_count ?? 0}</span>
+        </button>
+      `
+      )
+      .join('');
+
+    wrap.querySelectorAll('[data-inv-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.invCat;
+        state.invCategory = state.invCategory === name ? '' : name;
+        closeMobileSidebar();
+        loadMaterials();
+      });
+    });
+  }
+
+  function populateMaterialCategorySelect(selectedValue = null) {
+    const sel = $('mf-category');
+    if (!sel) return;
+    const target = selectedValue !== null ? selectedValue : sel.value;
+    const cats = state.materialCategories || [];
+    sel.innerHTML = '<option value="">Kategori seçin...</option>';
+    cats.forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+    if (target && !cats.some((c) => c.name.toLowerCase() === target.toLowerCase())) {
+      const customOpt = document.createElement('option');
+      customOpt.value = target;
+      customOpt.textContent = target;
+      sel.appendChild(customOpt);
+    }
+    sel.value = target || '';
+  }
+
+  function renderCategoryChip(categoryName, color) {
+    if (!categoryName) return '<span style="color:var(--text-muted)">—</span>';
+    return `<span class="tag-chip"><span class="tag-dot" style="background:${escapeHtml(color || '#0f766e')}"></span>${escapeHtml(categoryName)}</span>`;
+  }
+
   function syncInventoryNavActive() {
     document.querySelectorAll('#inventory-nav .nav-item').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.invFilter === state.invStockState);
+      btn.classList.toggle('active', !state.invCategory && btn.dataset.invFilter === state.invStockState);
     });
     document.querySelectorAll('#inventory-summary-strip [data-inv-summary]').forEach((tile) => {
       tile.classList.toggle('active', tile.dataset.invSummary === state.invStockState);
@@ -1054,7 +1120,7 @@
           <p>${
             isFiltered
               ? 'Arama veya stok filtresini temizleyerek tüm kayıtları görebilirsiniz.'
-              : 'Depodaki ham maddelerinizi ekleyerek stok seviyelerini ve giriş/çıkış hareketlerini takip edin.'
+              : 'Depodaki ham maddelerinizi (yağlar, kostik, esanslar, killer vb.) ekleyerek stok seviyelerini takip edin.'
           }</p>
           <button id="empty-new-material-btn" class="btn btn-primary">+ Yeni Ham Madde Ekle</button>
         </div>
@@ -1074,7 +1140,10 @@
                   <div class="card-head">
                     <div style="min-width:0;">
                       <div style="font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.name)}</div>
-                      <div class="cell-sub">${[m.sku, m.category].filter(Boolean).map(escapeHtml).join(' • ') || 'Genel'}</div>
+                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                        ${m.category ? renderCategoryChip(m.category, m.category_color) : ''}
+                        ${m.sku ? `<span class="cell-sub tabular">${escapeHtml(m.sku)}</span>` : ''}
+                      </div>
                     </div>
                     <span class="status-badge stock-badge-${m.stock_status}">${STOCK_STATUS_LABELS[m.stock_status]}</span>
                   </div>
@@ -1134,8 +1203,8 @@
                           <div class="cell-sub">${[m.sku, m.supplier].filter(Boolean).map(escapeHtml).join(' • ') || '—'}</div>
                         </td>
                         <td>
-                          <div>${escapeHtml(m.category || '—')}</div>
-                          <div class="cell-sub">${escapeHtml(m.location || '')}</div>
+                          <div>${renderCategoryChip(m.category, m.category_color)}</div>
+                          ${m.location ? `<div class="cell-sub" style="margin-top:3px;">${escapeHtml(m.location)}</div>` : ''}
                         </td>
                         <td class="tabular">
                           <div><strong>${formatNumber(m.quantity, 3)}</strong> ${escapeHtml(m.unit)}</div>
@@ -1176,6 +1245,39 @@
     container.querySelectorAll('[data-material-id]').forEach((el) => {
       el.addEventListener('click', () => openMaterialDrawer(Number(el.dataset.materialId)));
     });
+    syncSelectedHighlights();
+  }
+
+  // =========================================================================
+  // Sağ Detay Paneli (Split-Pane) Durum & Seçili Satır Yönetimi
+  // =========================================================================
+  function syncDrawerState() {
+    const custOpen = !$('customer-drawer').classList.contains('hidden');
+    const matOpen = !$('material-drawer').classList.contains('hidden');
+    document.body.classList.toggle('drawer-open', custOpen || matOpen);
+    syncSelectedHighlights();
+  }
+
+  function syncSelectedHighlights() {
+    document.querySelectorAll('.is-selected').forEach((el) => el.classList.remove('is-selected'));
+    if (state.activeCustomer) {
+      document
+        .querySelectorAll(`[data-customer-id="${state.activeCustomer.id}"], [data-home-customer="${state.activeCustomer.id}"]`)
+        .forEach((el) => el.classList.add('is-selected'));
+    }
+    if (state.activeMaterial) {
+      document
+        .querySelectorAll(`[data-material-id="${state.activeMaterial.id}"], [data-home-material="${state.activeMaterial.id}"]`)
+        .forEach((el) => el.classList.add('is-selected'));
+    }
+  }
+
+  function closeAllDrawers() {
+    $('customer-drawer').classList.add('hidden');
+    $('material-drawer').classList.add('hidden');
+    state.activeCustomer = null;
+    state.activeMaterial = null;
+    syncDrawerState();
   }
 
   // =========================================================================
@@ -1184,9 +1286,12 @@
   async function openMaterialDrawer(materialId) {
     try {
       const m = await api(`/api/materials/${materialId}`);
+      $('customer-drawer').classList.add('hidden');
+      state.activeCustomer = null;
       state.activeMaterial = m;
       renderMaterialDrawer(m);
       $('material-drawer').classList.remove('hidden');
+      syncDrawerState();
     } catch (err) {
       toast(err.message, true);
     }
@@ -1321,15 +1426,21 @@
   function closeMaterialDrawer() {
     $('material-drawer').classList.add('hidden');
     state.activeMaterial = null;
+    syncDrawerState();
   }
 
-  function openMaterialModal(material = null) {
+  async function openMaterialModal(material = null) {
     closeMobileSidebar();
+    if (!state.materialCategories || !state.materialCategories.length) {
+      try {
+        state.materialCategories = await api('/api/material-categories');
+      } catch {}
+    }
     $('material-modal-title').textContent = material ? 'Ham Maddeyi Düzenle' : 'Yeni Ham Madde';
     $('mf-id').value = material ? material.id : '';
     $('mf-name').value = material ? material.name : '';
     $('mf-sku').value = material ? material.sku : '';
-    $('mf-category').value = material ? material.category : '';
+    populateMaterialCategorySelect(material ? material.category : state.invCategory || '');
     $('mf-unit').value = material ? material.unit : 'kg';
     $('mf-quantity').value = material ? material.quantity : '0';
     $('mf-qty-group').classList.toggle('hidden', Boolean(material));
@@ -1401,9 +1512,12 @@
   async function openCustomerDrawer(customerId) {
     try {
       const customer = await api(`/api/customers/${customerId}`);
+      $('material-drawer').classList.add('hidden');
+      state.activeMaterial = null;
       state.activeCustomer = customer;
       renderDrawer(customer);
       $('customer-drawer').classList.remove('hidden');
+      syncDrawerState();
     } catch (err) {
       toast(err.message, true);
     }
@@ -1649,6 +1763,7 @@
   function closeDrawer() {
     $('customer-drawer').classList.add('hidden');
     state.activeCustomer = null;
+    syncDrawerState();
   }
 
   function openCustomerModal(customer = null, defaultStatus = null) {
@@ -1826,11 +1941,11 @@
   }
 
   function closeAllOverlays() {
-    $('customer-drawer').classList.add('hidden');
-    $('material-drawer').classList.add('hidden');
+    closeAllDrawers();
     $('customer-modal').classList.add('hidden');
     $('material-modal').classList.add('hidden');
     $('movement-modal').classList.add('hidden');
+    $('mat-category-modal').classList.add('hidden');
     $('tag-modal').classList.add('hidden');
     $('settings-modal').classList.add('hidden');
     closeMobileSidebar();
@@ -1909,6 +2024,7 @@
   document.querySelectorAll('#inventory-nav .nav-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.invStockState = btn.dataset.invFilter;
+      state.invCategory = '';
       closeMobileSidebar();
       loadMaterials();
     });
@@ -2298,10 +2414,149 @@
     { name: 'Özel Yağ', sap: 0.135 },
   ];
 
+  const MATERIAL_KIND_LABELS = {
+    oil: 'Yağ',
+    lye: 'Kostik / Alkali',
+    fragrance: 'Esans & Uçucu Yağ',
+    additive: 'Kil / Katkı',
+    packaging: 'Ambalaj',
+    general: 'Genel',
+  };
+
+  const ADDITIVE_CATEGORY_OPTIONS = [
+    'Esans & Uçucu Yağlar',
+    'Killer & Renklendiriciler',
+    'Bitkisel Katkılar',
+    'Diğer Katkı',
+  ];
+
+  // =========================================================================
+  // Ham Madde Kategori Yönetimi Modalı
+  // =========================================================================
+  function resetMatCatForm() {
+    $('mat-cat-edit-id').value = '';
+    $('mat-cat-name-input').value = '';
+    $('mat-cat-kind-select').value = 'oil';
+    $('mat-cat-color-input').value = '#d97706';
+    $('save-mat-cat-btn').textContent = '+ Kategori Ekle';
+    $('cancel-mat-cat-edit-btn').classList.add('hidden');
+  }
+
+  async function openMatCategoryModal() {
+    closeMobileSidebar();
+    resetMatCatForm();
+    try {
+      state.materialCategories = await api('/api/material-categories');
+      renderMatCategoryManageList();
+      $('mat-category-modal').classList.remove('hidden');
+      setTimeout(() => $('mat-cat-name-input').focus(), 40);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  function renderMatCategoryManageList() {
+    const wrap = $('mat-cat-manage-list');
+    const cats = state.materialCategories || [];
+    if (!cats.length) {
+      wrap.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Henüz kayıtlı kategori yok.</div>';
+      return;
+    }
+
+    wrap.innerHTML = cats
+      .map(
+        (c) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border:1px solid var(--border-hairline); border-radius:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span class="tag-dot" style="background:${escapeHtml(c.color)}"></span>
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">${escapeHtml(c.name)} <span style="font-size:12px; color:var(--text-muted);">(${c.material_count ?? 0})</span></div>
+              <div class="cell-sub">${escapeHtml(MATERIAL_KIND_LABELS[c.kind] || c.kind)}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-ghost btn-sm" data-edit-mat-cat="${c.id}">Düzenle</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" data-del-mat-cat="${c.id}">Sil</button>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+
+    wrap.querySelectorAll('[data-edit-mat-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = (state.materialCategories || []).find((x) => x.id === Number(btn.dataset.editMatCat));
+        if (!cat) return;
+        $('mat-cat-edit-id').value = String(cat.id);
+        $('mat-cat-name-input').value = cat.name;
+        $('mat-cat-kind-select').value = cat.kind;
+        $('mat-cat-color-input').value = cat.color || '#0f766e';
+        $('save-mat-cat-btn').textContent = 'Güncelle';
+        $('cancel-mat-cat-edit-btn').classList.remove('hidden');
+        $('mat-cat-name-input').focus();
+      });
+    });
+
+    wrap.querySelectorAll('[data-del-mat-cat]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Bu kategoriyi silmek istiyor musunuz? (Mevcut ham maddeler silinmez.)')) return;
+        try {
+          await api(`/api/material-categories/${btn.dataset.delMatCat}`, { method: 'DELETE' });
+          toast('Kategori silindi.');
+          state.materialCategories = await api('/api/material-categories');
+          renderMatCategoryManageList();
+          renderSidebarInvCategories();
+          populateMaterialCategorySelect();
+          if (state.module === 'inventory') await loadMaterials();
+          if (state.module === 'soap') await initSoapModule();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    });
+  }
+
+  $('open-mat-cat-modal-btn').addEventListener('click', openMatCategoryModal);
+  $('soap-open-mat-cat-btn').addEventListener('click', openMatCategoryModal);
+  $('mf-open-cat-btn').addEventListener('click', openMatCategoryModal);
+  $('close-mat-cat-modal-btn').addEventListener('click', () => $('mat-category-modal').classList.add('hidden'));
+  $('cancel-mat-cat-edit-btn').addEventListener('click', resetMatCatForm);
+
+  $('mat-cat-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = $('mat-cat-edit-id').value;
+    const payload = {
+      name: $('mat-cat-name-input').value.trim(),
+      kind: $('mat-cat-kind-select').value,
+      color: $('mat-cat-color-input').value,
+    };
+    if (!payload.name) return;
+
+    try {
+      if (editId) {
+        await api(`/api/material-categories/${editId}`, { method: 'PATCH', body: payload });
+        toast('Kategori güncellendi.');
+      } else {
+        await api('/api/material-categories', { method: 'POST', body: payload });
+        toast('Yeni kategori eklendi.');
+      }
+      resetMatCatForm();
+      state.materialCategories = await api('/api/material-categories');
+      renderMatCategoryManageList();
+      renderSidebarInvCategories();
+      populateMaterialCategorySelect(payload.name);
+      if (state.module === 'inventory') await loadMaterials();
+      if (state.module === 'soap') await initSoapModule();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+
   const soapState = {
     initialized: false,
     materialsCache: [],
     batches: [],
+    batchCategoryFilter: '',
     oils: [],
     additives: [],
   };
@@ -2321,6 +2576,7 @@
 
   function loadDefaultSoapRecipe() {
     $('soap-batch-name').value = 'Zeytinyağlı Doğal Sabun';
+    $('soap-category').value = 'Zeytinyağlı / Doğal';
     $('soap-lye-type').value = 'NaOH';
     $('soap-superfat').value = '5';
     $('soap-water-pct').value = '33';
@@ -2332,12 +2588,12 @@
     $('soap-deduct-stock').checked = false;
 
     soapState.oils = [
-      { name: 'Zeytinyağı', grams: 700, sap_naoh: 0.135, material_id: null, unit_cost_per_kg: 0 },
-      { name: 'Hindistan Cevizi Yağı', grams: 200, sap_naoh: 0.183, material_id: null, unit_cost_per_kg: 0 },
-      { name: 'Hint Yağı', grams: 100, sap_naoh: 0.128, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Zeytinyağı', category: 'Yağlar', grams: 700, sap_naoh: 0.135, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Hindistan Cevizi Yağı', category: 'Yağlar', grams: 200, sap_naoh: 0.183, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Hint Yağı', category: 'Yağlar', grams: 100, sap_naoh: 0.128, material_id: null, unit_cost_per_kg: 0 },
     ];
     soapState.additives = [
-      { name: 'Lavanta Uçucu Yağı', grams: 30, material_id: null, unit_cost_per_kg: 0 },
+      { name: 'Lavanta Uçucu Yağı', category: 'Esans & Uçucu Yağlar', grams: 30, material_id: null, unit_cost_per_kg: 0 },
     ];
     renderSoapInputs();
     recalcSoap();
@@ -2345,12 +2601,20 @@
 
   async function initSoapModule() {
     try {
-      const [matRes, batchRes] = await Promise.all([api('/api/materials'), api('/api/soap/batches')]);
+      const catQuery = soapState.batchCategoryFilter
+        ? `?category=${encodeURIComponent(soapState.batchCategoryFilter)}`
+        : '';
+      const [matRes, batchRes] = await Promise.all([
+        api('/api/materials'),
+        api(`/api/soap/batches${catQuery}`),
+      ]);
       soapState.materialsCache = matRes.items || [];
+      state.materialCategories = matRes.category_objects || [];
       soapState.batches = batchRes.items || [];
       $('mod-count-soap').textContent = soapState.batches.length;
 
       populateLyeMaterialSelect();
+      syncSoapSidebarActive();
 
       if (!soapState.initialized) {
         soapState.initialized = true;
@@ -2365,30 +2629,54 @@
     }
   }
 
-  function populateLyeMaterialSelect() {
-    const sel = $('soap-lye-material');
-    const prev = sel.value;
-    sel.innerHTML = '<option value="">Stoktan eşleştirme yok</option>';
-    soapState.materialsCache.forEach((m) => {
-      const opt = document.createElement('option');
-      opt.value = String(m.id);
-      opt.textContent = `${m.name} (${formatNumber(m.quantity, 3)} ${m.unit})`;
-      sel.appendChild(opt);
+  function syncSoapSidebarActive() {
+    document.querySelectorAll('#sidebar-soap-categories [data-soap-cat]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.soapCat === soapState.batchCategoryFilter);
     });
-    if (prev && soapState.materialsCache.some((m) => String(m.id) === prev)) {
-      sel.value = prev;
+    if ($('soap-batches-cat-filter')) {
+      $('soap-batches-cat-filter').value = soapState.batchCategoryFilter;
     }
   }
 
-  function buildStockOptionsHtml(selectedId) {
-    const opts = ['<option value="">Stok bağlantısı yok</option>'];
+  function buildCategorizedStockOptionsHtml(selectedId, preferredKinds = [], emptyLabel = 'Stok bağlantısı yok') {
+    const preferred = [];
+    const others = [];
     soapState.materialsCache.forEach((m) => {
-      const sel = selectedId && Number(selectedId) === m.id ? 'selected' : '';
-      opts.push(
-        `<option value="${m.id}" ${sel}>${escapeHtml(m.name)} (${formatNumber(m.quantity, 3)} ${escapeHtml(m.unit)})</option>`
-      );
+      const kind = m.category_kind || 'general';
+      if (preferredKinds.includes(kind)) preferred.push(m);
+      else others.push(m);
     });
-    return opts.join('');
+
+    const optHtml = (m) => {
+      const sel = selectedId && Number(selectedId) === m.id ? 'selected' : '';
+      const catTag = m.category ? ` [${escapeHtml(m.category)}]` : '';
+      return `<option value="${m.id}" ${sel}>${escapeHtml(m.name)}${catTag} (${formatNumber(m.quantity, 3)} ${escapeHtml(m.unit)})</option>`;
+    };
+
+    const parts = [`<option value="">${escapeHtml(emptyLabel)}</option>`];
+    if (preferred.length) {
+      const groupTitle = preferredKinds.includes('oil')
+        ? 'Önerilen: Yağlar'
+        : preferredKinds.includes('lye')
+          ? 'Önerilen: Kostik / Alkali'
+          : 'Önerilen: Esans, Kil ve Katkılar';
+      parts.push(`<optgroup label="${groupTitle}">${preferred.map(optHtml).join('')}</optgroup>`);
+    }
+    if (others.length) {
+      parts.push(
+        `<optgroup label="${preferred.length ? 'Diğer Hammaddeler' : 'Tüm Hammaddeler'}">${others.map(optHtml).join('')}</optgroup>`
+      );
+    }
+    return parts.join('');
+  }
+
+  function populateLyeMaterialSelect() {
+    const sel = $('soap-lye-material');
+    const prev = sel.value;
+    sel.innerHTML = buildCategorizedStockOptionsHtml(prev, ['lye'], 'Stoktan eşleştirme yok');
+    if (prev && soapState.materialsCache.some((m) => String(m.id) === prev)) {
+      sel.value = prev;
+    }
   }
 
   function renderSoapInputs() {
@@ -2419,8 +2707,8 @@
               <input type="number" step="0.001" min="0" max="0.5" class="input soap-oil-sap" value="${o.sap_naoh}" />
             </div>
             <div class="field-group">
-              <label class="field-label">Stok Eşleştir</label>
-              <select class="select soap-oil-stock">${buildStockOptionsHtml(o.material_id)}</select>
+              <label class="field-label">Stok Eşleştir (Yağlar)</label>
+              <select class="select soap-oil-stock">${buildCategorizedStockOptionsHtml(o.material_id, ['oil'])}</select>
             </div>
             <div class="field-group">
               <label class="field-label">₺ / kg</label>
@@ -2479,9 +2767,18 @@
     });
 
     const addWrap = $('soap-additives-list');
+    const additiveCats = [
+      ...new Set([
+        ...(state.materialCategories || [])
+          .filter((c) => ['fragrance', 'additive'].includes(c.kind))
+          .map((c) => c.name),
+        ...ADDITIVE_CATEGORY_OPTIONS,
+      ]),
+    ];
+
     if (!soapState.additives.length) {
       addWrap.innerHTML =
-        '<div style="font-size:13px; color:var(--text-muted); padding: 4px 0;">İsteğe bağlı olarak esans, uçucu yağ, kil veya renklendirici ekleyebilirsiniz.</div>';
+        '<div style="font-size:13px; color:var(--text-muted); padding: 4px 0;">İsteğe bağlı olarak esans, uçucu yağ, kil veya bitkisel katkı ekleyebilirsiniz.</div>';
     } else {
       addWrap.innerHTML = soapState.additives
         .map(
@@ -2492,12 +2789,23 @@
               <input type="text" class="input soap-add-name" placeholder="Örn. Lavanta Esansı, Yeşil Kil" value="${escapeHtml(a.name)}" />
             </div>
             <div class="field-group">
+              <label class="field-label">Kategori</label>
+              <select class="select soap-add-cat">
+                ${additiveCats
+                  .map(
+                    (cat) =>
+                      `<option value="${escapeHtml(cat)}" ${(a.category || additiveCats[0]) === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+            <div class="field-group">
               <label class="field-label">Miktar (g)</label>
               <input type="number" step="any" min="0" class="input soap-add-grams" value="${a.grams}" />
             </div>
             <div class="field-group">
-              <label class="field-label">Stok Eşleştir</label>
-              <select class="select soap-add-stock">${buildStockOptionsHtml(a.material_id)}</select>
+              <label class="field-label">Stok Eşleştir (Esans &amp; Katkı)</label>
+              <select class="select soap-add-stock">${buildCategorizedStockOptionsHtml(a.material_id, ['fragrance', 'additive'])}</select>
             </div>
             <div class="field-group">
               <label class="field-label">₺ / kg</label>
@@ -2511,10 +2819,13 @@
         )
         .join('');
 
-      addWrap.querySelectorAll('.soap-add-row').forEach((row) => {
+      addWrap.querySelectorAll('[data-add-idx]').forEach((row) => {
         const idx = Number(row.dataset.addIdx);
         row.querySelector('.soap-add-name').addEventListener('input', (e) => {
           soapState.additives[idx].name = e.target.value;
+        });
+        row.querySelector('.soap-add-cat').addEventListener('change', (e) => {
+          soapState.additives[idx].category = e.target.value;
         });
         row.querySelector('.soap-add-grams').addEventListener('input', (e) => {
           soapState.additives[idx].grams = Number(e.target.value || 0);
@@ -2525,10 +2836,20 @@
           soapState.additives[idx].material_id = mid;
           if (mid) {
             const mat = soapState.materialsCache.find((m) => m.id === mid);
-            if (mat && mat.unit_cost > 0) {
-              const perKg = unitCostToPerKg(mat);
-              soapState.additives[idx].unit_cost_per_kg = perKg;
-              row.querySelector('.soap-add-cost').value = perKg;
+            if (mat) {
+              if (!soapState.additives[idx].name) {
+                soapState.additives[idx].name = mat.name;
+                row.querySelector('.soap-add-name').value = mat.name;
+              }
+              if (mat.category && additiveCats.includes(mat.category)) {
+                soapState.additives[idx].category = mat.category;
+                row.querySelector('.soap-add-cat').value = mat.category;
+              }
+              if (mat.unit_cost > 0) {
+                const perKg = unitCostToPerKg(mat);
+                soapState.additives[idx].unit_cost_per_kg = perKg;
+                row.querySelector('.soap-add-cost').value = perKg;
+              }
             }
           }
           recalcSoap();
@@ -2664,11 +2985,14 @@
   function renderSoapBatches() {
     const container = $('soap-batches-container');
     $('soap-batches-count').textContent = `${soapState.batches.length} kayıt`;
-    $('mod-count-soap').textContent = soapState.batches.length;
+    if (!soapState.batchCategoryFilter) {
+      $('mod-count-soap').textContent = soapState.batches.length;
+    }
 
     if (!soapState.batches.length) {
-      container.innerHTML =
-        '<div class="feed-empty">Henüz kayıtlı sabun üretimi yok. Yukarıdaki hesaplayıcıdan ilk reçetenizi kaydedin.</div>';
+      container.innerHTML = soapState.batchCategoryFilter
+        ? '<div class="feed-empty">Bu sabun kategorisinde kayıtlı üretim bulunamadı.</div>'
+        : '<div class="feed-empty">Henüz kayıtlı sabun üretimi yok. Yukarıdaki hesaplayıcıdan ilk reçetenizi kaydedin.</div>';
       return;
     }
 
@@ -2691,8 +3015,11 @@
                 <tr>
                   <td>
                     <div style="font-weight:600;">${escapeHtml(b.name)}</div>
-                    <div class="cell-sub tabular">${formatDateTime(b.created_at)} • ${escapeHtml(b.lye_type)} • SF %${b.superfat_pct}</div>
-                    ${b.deducted_from_stock ? '<span class="tag-chip movement-pill-in" style="margin-top:4px;">Stoktan düşüldü</span>' : ''}
+                    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px;">
+                      ${b.category ? `<span class="tag-chip">${escapeHtml(b.category)}</span>` : ''}
+                      ${b.deducted_from_stock ? '<span class="tag-chip movement-pill-in">Stoktan düşüldü</span>' : ''}
+                    </div>
+                    <div class="cell-sub tabular" style="margin-top:3px;">${formatDateTime(b.created_at)} • ${escapeHtml(b.lye_type)} • SF %${b.superfat_pct}</div>
                   </td>
                   <td class="tabular">
                     <div>Yağ: <strong>${formatNumber(b.total_oil_g, 1)} g</strong></div>
@@ -2726,6 +3053,7 @@
         const batch = soapState.batches.find((x) => x.id === Number(btn.dataset.loadBatch));
         if (!batch) return;
         $('soap-batch-name').value = batch.name;
+        if (batch.category) $('soap-category').value = batch.category;
         $('soap-lye-type').value = batch.lye_type;
         $('soap-superfat').value = batch.superfat_pct;
         $('soap-water-pct').value = batch.water_pct;
@@ -2739,6 +3067,7 @@
           .filter((i) => i.role === 'oil')
           .map((i) => ({
             name: i.name,
+            category: i.category || 'Yağlar',
             grams: Number(i.grams || 0),
             sap_naoh: Number(i.sap_naoh || 0.135),
             material_id: i.material_id || null,
@@ -2748,6 +3077,7 @@
           .filter((i) => i.role === 'additive')
           .map((i) => ({
             name: i.name,
+            category: i.category || 'Esans & Uçucu Yağlar',
             grams: Number(i.grams || 0),
             material_id: i.material_id || null,
             unit_cost_per_kg: Number(i.unit_cost_per_kg || 0),
@@ -2773,6 +3103,20 @@
     });
   }
 
+  // Sabun kategorisi filtreleri (hem sol menü hem kart başlığı)
+  document.querySelectorAll('#sidebar-soap-categories [data-soap-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      soapState.batchCategoryFilter = btn.dataset.soapCat;
+      closeMobileSidebar();
+      initSoapModule();
+    });
+  });
+
+  $('soap-batches-cat-filter').addEventListener('change', (e) => {
+    soapState.batchCategoryFilter = e.target.value;
+    initSoapModule();
+  });
+
   // Sabun hesaplayıcı olayları
   ['soap-lye-type', 'soap-superfat', 'soap-water-pct', 'soap-cure-loss', 'soap-bar-weight', 'soap-lye-cost'].forEach(
     (id) => {
@@ -2793,13 +3137,13 @@
   });
 
   $('soap-add-oil-btn').addEventListener('click', () => {
-    soapState.oils.push({ name: 'Zeytinyağı', grams: 100, sap_naoh: 0.135, material_id: null, unit_cost_per_kg: 0 });
+    soapState.oils.push({ name: 'Zeytinyağı', category: 'Yağlar', grams: 100, sap_naoh: 0.135, material_id: null, unit_cost_per_kg: 0 });
     renderSoapInputs();
     recalcSoap();
   });
 
   $('soap-add-additive-btn').addEventListener('click', () => {
-    soapState.additives.push({ name: '', grams: 15, material_id: null, unit_cost_per_kg: 0 });
+    soapState.additives.push({ name: '', category: 'Esans & Uçucu Yağlar', grams: 15, material_id: null, unit_cost_per_kg: 0 });
     renderSoapInputs();
     recalcSoap();
   });
@@ -2821,6 +3165,7 @@
       .filter((o) => Number(o.grams) > 0)
       .map((o) => ({
         role: 'oil',
+        category: 'Yağlar',
         name: o.name || 'Yağ',
         grams: Number(o.grams),
         sap_naoh: Number(o.sap_naoh || 0),
@@ -2835,6 +3180,7 @@
       .filter((a) => Number(a.grams) > 0 && (a.name || '').trim())
       .map((a) => ({
         role: 'additive',
+        category: a.category || 'Esans & Uçucu Yağlar',
         name: a.name.trim(),
         grams: Number(a.grams),
         sap_naoh: 0,
@@ -2844,6 +3190,7 @@
 
     const payload = {
       name,
+      category: $('soap-category').value,
       lye_type: $('soap-lye-type').value,
       superfat_pct: Number($('soap-superfat').value || 5),
       water_pct: Number($('soap-water-pct').value || 33),

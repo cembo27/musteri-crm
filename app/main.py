@@ -29,6 +29,8 @@ from app.schemas import (
     CustomerCreate,
     CustomerUpdate,
     LoginRequest,
+    MaterialCategoryCreate,
+    MaterialCategoryUpdate,
     NoteCreate,
     NoteUpdate,
     RawMaterialCreate,
@@ -45,12 +47,41 @@ logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+DEFAULT_MATERIAL_CATEGORIES = [
+    ("Yağlar", "oil", "#d97706", 10),
+    ("Kostik / Alkali", "lye", "#dc2626", 20),
+    ("Esans & Uçucu Yağlar", "fragrance", "#0284c7", 30),
+    ("Killer & Renklendiriciler", "additive", "#16a34a", 40),
+    ("Bitkisel Katkılar", "additive", "#0f766e", 50),
+    ("Ambalaj & Etiket", "packaging", "#64748b", 60),
+]
+
+
+def ensure_default_material_categories() -> None:
+    """Ham madde kategorileri boşsa sabun üretimi için varsayılan kategorileri ekler."""
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) AS cnt FROM material_categories")
+            row = cur.fetchone()
+            if row and row["cnt"] == 0:
+                for name, kind, color, order in DEFAULT_MATERIAL_CATEGORIES:
+                    cur.execute(
+                        """
+                        INSERT INTO material_categories (name, kind, color, sort_order)
+                        VALUES (%s, %s, %s, %s)
+                        ON CONFLICT (name) DO NOTHING
+                        """,
+                        (name, kind, color, order),
+                    )
+                conn.commit()
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_pool()
     run_migrations()
     ensure_initial_admin()
+    ensure_default_material_categories()
     yield
     close_pool()
 
@@ -1337,6 +1368,100 @@ def export_materials_csv(
     )
 
 
+@app.get("/api/material-categories")
+def list_material_categories(_user: dict[str, Any] = Depends(get_current_user)):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    mc.id, mc.name, mc.kind, mc.color, mc.sort_order, mc.created_at,
+                    COUNT(r.id) AS material_count
+                FROM material_categories mc
+                LEFT JOIN raw_materials r ON LOWER(r.category) = LOWER(mc.name)
+                GROUP BY mc.id
+                ORDER BY mc.sort_order ASC, mc.name ASC
+                """
+            )
+            return cur.fetchall()
+
+
+@app.post("/api/material-categories", status_code=status.HTTP_201_CREATED)
+def create_material_category(
+    body: MaterialCategoryCreate,
+    _user: dict[str, Any] = Depends(get_current_user),
+):
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO material_categories (name, kind, color)
+                    VALUES (%s, %s, %s)
+                    RETURNING id, name, kind, color, sort_order, created_at
+                    """,
+                    (body.name.strip(), body.kind, body.color),
+                )
+                created = cur.fetchone()
+                created["material_count"] = 0
+            conn.commit()
+        return created
+    except psycopg.errors.UniqueViolation as exc:
+        raise HTTPException(status_code=409, detail="Bu isimde bir kategori zaten mevcut.") from exc
+
+
+@app.patch("/api/material-categories/{cat_id}")
+def update_material_category(
+    cat_id: int,
+    body: MaterialCategoryUpdate,
+    _user: dict[str, Any] = Depends(get_current_user),
+):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, name, kind, color FROM material_categories WHERE id = %s", (cat_id,))
+            existing = cur.fetchone()
+            if not existing:
+                raise HTTPException(status_code=404, detail="Kategori bulunamadı.")
+
+            new_name = body.name.strip() if body.name is not None else existing["name"]
+            new_kind = body.kind if body.kind is not None else existing["kind"]
+            new_color = body.color if body.color is not None else existing["color"]
+
+            try:
+                cur.execute(
+                    """
+                    UPDATE material_categories
+                    SET name = %s, kind = %s, color = %s
+                    WHERE id = %s
+                    RETURNING id, name, kind, color, sort_order, created_at
+                    """,
+                    (new_name, new_kind, new_color, cat_id),
+                )
+                updated = cur.fetchone()
+            except psycopg.errors.UniqueViolation as exc:
+                raise HTTPException(status_code=409, detail="Bu isimde başka bir kategori zaten mevcut.") from exc
+
+            if new_name != existing["name"]:
+                cur.execute(
+                    "UPDATE raw_materials SET category = %s WHERE LOWER(category) = LOWER(%s)",
+                    (new_name, existing["name"]),
+                )
+        conn.commit()
+    return updated
+
+
+@app.delete("/api/material-categories/{cat_id}")
+def delete_material_category(cat_id: int, _user: dict[str, Any] = Depends(get_current_user)):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM material_categories WHERE id = %s RETURNING id", (cat_id,))
+            deleted = cur.fetchone()
+        conn.commit()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Kategori bulunamadı.")
+    return {"message": "Kategori silindi."}
+
+
 @app.get("/api/materials")
 def list_materials(
     q: str = Query(default=""),
@@ -1364,8 +1489,11 @@ def list_materials(
                 SELECT
                     r.id, r.name, r.sku, r.category, r.unit, r.quantity, r.min_stock,
                     r.unit_cost, r.supplier, r.location, r.notes, r.custom_fields,
-                    r.created_at, r.updated_at
+                    r.created_at, r.updated_at,
+                    COALESCE(mc.kind, 'general') AS category_kind,
+                    COALESCE(mc.color, '#0f766e') AS category_color
                 FROM raw_materials r
+                LEFT JOIN material_categories mc ON LOWER(mc.name) = LOWER(r.category)
                 WHERE {where_sql}
                 ORDER BY {order_sql}
                 """,
@@ -1375,13 +1503,30 @@ def list_materials(
 
             cur.execute(
                 """
+                SELECT
+                    mc.id, mc.name, mc.kind, mc.color, mc.sort_order,
+                    COUNT(r.id) AS material_count
+                FROM material_categories mc
+                LEFT JOIN raw_materials r ON LOWER(r.category) = LOWER(mc.name)
+                GROUP BY mc.id
+                ORDER BY mc.sort_order ASC, mc.name ASC
+                """
+            )
+            category_objects = cur.fetchall()
+
+            cur.execute(
+                """
                 SELECT DISTINCT category
                 FROM raw_materials
                 WHERE category <> ''
                 ORDER BY category ASC
                 """
             )
-            categories = [r["category"] for r in cur.fetchall()]
+            used_categories = [r["category"] for r in cur.fetchall()]
+            cat_names = [c["name"] for c in category_objects]
+            for uc in used_categories:
+                if not any(uc.lower() == existing.lower() for existing in cat_names):
+                    cat_names.append(uc)
 
             cur.execute(
                 """
@@ -1398,7 +1543,8 @@ def list_materials(
     return {
         "items": items,
         "total": len(items),
-        "categories": categories,
+        "categories": cat_names,
+        "category_objects": category_objects,
         "summary": {
             "total_materials": s["total_materials"],
             "out_of_stock_count": s["out_of_stock_count"],
@@ -1614,21 +1760,48 @@ def _serialize_soap_batch(row: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.get("/api/soap/batches")
-def list_soap_batches(_user: dict[str, Any] = Depends(get_current_user)):
+def list_soap_batches(
+    category: str = Query(default=""),
+    _user: dict[str, Any] = Depends(get_current_user),
+):
     with get_conn() as conn:
         with conn.cursor() as cur:
+            if category.strip():
+                cur.execute(
+                    """
+                    SELECT
+                        b.*, COALESCE(u.full_name, 'Sistem') AS author_name
+                    FROM soap_batches b
+                    LEFT JOIN users u ON u.id = b.created_by
+                    WHERE LOWER(b.category) = LOWER(%s)
+                    ORDER BY b.created_at DESC
+                    LIMIT 100
+                    """,
+                    (category.strip(),),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT
+                        b.*, COALESCE(u.full_name, 'Sistem') AS author_name
+                    FROM soap_batches b
+                    LEFT JOIN users u ON u.id = b.created_by
+                    ORDER BY b.created_at DESC
+                    LIMIT 100
+                    """
+                )
+            items = [_serialize_soap_batch(r) for r in cur.fetchall()]
+
             cur.execute(
                 """
-                SELECT
-                    b.*, COALESCE(u.full_name, 'Sistem') AS author_name
-                FROM soap_batches b
-                LEFT JOIN users u ON u.id = b.created_by
-                ORDER BY b.created_at DESC
-                LIMIT 100
+                SELECT DISTINCT category
+                FROM soap_batches
+                WHERE category <> ''
+                ORDER BY category ASC
                 """
             )
-            items = [_serialize_soap_batch(r) for r in cur.fetchall()]
-    return {"items": items, "total": len(items)}
+            used_cats = [r["category"] for r in cur.fetchall()]
+    return {"items": items, "total": len(items), "categories": used_cats}
 
 
 @app.post("/api/soap/batches", status_code=status.HTTP_201_CREATED)
@@ -1719,13 +1892,13 @@ def create_soap_batch(
             cur.execute(
                 """
                 INSERT INTO soap_batches (
-                    name, lye_type, superfat_pct, water_pct, cure_loss_pct, bar_weight_g,
+                    name, category, lye_type, superfat_pct, water_pct, cure_loss_pct, bar_weight_g,
                     total_oil_g, lye_g, water_g, additives_g, wet_weight_g, cured_weight_g,
                     bar_count, total_cost, cost_per_bar, ingredients, deducted_from_stock,
                     notes, created_by
                 )
                 VALUES (
-                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s,
                     %s, %s
@@ -1734,6 +1907,7 @@ def create_soap_batch(
                 """,
                 (
                     body.name.strip(),
+                    body.category.strip(),
                     body.lye_type,
                     body.superfat_pct,
                     body.water_pct,

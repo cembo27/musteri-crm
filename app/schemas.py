@@ -115,8 +115,21 @@ class StockMovementCreate(BaseModel):
     note: str = Field(default="", max_length=500)
 
 
+class MaterialCategoryCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    kind: Literal["oil", "lye", "fragrance", "additive", "packaging", "general"] = "general"
+    color: str = Field(default="#0f766e", pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class MaterialCategoryUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    kind: Literal["oil", "lye", "fragrance", "additive", "packaging", "general"] | None = None
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+
+
 class SoapIngredientInput(BaseModel):
     role: Literal["oil", "additive"] = "oil"
+    category: str = Field(default="", max_length=80)
     name: str = Field(min_length=1, max_length=160)
     grams: float = Field(gt=0)
     sap_naoh: float = Field(default=0, ge=0, le=0.5)
@@ -126,6 +139,7 @@ class SoapIngredientInput(BaseModel):
 
 class SoapBatchCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
+    category: str = Field(default="", max_length=100)
     lye_type: Literal["NaOH", "KOH"] = "NaOH"
     superfat_pct: float = Field(default=5.0, ge=0, le=30)
     water_pct: float = Field(default=33.0, ge=15, le=100)

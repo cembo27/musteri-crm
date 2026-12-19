@@ -111,11 +111,24 @@ CREATE INDEX IF NOT EXISTS idx_raw_materials_trgm_search ON raw_materials USING 
 CREATE INDEX IF NOT EXISTS idx_stock_movements_material_id ON stock_movements (material_id, created_at DESC);
 
 -- ===========================================================================
+-- Ham Madde Kategorileri (Yağlar, Kostik, Esans, Kil, Katkı, Ambalaj vb.)
+-- ===========================================================================
+CREATE TABLE IF NOT EXISTS material_categories (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL DEFAULT 'general' CHECK (kind IN ('oil', 'lye', 'fragrance', 'additive', 'packaging', 'general')),
+    color TEXT NOT NULL DEFAULT '#0f766e',
+    sort_order INTEGER NOT NULL DEFAULT 100,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ===========================================================================
 -- Sabun Üretim & Reçete Hesaplama Kayıtları
 -- ===========================================================================
 CREATE TABLE IF NOT EXISTS soap_batches (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT '',
     lye_type TEXT NOT NULL DEFAULT 'NaOH' CHECK (lye_type IN ('NaOH', 'KOH')),
     superfat_pct NUMERIC(5, 2) NOT NULL DEFAULT 5,
     water_pct NUMERIC(5, 2) NOT NULL DEFAULT 33,
@@ -137,7 +150,10 @@ CREATE TABLE IF NOT EXISTS soap_batches (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE soap_batches ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT '';
+
 CREATE INDEX IF NOT EXISTS idx_soap_batches_created_at ON soap_batches (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_soap_batches_category ON soap_batches (category);
 
 -- updated_at otomatik güncelleme tetikleyicisi
 CREATE OR REPLACE FUNCTION set_updated_at()

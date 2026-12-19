@@ -241,20 +241,28 @@ a:hover {
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #fff;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.02em;
   flex-shrink: 0;
+  overflow: hidden;
   box-shadow: var(--shadow-xs);
+}
+
+.brand-mark-lg {
+  width: 54px;
+  height: 54px;
+}
+
+.brand-mark-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand-title {
@@ -632,6 +640,17 @@ a:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  margin-right: 0;
+  transition: margin-right var(--transition-base);
+}
+
+.is-selected {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+}
+
+tr.is-selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .topbar {
@@ -1177,29 +1196,99 @@ a:hover {
 }
 
 /* ==========================================================================
-   Detay Çekmecesi (Slide-over Drawer)
+   Detay Paneli (Masaüstünde Sola İten Split-Pane / Bulanıklaştırmasız)
    ========================================================================== */
+:root {
+  --drawer-width: 440px;
+}
+
+@media (min-width: 1400px) {
+  :root {
+    --drawer-width: 480px;
+  }
+}
+
+@media (max-width: 1280px) and (min-width: 961px) {
+  :root {
+    --drawer-width: 400px;
+  }
+}
+
+@media (min-width: 961px) {
+  body.drawer-open .main-content {
+    margin-right: var(--drawer-width);
+  }
+
+  body.drawer-open .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.drawer-open .home-hub-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body.drawer-open .home-feeds-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body.drawer-open .kanban-board {
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+  }
+
+  body.drawer-open .topbar {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  body.drawer-open .workspace-body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  body.drawer-open .toast-container {
+    right: calc(var(--drawer-width) + 20px);
+  }
+}
+
 .drawer-overlay {
   position: fixed;
-  inset: 0;
-  background: var(--backdrop);
-  backdrop-filter: blur(2px);
-  z-index: 60;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: var(--drawer-width);
+  background: transparent;
+  backdrop-filter: none;
+  z-index: 35;
   display: flex;
   justify-content: flex-end;
-  animation: fadeIn 160ms ease;
 }
 
 .drawer-panel {
   width: 100%;
-  max-width: 550px;
+  max-width: 100%;
   height: 100%;
   background: var(--bg-surface);
   border-left: 1px solid var(--border-hairline);
-  box-shadow: var(--shadow-drawer);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   animation: slideInRight 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 960px) {
+  .drawer-overlay {
+    inset: 0;
+    width: auto;
+    background: rgba(15, 22, 34, 0.22);
+    backdrop-filter: none;
+    z-index: 60;
+  }
+
+  .drawer-panel {
+    max-width: 480px;
+    box-shadow: var(--shadow-drawer);
+  }
 }
 
 .drawer-header {
@@ -1314,7 +1403,7 @@ a:hover {
   position: fixed;
   inset: 0;
   background: var(--backdrop);
-  backdrop-filter: blur(2px);
+  backdrop-filter: none;
   z-index: 70;
   display: flex;
   align-items: center;
@@ -2187,7 +2276,7 @@ a:hover {
 
 .soap-add-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) 110px auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(175px, 1.25fr) 88px auto;
   gap: 8px 10px;
   align-items: end;
   padding: 12px;
@@ -2197,17 +2286,17 @@ a:hover {
   margin-bottom: 10px;
 }
 
-.soap-add-row > :nth-child(3) {
-  grid-column: 1 / 2;
-}
-
 .soap-add-row > :nth-child(4) {
-  grid-column: 2 / 3;
+  grid-column: 1 / 3;
 }
 
 .soap-add-row > :nth-child(5) {
+  grid-column: 3 / 4;
+}
+
+.soap-add-row > :nth-child(6) {
   grid-row: 1;
-  grid-column: 3;
+  grid-column: 4;
 }
 
 .soap-ing-row .field-group,
@@ -2311,7 +2400,9 @@ a:hover {
   }
 
   .soap-ing-row > :first-child,
-  .soap-add-row > :first-child {
+  .soap-add-row > :first-child,
+  .soap-ing-row > :nth-child(4),
+  .soap-add-row > :nth-child(4) {
     grid-column: 1 / -1 !important;
   }
 
